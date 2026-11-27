@@ -75,6 +75,8 @@ func _ready() -> void:
 	$Nav/LongBtn.pressed.connect(func(): tab_container.current_tab = 4)
 	$Nav/DataBtn.pressed.connect(func(): tab_container.current_tab = 5)
 	$Nav/SaveBtn.pressed.connect(func(): tab_container.current_tab = 6)
+	if has_node("Nav/HangarBtn"):
+		$Nav/HangarBtn.pressed.connect(_on_hangar_pressed)
 	$Nav/LaunchBtn.pressed.connect(_on_launch_pressed)
 
 	var env_tab := OS.get_environment("ELITE_STATION_TAB")
@@ -119,6 +121,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_5: tab_container.current_tab = 4
 			KEY_6: tab_container.current_tab = 5
 			KEY_7: tab_container.current_tab = 6
+			KEY_H: _on_hangar_pressed()
 			KEY_SPACE:
 				if tab_container.current_tab != 1:  # Not while typing in market
 					_on_launch_pressed()
@@ -534,3 +537,6 @@ func _on_launch_pressed() -> void:
 	var eb: Node = state.get_node_or_null("/root/EventBus")
 	if eb:
 		eb.player_launched.emit()
+
+func _on_hangar_pressed() -> void:
+	get_tree().change_scene_to_file("res://game/ships/ship_viewer.tscn")
