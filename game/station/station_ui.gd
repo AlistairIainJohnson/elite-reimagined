@@ -1,0 +1,536 @@
+class_name StationUINode
+extends Control
+
+## Complete docked station interface for Elite Reimagined.
+## Houses Status, Market Prices, Equip Ship, Short/Long-Range Charts, System Data, and Save/Load.
+
+@onready var label_header_commander: Label = $Header/Margin/HBox/CommanderLabel
+@onready var label_header_system: Label = $Header/Margin/HBox/SystemLabel
+@onready var label_header_credits: Label = $Header/Margin/HBox/CreditsLabel
+@onready var label_header_fuel: Label = $Header/Margin/HBox/FuelLabel
+@onready var label_header_cargo: Label = $Header/Margin/HBox/CargoLabel
+@onready var label_header_rank: Label = $Header/Margin/HBox/RankLabel
+@onready var label_header_legal: Label = $Header/Margin/HBox/LegalLabel
+
+@onready var tab_container: TabContainer = $Body/TabContainer
+@onready var status_panel: Control = $Body/TabContainer/Status
+@onready var market_panel: Control = $Body/TabContainer/Market
+@onready var equip_panel: Control = $Body/TabContainer/Equip
+@onready var short_chart_panel: Control = $Body/TabContainer/ShortChart
+@onready var long_chart_panel: Control = $Body/TabContainer/LongChart
+@onready var data_panel: Control = $Body/TabContainer/SystemData
+@onready var save_panel: Control = $Body/TabContainer/SaveLoad
+
+# Dynamic sub-components
+@onready var market_table: VBoxContainer = $Body/TabContainer/Market/Scroll/Table
+@onready var equip_table: VBoxContainer = $Body/TabContainer/Equip/Scroll/Table
+@onready var short_chart: ShortRangeChart = $Body/TabContainer/ShortChart/ChartContainer/Chart
+@onready var long_chart: LongRangeChart = $Body/TabContainer/LongChart/HBox/ChartContainer/Chart
+@onready var search_input: LineEdit = $Body/TabContainer/LongChart/SearchBox/LineEdit
+
+# Sidebar info labels
+@onready var short_target_info: Label = $Body/TabContainer/ShortChart/Sidebar/TargetInfo
+@onready var btn_short_jump: Button = $Body/TabContainer/ShortChart/Sidebar/JumpButton
+@onready var long_target_info: Label = $Body/TabContainer/LongChart/HBox/Sidebar/TargetInfo
+@onready var btn_long_jump: Button = $Body/TabContainer/LongChart/HBox/Sidebar/JumpButton
+
+# Feedback & Status labels
+@onready var market_feedback: Label = $Body/TabContainer/Market/FeedbackLabel
+@onready var equip_feedback: Label = $Body/TabContainer/Equip/FeedbackLabel
+@onready var status_details: RichTextLabel = $Body/TabContainer/Status/DetailsLabel
+@onready var system_data_text: RichTextLabel = $Body/TabContainer/SystemData/DataText
+@onready var save_feedback: Label = $Body/TabContainer/SaveLoad/FeedbackLabel
+
+var state: UniverseStateNode
+var market_rnd: int = 42
+var selected_target: Dictionary = {}
+
+func _ready() -> void:
+	state = get_node_or_null("/root/UniverseState") as UniverseStateNode
+	if not state:
+		state = UniverseStateNode.new()
+		add_child(state)
+
+	roll_market_random()
+	selected_target = state.get_current_system()
+
+	# Connect chart signals
+	if short_chart:
+		short_chart.system_selected.connect(_on_system_selected)
+	if long_chart:
+		long_chart.system_selected.connect(_on_system_selected)
+	if search_input:
+		search_input.text_changed.connect(_on_search_text_changed)
+
+	if btn_short_jump:
+		btn_short_jump.pressed.connect(_on_jump_pressed)
+	if btn_long_jump:
+		btn_long_jump.pressed.connect(_on_jump_pressed)
+
+	# Connect nav buttons
+	$Nav/StatusBtn.pressed.connect(func(): tab_container.current_tab = 0)
+	$Nav/MarketBtn.pressed.connect(func(): tab_container.current_tab = 1)
+	$Nav/EquipBtn.pressed.connect(func(): tab_container.current_tab = 2)
+	$Nav/ShortBtn.pressed.connect(func(): tab_container.current_tab = 3)
+	$Nav/LongBtn.pressed.connect(func(): tab_container.current_tab = 4)
+	$Nav/DataBtn.pressed.connect(func(): tab_container.current_tab = 5)
+	$Nav/SaveBtn.pressed.connect(func(): tab_container.current_tab = 6)
+	$Nav/LaunchBtn.pressed.connect(_on_launch_pressed)
+
+	var env_tab := OS.get_environment("ELITE_STATION_TAB")
+	if env_tab == "market":
+		tab_container.current_tab = 1
+	elif env_tab == "equip":
+		tab_container.current_tab = 2
+	elif env_tab == "short_chart":
+		tab_container.current_tab = 3
+	elif env_tab == "long_chart":
+		tab_container.current_tab = 4
+	elif env_tab == "system_data":
+		tab_container.current_tab = 5
+	elif env_tab == "save":
+		tab_container.current_tab = 6
+
+	# Connect save slot buttons
+	for slot_id in ["1", "2", "3"]:
+		var save_btn: Button = get_node_or_null("Body/TabContainer/SaveLoad/SlotContainer/Slot_%s/SaveBtn" % slot_id)
+		var load_btn: Button = get_node_or_null("Body/TabContainer/SaveLoad/SlotContainer/Slot_%s/LoadBtn" % slot_id)
+		if save_btn:
+			save_btn.pressed.connect(func(): on_save_slot_pressed(slot_id))
+		if load_btn:
+			load_btn.pressed.connect(func(): on_load_slot_pressed(slot_id))
+	var auto_load: Button = get_node_or_null("Body/TabContainer/SaveLoad/SlotContainer/Slot_autosave/LoadBtn")
+	if auto_load:
+		auto_load.pressed.connect(func(): on_load_slot_pressed("autosave"))
+
+	refresh_all()
+
+func roll_market_random() -> void:
+	# 8-bit random byte generated on entering/docking in a system
+	market_rnd = randi() % 256
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.physical_keycode:
+			KEY_1: tab_container.current_tab = 0
+			KEY_2: tab_container.current_tab = 1
+			KEY_3: tab_container.current_tab = 2
+			KEY_4: tab_container.current_tab = 3
+			KEY_5: tab_container.current_tab = 4
+			KEY_6: tab_container.current_tab = 5
+			KEY_7: tab_container.current_tab = 6
+			KEY_SPACE:
+				if tab_container.current_tab != 1:  # Not while typing in market
+					_on_launch_pressed()
+
+func refresh_all() -> void:
+	refresh_header()
+	refresh_status_tab()
+	refresh_market_tab()
+	refresh_equip_tab()
+	refresh_charts()
+	refresh_system_data_tab()
+	refresh_save_tab()
+
+func refresh_header() -> void:
+	var cur := state.get_current_system()
+	label_header_commander.text = "Cmdr %s" % state.commander_name
+	label_header_system.text = "System: %s" % cur.get("name", "Unknown")
+	label_header_credits.text = "Cash: %.1f Cr" % state.credits
+	label_header_fuel.text = "Fuel: %.1f / %.1f LY" % [state.fuel_light_years, state.max_fuel_light_years]
+	var cur_tonnage := TradeManager.get_current_tonnage(state)
+	label_header_cargo.text = "Hold: %d / %d t" % [cur_tonnage, state.cargo_capacity_tonnes]
+	label_header_rank.text = "Rating: %s" % state.get_combat_rank()
+	label_header_legal.text = "Legal: %s" % state.get_legal_status_string()
+
+func refresh_status_tab() -> void:
+	var cur := state.get_current_system()
+	var text := "[b]COMMANDER STATUS[/b]\n"
+	text += "Commander Name: %s\n" % state.commander_name
+	text += "Current System: %s (Galaxy %d, Index %d)\n" % [cur.get("name", ""), state.current_galaxy, state.current_system_index]
+	text += "Economy: %s\n" % cur.get("economy", "")
+	text += "Government: %s\n" % cur.get("government", "")
+	text += "Tech Level: %d (Displayed %d)\n" % [cur.get("tech_level", 0), cur.get("tech_level_displayed", 1)]
+	text += "Legal Status: %s (%d)\n" % [state.get_legal_status_string(), state.legal_status]
+	text += "Combat Rating: %s (Kills: %d)\n" % [state.get_combat_rank(), state.kill_count]
+	text += "Credits: %.1f Cr\n" % state.credits
+	text += "Hyperspace Fuel: %.1f / %.1f LY\n" % [state.fuel_light_years, state.max_fuel_light_years]
+	text += "Cargo Hold: %d / %d tonnes free\n\n" % [TradeManager.get_current_tonnage(state), state.cargo_capacity_tonnes]
+
+	text += "[b]FITTED EQUIPMENT[/b]\n"
+	text += "Front Laser: %s\n" % state.equipment.get("front_laser", "none").capitalize()
+	text += "Rear Laser: %s\n" % state.equipment.get("rear_laser", "none").capitalize()
+	text += "Left Laser: %s\n" % state.equipment.get("left_laser", "none").capitalize()
+	text += "Right Laser: %s\n" % state.equipment.get("right_laser", "none").capitalize()
+	text += "Missiles: %d / 4\n" % int(state.equipment.get("missiles", 0))
+	text += "Large Cargo Bay: %s\n" % ("Fitted (35t)" if state.equipment.get("large_cargo_bay", false) else "None (20t)")
+	text += "E.C.M. System: %s\n" % ("Fitted" if state.equipment.get("ecm_system", false) else "None")
+	text += "Fuel Scoops: %s\n" % ("Fitted" if state.equipment.get("fuel_scoops", false) else "None")
+	text += "Escape Pod: %s\n" % ("Fitted" if state.equipment.get("escape_pod", false) else "None")
+	text += "Energy Bomb: %d carried\n" % int(state.equipment.get("energy_bomb", 0))
+	text += "Extra Energy Unit: %s\n" % ("Fitted" if state.equipment.get("energy_unit", false) else "None")
+	text += "Docking Computer: %s\n" % ("Fitted" if state.equipment.get("docking_computer", false) else "None")
+	text += "Galactic Hyperspace: %d fitted\n\n" % int(state.equipment.get("galactic_hyperdrive", 0))
+
+	text += "[b]CARGO HOLD INVENTORY[/b]\n"
+	var held_any: bool = false
+	for comm in GameData.get_commodities():
+		var id: String = str(comm.get("id", ""))
+		var qty: int = int(state.cargo_inventory.get(id, 0))
+		if qty > 0:
+			held_any = true
+			text += "%-16s: %d %s\n" % [comm.get("name", ""), qty, comm.get("unit", "t")]
+	if not held_any:
+		text += "(Hold is empty)\n"
+
+	status_details.text = text
+
+func refresh_market_tab() -> void:
+	if not market_table:
+		return
+
+	for child in market_table.get_children():
+		child.queue_free()
+
+	var cur := state.get_current_system()
+	var econ: int = int(cur.get("economy_index", 0))
+	var market: Array[Dictionary] = MarketEngine.get_market_for_system(econ, market_rnd)
+
+	# Table Header Row
+	var header_row := HBoxContainer.new()
+	header_row.add_theme_constant_override("separation", 12)
+	_add_cell(header_row, "COMMODITY", 180, true)
+	_add_cell(header_row, "UNIT", 50, true)
+	_add_cell(header_row, "PRICE (CR)", 100, true)
+	_add_cell(header_row, "AVAIL", 70, true)
+	_add_cell(header_row, "IN HOLD", 80, true)
+	_add_cell(header_row, "ACTIONS", 260, true)
+	market_table.add_child(header_row)
+
+	var sep := HSeparator.new()
+	market_table.add_child(sep)
+
+	for item in market:
+		var comm_id: String = str(item.get("id", ""))
+		var name_str: String = str(item.get("name", ""))
+		var unit_str: String = str(item.get("unit", "t"))
+		var price: float = float(item.get("price", 0.0))
+		var avail: int = int(item.get("quantity", 0))
+		var held: int = int(state.cargo_inventory.get(comm_id, 0))
+
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+
+		var name_color: Color = Color(1.0, 0.35, 0.35) if item.get("illegal", false) else Color(0.95, 0.95, 0.95)
+		_add_cell(row, name_str + (" *" if item.get("illegal", false) else ""), 180, false, name_color)
+		_add_cell(row, unit_str, 50, false)
+		_add_cell(row, "%.1f" % price, 100, false, Color(1.0, 0.85, 0.2))
+		_add_cell(row, str(avail), 70, false, Color(0.3, 1.0, 0.5) if avail > 0 else Color(0.5, 0.5, 0.5))
+		_add_cell(row, str(held), 80, false, Color(0.2, 0.9, 1.0) if held > 0 else Color(0.5, 0.5, 0.5))
+
+		# Action buttons
+		var actions := HBoxContainer.new()
+		actions.custom_minimum_size.x = 260
+
+		var btn_buy1 := Button.new()
+		btn_buy1.text = "+1"
+		btn_buy1.disabled = (avail <= 0 or state.credits < price)
+		btn_buy1.pressed.connect(func(): _on_buy_commodity(comm_id, 1))
+		actions.add_child(btn_buy1)
+
+		var btn_buy_max := Button.new()
+		btn_buy_max.text = "+Max"
+		btn_buy_max.disabled = (avail <= 0 or state.credits < price)
+		btn_buy_max.pressed.connect(func(): _on_buy_max_commodity(comm_id, price, avail))
+		actions.add_child(btn_buy_max)
+
+		var btn_sell1 := Button.new()
+		btn_sell1.text = "-1"
+		btn_sell1.disabled = (held <= 0)
+		btn_sell1.pressed.connect(func(): _on_sell_commodity(comm_id, 1))
+		actions.add_child(btn_sell1)
+
+		var btn_sell_all := Button.new()
+		btn_sell_all.text = "-All"
+		btn_sell_all.disabled = (held <= 0)
+		btn_sell_all.pressed.connect(func(): _on_sell_commodity(comm_id, held))
+		actions.add_child(btn_sell_all)
+
+		row.add_child(actions)
+		market_table.add_child(row)
+
+func _add_cell(parent: HBoxContainer, text: String, width: int, is_header: bool = false, color: Color = Color.WHITE) -> Label:
+	var lbl := Label.new()
+	lbl.text = text
+	lbl.custom_minimum_size.x = width
+	if is_header:
+		lbl.add_theme_color_override("font_color", Color(0.2, 1.0, 0.4))
+	else:
+		lbl.add_theme_color_override("font_color", color)
+	parent.add_child(lbl)
+	return lbl
+
+func _on_buy_commodity(comm_id: String, amount: int) -> void:
+	var cur := state.get_current_system()
+	var econ: int = int(cur.get("economy_index", 0))
+	var ok: bool = TradeManager.buy(comm_id, amount, econ, market_rnd, state)
+	if ok:
+		market_feedback.text = "Bought %d of %s." % [amount, comm_id]
+		market_feedback.add_theme_color_override("font_color", Color(0.2, 1.0, 0.4))
+	else:
+		var check := TradeManager.can_buy(comm_id, amount, econ, market_rnd, state)
+		market_feedback.text = "Cannot buy: %s" % check.get("reason", "Unknown error")
+		market_feedback.add_theme_color_override("font_color", Color(1.0, 0.3, 0.3))
+	refresh_header()
+	refresh_market_tab()
+	refresh_status_tab()
+
+func _on_buy_max_commodity(comm_id: String, unit_price: float, avail: int) -> void:
+	var cur := state.get_current_system()
+	var comm := GameData.get_commodity(comm_id)
+	var unit := str(comm.get("unit", "t"))
+
+	var max_by_credits: int = int(state.credits / maxf(0.1, unit_price))
+	var max_amount: int = mini(avail, max_by_credits)
+	if unit == "t":
+		var free_space: int = state.cargo_capacity_tonnes - TradeManager.get_current_tonnage(state)
+		max_amount = mini(max_amount, free_space)
+
+	if max_amount > 0:
+		_on_buy_commodity(comm_id, max_amount)
+	else:
+		market_feedback.text = "Cannot buy max: insufficient funds or cargo hold full."
+		market_feedback.add_theme_color_override("font_color", Color(1.0, 0.3, 0.3))
+
+func _on_sell_commodity(comm_id: String, amount: int) -> void:
+	var cur := state.get_current_system()
+	var econ: int = int(cur.get("economy_index", 0))
+	var ok: bool = TradeManager.sell(comm_id, amount, econ, market_rnd, state)
+	if ok:
+		market_feedback.text = "Sold %d of %s." % [amount, comm_id]
+		market_feedback.add_theme_color_override("font_color", Color(0.2, 1.0, 0.4))
+	else:
+		var check := TradeManager.can_sell(comm_id, amount, econ, market_rnd, state)
+		market_feedback.text = "Cannot sell: %s" % check.get("reason", "Unknown error")
+		market_feedback.add_theme_color_override("font_color", Color(1.0, 0.3, 0.3))
+	refresh_header()
+	refresh_market_tab()
+	refresh_status_tab()
+
+func refresh_equip_tab() -> void:
+	if not equip_table:
+		return
+
+	for child in equip_table.get_children():
+		child.queue_free()
+
+	var cur := state.get_current_system()
+	var cur_tl: int = int(cur.get("tech_level", 0))
+	var items: Array = GameData.get_equipment_list()
+
+	for item in items:
+		var item_id: String = str(item.get("id", ""))
+		var name_str: String = str(item.get("name", ""))
+		var price: float = float(item.get("price_credits", 0.0))
+		var req_tl: int = int(item.get("tech_level", 0))
+		var price_type: String = str(item.get("price_type", "upgrade"))
+		var desc: String = str(item.get("description", ""))
+
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 12)
+
+		var name_lbl := Label.new()
+		name_lbl.text = name_str
+		name_lbl.custom_minimum_size.x = 220
+		row.add_child(name_lbl)
+
+		var tl_lbl := Label.new()
+		tl_lbl.text = "TL %d" % (req_tl + 1)
+		tl_lbl.custom_minimum_size.x = 70
+		if cur_tl < req_tl:
+			tl_lbl.add_theme_color_override("font_color", Color(0.6, 0.3, 0.3))
+		else:
+			tl_lbl.add_theme_color_override("font_color", Color(0.3, 0.9, 0.4))
+		row.add_child(tl_lbl)
+
+		var price_lbl := Label.new()
+		price_lbl.text = "%.1f Cr" % price if item_id != "fuel" else "2.0 Cr/0.1LY"
+		price_lbl.custom_minimum_size.x = 110
+		price_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.2))
+		row.add_child(price_lbl)
+
+		if price_type == "weapon_mount":
+			var mount_picker := OptionButton.new()
+			mount_picker.add_item("Front Mount", 0)
+			mount_picker.add_item("Rear Mount", 1)
+			mount_picker.add_item("Left Mount", 2)
+			mount_picker.add_item("Right Mount", 3)
+			row.add_child(mount_picker)
+
+			var btn_buy := Button.new()
+			btn_buy.text = "Equip Mount"
+			var mount_names: Array[String] = ["front", "rear", "left", "right"]
+			btn_buy.pressed.connect(func():
+				var mount: String = mount_names[mount_picker.selected]
+				_on_buy_equipment(item_id, mount)
+			)
+			row.add_child(btn_buy)
+		else:
+			var btn_buy := Button.new()
+			btn_buy.text = "Buy Upgrade" if item_id != "fuel" else "Fill Fuel Tank"
+			var check := EquipmentManager.can_buy_equipment(item_id, cur_tl, state)
+			btn_buy.disabled = not check.get("ok", false)
+			btn_buy.pressed.connect(func(): _on_buy_equipment(item_id))
+			row.add_child(btn_buy)
+
+		equip_table.add_child(row)
+
+func _on_buy_equipment(item_id: String, mount: String = "front") -> void:
+	var cur := state.get_current_system()
+	var cur_tl: int = int(cur.get("tech_level", 0))
+	var ok: bool = EquipmentManager.buy_equipment(item_id, cur_tl, state, mount)
+	if ok:
+		equip_feedback.text = "Equipped %s." % item_id
+		equip_feedback.add_theme_color_override("font_color", Color(0.2, 1.0, 0.4))
+	else:
+		var check := EquipmentManager.can_buy_equipment(item_id, cur_tl, state, mount)
+		equip_feedback.text = "Cannot buy: %s" % check.get("reason", "Unknown error")
+		equip_feedback.add_theme_color_override("font_color", Color(1.0, 0.3, 0.3))
+
+	refresh_header()
+	refresh_equip_tab()
+	refresh_status_tab()
+
+func refresh_charts() -> void:
+	var cur := state.get_current_system()
+	if selected_target.is_empty():
+		selected_target = cur
+
+	if short_chart:
+		short_chart.setup(cur, selected_target, state.current_galaxy_systems, state.fuel_light_years)
+	if long_chart:
+		long_chart.setup(cur, selected_target, state.current_galaxy_systems)
+
+	_update_target_sidebars()
+
+func _on_system_selected(system: Dictionary) -> void:
+	selected_target = system
+	refresh_charts()
+	refresh_system_data_tab()
+
+func _on_search_text_changed(text: String) -> void:
+	if long_chart:
+		long_chart.set_search_filter(text)
+
+func _update_target_sidebars() -> void:
+	var cur := state.get_current_system()
+	var cur_coords: Vector2i = cur.get("coordinates", Vector2i.ZERO)
+	var tgt_coords: Vector2i = selected_target.get("coordinates", Vector2i.ZERO)
+	var dist_ly: float = GalaxyGenerator.calculate_distance_ly(cur_coords, tgt_coords)
+
+	var text := "[b]%s[/b]\n" % selected_target.get("name", "Unknown")
+	text += "Distance: %.1f LY\n" % dist_ly
+	text += "Economy: %s\n" % selected_target.get("economy", "")
+	text += "Government: %s\n" % selected_target.get("government", "")
+	text += "Tech Level: %d\n" % selected_target.get("tech_level_displayed", 1)
+
+	var in_range: bool = (dist_ly <= state.fuel_light_years and dist_ly > 0.05)
+	if short_target_info:
+		short_target_info.text = text
+	if long_target_info:
+		long_target_info.text = text
+
+	if btn_short_jump:
+		btn_short_jump.disabled = not in_range
+		btn_short_jump.text = "Jump (%.1f LY)" % dist_ly if in_range else ("Out of Range" if dist_ly > state.fuel_light_years else "Current System")
+	if btn_long_jump:
+		btn_long_jump.disabled = not in_range
+		btn_long_jump.text = "Jump (%.1f LY)" % dist_ly if in_range else ("Out of Range" if dist_ly > state.fuel_light_years else "Current System")
+
+func _on_jump_pressed() -> void:
+	var cur := state.get_current_system()
+	var cur_coords: Vector2i = cur.get("coordinates", Vector2i.ZERO)
+	var tgt_coords: Vector2i = selected_target.get("coordinates", Vector2i.ZERO)
+	var dist_ly: float = GalaxyGenerator.calculate_distance_ly(cur_coords, tgt_coords)
+
+	if dist_ly > state.fuel_light_years or dist_ly <= 0.05:
+		return
+
+	# Deduct fuel
+	state.fuel_light_years = maxf(0.0, state.fuel_light_years - dist_ly)
+	var from_idx: int = state.current_system_index
+	state.current_system_index = int(selected_target.get("index", state.current_system_index))
+
+	roll_market_random()
+	selected_target = state.get_current_system()
+
+	var eb: Node = state.get_node_or_null("/root/EventBus")
+	if eb:
+		eb.hyperspace_jumped.emit(from_idx, state.current_system_index)
+		eb.system_changed.emit(state.current_galaxy, state.current_system_index)
+
+	# Auto-save on dock if enabled
+	if not state.classic_1984_mode:
+		SaveManager.save_game("autosave", state)
+
+	refresh_all()
+
+func refresh_system_data_tab() -> void:
+	var sys: Dictionary = selected_target if not selected_target.is_empty() else state.get_current_system()
+	var cur := state.get_current_system()
+	var dist: float = GalaxyGenerator.calculate_distance_ly(cur.get("coordinates", Vector2i.ZERO), sys.get("coordinates", Vector2i.ZERO))
+
+	var text := "[b]DATA ON %s[/b]\n\n" % str(sys.get("name", "")).to_upper()
+	text += "Distance: %.1f Light Years\n" % dist
+	text += "Economy: %s\n" % sys.get("economy", "")
+	text += "Government: %s\n" % sys.get("government", "")
+	text += "Tech Level: %d\n" % sys.get("tech_level_displayed", 1)
+	text += "Population: %.1f Billion\n" % float(sys.get("population_billions", 0.0))
+	text += "Gross Productivity: %d M CR\n" % int(sys.get("productivity_m_cr", 0))
+	text += "Average Radius: %d km\n" % int(sys.get("radius_km", 0))
+	text += "Inhabitants: %s\n" % sys.get("species", "")
+
+	system_data_text.text = text
+
+func refresh_save_tab() -> void:
+	var slots := SaveManager.list_slots()
+	for slot in slots:
+		var slot_id: String = str(slot.get("slot_id", ""))
+		var node_path: String = "Body/TabContainer/SaveLoad/SlotContainer/Slot_%s/Info" % slot_id
+		var lbl: Label = get_node_or_null(node_path)
+		if lbl:
+			if slot.get("empty", false):
+				lbl.text = "Empty Slot"
+			else:
+				lbl.text = "%s | %s | %.1f Cr | %s" % [
+					slot.get("commander_name", ""),
+					slot.get("system_name", ""),
+					float(slot.get("credits", 0.0)),
+					slot.get("combat_rank", "")
+				]
+
+func on_save_slot_pressed(slot_id: String) -> void:
+	var ok: bool = SaveManager.save_game(slot_id, state)
+	if ok:
+		save_feedback.text = "Saved game to Slot %s." % slot_id
+		save_feedback.add_theme_color_override("font_color", Color(0.2, 1.0, 0.4))
+	else:
+		save_feedback.text = "Failed to save game to Slot %s." % slot_id
+		save_feedback.add_theme_color_override("font_color", Color(1.0, 0.3, 0.3))
+	refresh_save_tab()
+
+func on_load_slot_pressed(slot_id: String) -> void:
+	var ok: bool = SaveManager.load_game(slot_id, state)
+	if ok:
+		selected_target = state.get_current_system()
+		save_feedback.text = "Loaded game from Slot %s." % slot_id
+		save_feedback.add_theme_color_override("font_color", Color(0.2, 1.0, 0.4))
+		refresh_all()
+	else:
+		save_feedback.text = "Failed to load game from Slot %s." % slot_id
+		save_feedback.add_theme_color_override("font_color", Color(1.0, 0.3, 0.3))
+
+func _on_launch_pressed() -> void:
+	var eb: Node = state.get_node_or_null("/root/EventBus")
+	if eb:
+		eb.player_launched.emit()

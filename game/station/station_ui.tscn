@@ -1,4 +1,8 @@
-[gd_scene format=3 uid="uid://station_ui_placeholder"]
+[gd_scene load_steps=4 format=3 uid="uid://station_ui_main"]
+
+[ext_resource type="Script" path="res://game/station/station_ui.gd" id="1_station_ui"]
+[ext_resource type="Script" path="res://game/station/short_range_chart.gd" id="2_short_chart"]
+[ext_resource type="Script" path="res://game/station/long_range_chart.gd" id="3_long_chart"]
 
 [node name="StationUI" type="Control"]
 layout_mode = 3
@@ -7,3 +11,369 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+script = ExtResource("1_station_ui")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.04, 0.06, 1)
+
+[node name="Header" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 44.0
+grow_horizontal = 2
+
+[node name="Margin" type="MarginContainer" parent="Header"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 8
+
+[node name="HBox" type="HBoxContainer" parent="Header/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="CommanderLabel" type="Label" parent="Header/Margin/HBox"]
+layout_mode = 2
+text = "Cmdr Jameson"
+
+[node name="SystemLabel" type="Label" parent="Header/Margin/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+text = "System: Lave"
+
+[node name="CreditsLabel" type="Label" parent="Header/Margin/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+text = "Cash: 100.0 Cr"
+
+[node name="FuelLabel" type="Label" parent="Header/Margin/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 1, 0.4, 1)
+text = "Fuel: 7.0 / 7.0 LY"
+
+[node name="CargoLabel" type="Label" parent="Header/Margin/HBox"]
+layout_mode = 2
+text = "Hold: 0 / 20 t"
+
+[node name="RankLabel" type="Label" parent="Header/Margin/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.8, 0.9, 1)
+text = "Rating: Harmless"
+
+[node name="LegalLabel" type="Label" parent="Header/Margin/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 1, 0.5, 1)
+text = "Legal: Clean"
+
+[node name="Nav" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 48.0
+offset_bottom = 84.0
+grow_horizontal = 2
+theme_override_constants/separation = 8
+
+[node name="StatusBtn" type="Button" parent="Nav"]
+layout_mode = 2
+text = "[1] Status"
+
+[node name="MarketBtn" type="Button" parent="Nav"]
+layout_mode = 2
+text = "[2] Market"
+
+[node name="EquipBtn" type="Button" parent="Nav"]
+layout_mode = 2
+text = "[3] Equip"
+
+[node name="ShortBtn" type="Button" parent="Nav"]
+layout_mode = 2
+text = "[4] Short Chart"
+
+[node name="LongBtn" type="Button" parent="Nav"]
+layout_mode = 2
+text = "[5] Long Chart"
+
+[node name="DataBtn" type="Button" parent="Nav"]
+layout_mode = 2
+text = "[6] System Data"
+
+[node name="SaveBtn" type="Button" parent="Nav"]
+layout_mode = 2
+text = "[7] Save/Load"
+
+[node name="Spacer" type="Control" parent="Nav"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="LaunchBtn" type="Button" parent="Nav"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 1, 0.4, 1)
+text = "LAUNCH SHIP [Space]"
+
+[node name="Body" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 88.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="TabContainer" type="TabContainer" parent="Body"]
+layout_mode = 2
+tabs_visible = false
+
+[node name="Status" type="Control" parent="Body/TabContainer"]
+layout_mode = 2
+
+[node name="DetailsLabel" type="RichTextLabel" parent="Body/TabContainer/Status"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+bbcode_enabled = true
+text = "Commander Status"
+
+[node name="Market" type="VBoxContainer" parent="Body/TabContainer"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="FeedbackLabel" type="Label" parent="Body/TabContainer/Market"]
+layout_mode = 2
+text = "Welcome to the orbital commodity market."
+
+[node name="Scroll" type="ScrollContainer" parent="Body/TabContainer/Market"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Table" type="VBoxContainer" parent="Body/TabContainer/Market/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 4
+
+[node name="Equip" type="VBoxContainer" parent="Body/TabContainer"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="FeedbackLabel" type="Label" parent="Body/TabContainer/Equip"]
+layout_mode = 2
+text = "Ship outfitting bay - upgrades filtered by orbital station Tech Level."
+
+[node name="Scroll" type="ScrollContainer" parent="Body/TabContainer/Equip"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Table" type="VBoxContainer" parent="Body/TabContainer/Equip/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="ShortChart" type="HBoxContainer" parent="Body/TabContainer"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ChartContainer" type="MarginContainer" parent="Body/TabContainer/ShortChart"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Chart" type="Control" parent="Body/TabContainer/ShortChart/ChartContainer"]
+layout_mode = 2
+script = ExtResource("2_short_chart")
+
+[node name="Sidebar" type="VBoxContainer" parent="Body/TabContainer/ShortChart"]
+custom_minimum_size = Vector2(260, 0)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Body/TabContainer/ShortChart/Sidebar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 1, 0.4, 1)
+text = "SHORT-RANGE RADAR (7 LY)"
+
+[node name="TargetInfo" type="Label" parent="Body/TabContainer/ShortChart/Sidebar"]
+layout_mode = 2
+text = "Click a system on the radar to select target."
+
+[node name="JumpButton" type="Button" parent="Body/TabContainer/ShortChart/Sidebar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+text = "Jump (Hyperspace)"
+
+[node name="LongChart" type="VBoxContainer" parent="Body/TabContainer"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SearchBox" type="HBoxContainer" parent="Body/TabContainer/LongChart"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="Body/TabContainer/LongChart/SearchBox"]
+layout_mode = 2
+text = "Search Galaxy Systems:"
+
+[node name="LineEdit" type="LineEdit" parent="Body/TabContainer/LongChart/SearchBox"]
+custom_minimum_size = Vector2(220, 0)
+layout_mode = 2
+placeholder_text = "Type system name..."
+
+[node name="HBox" type="HBoxContainer" parent="Body/TabContainer/LongChart"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="ChartContainer" type="MarginContainer" parent="Body/TabContainer/LongChart/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Chart" type="Control" parent="Body/TabContainer/LongChart/HBox/ChartContainer"]
+layout_mode = 2
+script = ExtResource("3_long_chart")
+
+[node name="Sidebar" type="VBoxContainer" parent="Body/TabContainer/LongChart/HBox"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Body/TabContainer/LongChart/HBox/Sidebar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 1, 0.4, 1)
+text = "GALACTIC CHART"
+
+[node name="TargetInfo" type="Label" parent="Body/TabContainer/LongChart/HBox/Sidebar"]
+layout_mode = 2
+text = "Target Info"
+
+[node name="JumpButton" type="Button" parent="Body/TabContainer/LongChart/HBox/Sidebar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+text = "Jump (Hyperspace)"
+
+[node name="SystemData" type="Control" parent="Body/TabContainer"]
+visible = false
+layout_mode = 2
+
+[node name="DataText" type="RichTextLabel" parent="Body/TabContainer/SystemData"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+bbcode_enabled = true
+text = "System Data"
+
+[node name="SaveLoad" type="VBoxContainer" parent="Body/TabContainer"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="FeedbackLabel" type="Label" parent="Body/TabContainer/SaveLoad"]
+layout_mode = 2
+text = "Commander Save & Load Records"
+
+[node name="SlotContainer" type="VBoxContainer" parent="Body/TabContainer/SaveLoad"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Slot_1" type="HBoxContainer" parent="Body/TabContainer/SaveLoad/SlotContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Body/TabContainer/SaveLoad/SlotContainer/Slot_1"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Slot 1:"
+
+[node name="Info" type="Label" parent="Body/TabContainer/SaveLoad/SlotContainer/Slot_1"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Empty Slot"
+
+[node name="SaveBtn" type="Button" parent="Body/TabContainer/SaveLoad/SlotContainer/Slot_1"]
+layout_mode = 2
+text = "Save"
+
+[node name="LoadBtn" type="Button" parent="Body/TabContainer/SaveLoad/SlotContainer/Slot_1"]
+layout_mode = 2
+text = "Load"
+
+[node name="Slot_2" type="HBoxContainer" parent="Body/TabContainer/SaveLoad/SlotContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Body/TabContainer/SaveLoad/SlotContainer/Slot_2"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Slot 2:"
+
+[node name="Info" type="Label" parent="Body/TabContainer/SaveLoad/SlotContainer/Slot_2"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Empty Slot"
+
+[node name="SaveBtn" type="Button" parent="Body/TabContainer/SaveLoad/SlotContainer/Slot_2"]
+layout_mode = 2
+text = "Save"
+
+[node name="LoadBtn" type="Button" parent="Body/TabContainer/SaveLoad/SlotContainer/Slot_2"]
+layout_mode = 2
+text = "Load"
+
+[node name="Slot_3" type="HBoxContainer" parent="Body/TabContainer/SaveLoad/SlotContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Body/TabContainer/SaveLoad/SlotContainer/Slot_3"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Slot 3:"
+
+[node name="Info" type="Label" parent="Body/TabContainer/SaveLoad/SlotContainer/Slot_3"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Empty Slot"
+
+[node name="SaveBtn" type="Button" parent="Body/TabContainer/SaveLoad/SlotContainer/Slot_3"]
+layout_mode = 2
+text = "Save"
+
+[node name="LoadBtn" type="Button" parent="Body/TabContainer/SaveLoad/SlotContainer/Slot_3"]
+layout_mode = 2
+text = "Load"
+
+[node name="Slot_autosave" type="HBoxContainer" parent="Body/TabContainer/SaveLoad/SlotContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Label" type="Label" parent="Body/TabContainer/SaveLoad/SlotContainer/Slot_autosave"]
+custom_minimum_size = Vector2(100, 0)
+layout_mode = 2
+text = "Autosave:"
+
+[node name="Info" type="Label" parent="Body/TabContainer/SaveLoad/SlotContainer/Slot_autosave"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Empty Slot"
+
+[node name="LoadBtn" type="Button" parent="Body/TabContainer/SaveLoad/SlotContainer/Slot_autosave"]
+layout_mode = 2
+text = "Load Autosave"

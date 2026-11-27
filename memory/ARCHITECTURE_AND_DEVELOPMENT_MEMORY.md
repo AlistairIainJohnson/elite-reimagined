@@ -34,7 +34,8 @@ This memory log persists architectural decisions, implementation milestones, inv
 | Phase | Description | Status | Verification Summary |
 | --- | --- | --- | --- |
 | **Phase 0** | Scaffold, Data Extraction & Galaxy PRNG | Complete | 7/7 GUT tests passed (53 asserts), Tier 1 GDScript parse check OK, Tier 1b JSON schema validation OK. Verified Tibedied, Lave, Diso, Zaonce, Riedquat, 8-galaxy loop, and 2,048 systems. |
-| **Phase 1** | Economy, Equipment & Docked Station UI | Pending | — |
+| **Phase 1** | Economy, Equipment & Docked Station UI | Complete | 14/14 GUT tests passed (112 asserts). Tier 1 & 1b OK. Tier 3 visual QA passed with 4 screenshots (`phase1_station_status.png`, `phase1_station_market.png`, `phase1_short_chart.png`, `phase1_long_chart.png`). Verified TT151/GVL market formulas, outfitting, multi-slot saves, short/long charts. |
+| **Phase 2** | 34-Ship Blueprint Parser & Blender Pipeline | Pending | — |
 | **Phase 2** | 34-Ship Blueprint Parser & Blender Pipeline | Pending | — |
 | **Phase 3** | Orthonormal Flight, Origin & Starscapes | Pending | — |
 | **Phase 4** | Cockpit HUD, 3D Scanner, AI & Docking | Pending | — |

@@ -110,6 +110,14 @@ static func generate_system(seeds: PackedInt32Array, galaxy_index: int, system_i
 		"species": species_label
 	}
 
+## Calculates distance between two system coordinates in authentic BBC Light Years.
+## Uses the canonical formula: dx = |x1 - x2|, dy = |y1 - y2| / 2.0, dist_ly = sqrt(dx^2 + dy^2) * 0.4.
+static func calculate_distance_ly(pos_a: Vector2i, pos_b: Vector2i) -> float:
+	var dx: float = float(abs(pos_a.x - pos_b.x))
+	var dy: float = float(abs(pos_a.y - pos_b.y)) / 2.0
+	var coord_dist: float = sqrt(dx * dx + dy * dy)
+	return (coord_dist * 4.0) / 10.0
+
 ## Generates all 256 systems for a given galaxy index (0..7).
 static func generate_galaxy(galaxy_index: int, universe_config: Dictionary, name_tokens: Array) -> Array:
 	var seed_arr: Array = universe_config.get("galaxy_0_seed", [23114, 584, 46931])

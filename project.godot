@@ -20,6 +20,7 @@ general/default_playback_type.web=0
 
 [autoload]
 
+GameTheme="*res://game/ui/game_theme.gd"
 EventBus="*res://core/events/event_bus.gd"
 UniverseState="*res://core/universe/universe_state.gd"
 

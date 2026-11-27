@@ -76,6 +76,18 @@ if [[ "$VISUAL" == true ]]; then
     CAPTURE_OUT="${CAPTURE_OUT:-_verify/capture.png}"
     godot --path . --resolution 1280x720 -s tools/capture_frame.gd -- "$CAPTURE_SCENE" "$CAPTURE_OUT" 20
     verify_png "$ROOT_DIR/$CAPTURE_OUT"
+  else
+    godot --path . --resolution 1280x720 -s tools/capture_frame.gd -- res://game/station/station_ui.tscn _verify/phase1_station_status.png 20
+    verify_png "$ROOT_DIR/_verify/phase1_station_status.png"
+
+    ELITE_STATION_TAB=market godot --path . --resolution 1280x720 -s tools/capture_frame.gd -- res://game/station/station_ui.tscn _verify/phase1_station_market.png 20
+    verify_png "$ROOT_DIR/_verify/phase1_station_market.png"
+
+    ELITE_STATION_TAB=short_chart godot --path . --resolution 1280x720 -s tools/capture_frame.gd -- res://game/station/station_ui.tscn _verify/phase1_short_chart.png 20
+    verify_png "$ROOT_DIR/_verify/phase1_short_chart.png"
+
+    ELITE_STATION_TAB=long_chart godot --path . --resolution 1280x720 -s tools/capture_frame.gd -- res://game/station/station_ui.tscn _verify/phase1_long_chart.png 20
+    verify_png "$ROOT_DIR/_verify/phase1_long_chart.png"
   fi
 fi
 
