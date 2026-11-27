@@ -1,0 +1,469 @@
+{
+  "id": "viper",
+  "name": "Viper",
+  "ship_class": "police",
+  "canisters_max": 0,
+  "scoop_item": null,
+  "targetable_area": 5625,
+  "gun_vertex": 0,
+  "explosion_count": 9,
+  "vertex_count": 15,
+  "edge_count": 20,
+  "bounty": 0,
+  "face_count": 7,
+  "visibility_distance": 23,
+  "max_energy": 140,
+  "max_speed": 32,
+  "normal_scale": 1,
+  "laser_power": 2,
+  "missiles": 1,
+  "newb_flags": {
+    "raw": 194,
+    "trader": false,
+    "bounty_hunter": true,
+    "hostile": false,
+    "pirate": false,
+    "docking": false,
+    "innocent": false,
+    "cop": true,
+    "escape_pod": true
+  },
+  "dimensions": {
+    "x": 96.0,
+    "y": 32.0,
+    "z": 96.0
+  },
+  "vertices": [
+    {
+      "index": 0,
+      "x": 0,
+      "y": 0,
+      "z": 72,
+      "faces": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 1,
+      "x": 0,
+      "y": 16,
+      "z": 24,
+      "faces": [
+        0,
+        1,
+        2
+      ],
+      "visibility": 30
+    },
+    {
+      "index": 2,
+      "x": 0,
+      "y": -16,
+      "z": 24,
+      "faces": [
+        3,
+        4,
+        5
+      ],
+      "visibility": 30
+    },
+    {
+      "index": 3,
+      "x": 48,
+      "y": 0,
+      "z": -24,
+      "faces": [
+        2,
+        4,
+        6
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 4,
+      "x": -48,
+      "y": 0,
+      "z": -24,
+      "faces": [
+        1,
+        3,
+        6
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 5,
+      "x": 24,
+      "y": -16,
+      "z": -24,
+      "faces": [
+        4,
+        5,
+        6
+      ],
+      "visibility": 30
+    },
+    {
+      "index": 6,
+      "x": -24,
+      "y": -16,
+      "z": -24,
+      "faces": [
+        3,
+        5,
+        6
+      ],
+      "visibility": 30
+    },
+    {
+      "index": 7,
+      "x": 24,
+      "y": 16,
+      "z": -24,
+      "faces": [
+        0,
+        2,
+        6
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 8,
+      "x": -24,
+      "y": 16,
+      "z": -24,
+      "faces": [
+        0,
+        1,
+        6
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 9,
+      "x": -32,
+      "y": 0,
+      "z": -24,
+      "faces": [
+        6
+      ],
+      "visibility": 19
+    },
+    {
+      "index": 10,
+      "x": 32,
+      "y": 0,
+      "z": -24,
+      "faces": [
+        6
+      ],
+      "visibility": 19
+    },
+    {
+      "index": 11,
+      "x": 8,
+      "y": 8,
+      "z": -24,
+      "faces": [
+        6
+      ],
+      "visibility": 19
+    },
+    {
+      "index": 12,
+      "x": -8,
+      "y": 8,
+      "z": -24,
+      "faces": [
+        6
+      ],
+      "visibility": 19
+    },
+    {
+      "index": 13,
+      "x": -8,
+      "y": -8,
+      "z": -24,
+      "faces": [
+        6
+      ],
+      "visibility": 18
+    },
+    {
+      "index": 14,
+      "x": 8,
+      "y": -8,
+      "z": -24,
+      "faces": [
+        6
+      ],
+      "visibility": 18
+    }
+  ],
+  "edges": [
+    {
+      "index": 0,
+      "vertex1": 0,
+      "vertex2": 3,
+      "face1": 2,
+      "face2": 4,
+      "visibility": 31
+    },
+    {
+      "index": 1,
+      "vertex1": 0,
+      "vertex2": 1,
+      "face1": 1,
+      "face2": 2,
+      "visibility": 30
+    },
+    {
+      "index": 2,
+      "vertex1": 0,
+      "vertex2": 2,
+      "face1": 3,
+      "face2": 4,
+      "visibility": 30
+    },
+    {
+      "index": 3,
+      "vertex1": 0,
+      "vertex2": 4,
+      "face1": 1,
+      "face2": 3,
+      "visibility": 31
+    },
+    {
+      "index": 4,
+      "vertex1": 1,
+      "vertex2": 7,
+      "face1": 0,
+      "face2": 2,
+      "visibility": 30
+    },
+    {
+      "index": 5,
+      "vertex1": 1,
+      "vertex2": 8,
+      "face1": 0,
+      "face2": 1,
+      "visibility": 30
+    },
+    {
+      "index": 6,
+      "vertex1": 2,
+      "vertex2": 5,
+      "face1": 4,
+      "face2": 5,
+      "visibility": 30
+    },
+    {
+      "index": 7,
+      "vertex1": 2,
+      "vertex2": 6,
+      "face1": 3,
+      "face2": 5,
+      "visibility": 30
+    },
+    {
+      "index": 8,
+      "vertex1": 7,
+      "vertex2": 8,
+      "face1": 0,
+      "face2": 6,
+      "visibility": 31
+    },
+    {
+      "index": 9,
+      "vertex1": 5,
+      "vertex2": 6,
+      "face1": 5,
+      "face2": 6,
+      "visibility": 30
+    },
+    {
+      "index": 10,
+      "vertex1": 4,
+      "vertex2": 8,
+      "face1": 1,
+      "face2": 6,
+      "visibility": 31
+    },
+    {
+      "index": 11,
+      "vertex1": 4,
+      "vertex2": 6,
+      "face1": 3,
+      "face2": 6,
+      "visibility": 30
+    },
+    {
+      "index": 12,
+      "vertex1": 3,
+      "vertex2": 7,
+      "face1": 2,
+      "face2": 6,
+      "visibility": 31
+    },
+    {
+      "index": 13,
+      "vertex1": 3,
+      "vertex2": 5,
+      "face1": 6,
+      "face2": 4,
+      "visibility": 30
+    },
+    {
+      "index": 14,
+      "vertex1": 9,
+      "vertex2": 12,
+      "face1": 6,
+      "face2": 6,
+      "visibility": 19
+    },
+    {
+      "index": 15,
+      "vertex1": 9,
+      "vertex2": 13,
+      "face1": 6,
+      "face2": 6,
+      "visibility": 18
+    },
+    {
+      "index": 16,
+      "vertex1": 10,
+      "vertex2": 11,
+      "face1": 6,
+      "face2": 6,
+      "visibility": 19
+    },
+    {
+      "index": 17,
+      "vertex1": 10,
+      "vertex2": 14,
+      "face1": 6,
+      "face2": 6,
+      "visibility": 18
+    },
+    {
+      "index": 18,
+      "vertex1": 11,
+      "vertex2": 14,
+      "face1": 6,
+      "face2": 6,
+      "visibility": 16
+    },
+    {
+      "index": 19,
+      "vertex1": 12,
+      "vertex2": 13,
+      "face1": 6,
+      "face2": 6,
+      "visibility": 16
+    }
+  ],
+  "faces": [
+    {
+      "index": 0,
+      "normal_x": 0,
+      "normal_y": 32,
+      "normal_z": 0,
+      "visibility": 31,
+      "vertices": [
+        1,
+        7,
+        8
+      ]
+    },
+    {
+      "index": 1,
+      "normal_x": -22,
+      "normal_y": 33,
+      "normal_z": 11,
+      "visibility": 31,
+      "vertices": [
+        0,
+        1,
+        4,
+        8
+      ]
+    },
+    {
+      "index": 2,
+      "normal_x": 22,
+      "normal_y": 33,
+      "normal_z": 11,
+      "visibility": 31,
+      "vertices": [
+        0,
+        1,
+        3,
+        7
+      ]
+    },
+    {
+      "index": 3,
+      "normal_x": -22,
+      "normal_y": -33,
+      "normal_z": 11,
+      "visibility": 31,
+      "vertices": [
+        0,
+        2,
+        4,
+        6
+      ]
+    },
+    {
+      "index": 4,
+      "normal_x": 22,
+      "normal_y": -33,
+      "normal_z": 11,
+      "visibility": 31,
+      "vertices": [
+        0,
+        2,
+        3,
+        5
+      ]
+    },
+    {
+      "index": 5,
+      "normal_x": 0,
+      "normal_y": -32,
+      "normal_z": 0,
+      "visibility": 31,
+      "vertices": [
+        2,
+        5,
+        6
+      ]
+    },
+    {
+      "index": 6,
+      "normal_x": 0,
+      "normal_y": 0,
+      "normal_z": -48,
+      "visibility": 31,
+      "vertices": [
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14
+      ]
+    }
+  ],
+  "mesh_path": "res://assets/ships/viper.glb"
+}

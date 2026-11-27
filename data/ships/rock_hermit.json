@@ -1,0 +1,446 @@
+{
+  "id": "rock_hermit",
+  "name": "Rock Hermit",
+  "ship_class": "station",
+  "canisters_max": 7,
+  "scoop_item": null,
+  "targetable_area": 6400,
+  "gun_vertex": 0,
+  "explosion_count": 11,
+  "vertex_count": 9,
+  "edge_count": 21,
+  "bounty": 0,
+  "face_count": 14,
+  "visibility_distance": 50,
+  "max_energy": 180,
+  "max_speed": 30,
+  "normal_scale": 1,
+  "laser_power": 0,
+  "missiles": 2,
+  "newb_flags": {
+    "raw": 161,
+    "trader": true,
+    "bounty_hunter": false,
+    "hostile": false,
+    "pirate": false,
+    "docking": false,
+    "innocent": true,
+    "cop": false,
+    "escape_pod": true
+  },
+  "dimensions": {
+    "x": 150.0,
+    "y": 160.0,
+    "z": 145.0
+  },
+  "vertices": [
+    {
+      "index": 0,
+      "x": 0,
+      "y": 80,
+      "z": 0,
+      "faces": [
+        15
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 1,
+      "x": -80,
+      "y": -10,
+      "z": 0,
+      "faces": [
+        15
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 2,
+      "x": 0,
+      "y": -80,
+      "z": 0,
+      "faces": [
+        15
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 3,
+      "x": 70,
+      "y": -40,
+      "z": 0,
+      "faces": [
+        15
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 4,
+      "x": 60,
+      "y": 50,
+      "z": 0,
+      "faces": [
+        5,
+        6,
+        12,
+        13
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 5,
+      "x": 50,
+      "y": 0,
+      "z": 60,
+      "faces": [
+        15
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 6,
+      "x": -40,
+      "y": 0,
+      "z": 70,
+      "faces": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 7,
+      "x": 0,
+      "y": 30,
+      "z": -75,
+      "faces": [
+        15
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 8,
+      "x": 0,
+      "y": -50,
+      "z": -60,
+      "faces": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "visibility": 31
+    }
+  ],
+  "edges": [
+    {
+      "index": 0,
+      "vertex1": 0,
+      "vertex2": 1,
+      "face1": 2,
+      "face2": 7,
+      "visibility": 31
+    },
+    {
+      "index": 1,
+      "vertex1": 0,
+      "vertex2": 4,
+      "face1": 6,
+      "face2": 13,
+      "visibility": 31
+    },
+    {
+      "index": 2,
+      "vertex1": 3,
+      "vertex2": 4,
+      "face1": 5,
+      "face2": 12,
+      "visibility": 31
+    },
+    {
+      "index": 3,
+      "vertex1": 2,
+      "vertex2": 3,
+      "face1": 4,
+      "face2": 11,
+      "visibility": 31
+    },
+    {
+      "index": 4,
+      "vertex1": 1,
+      "vertex2": 2,
+      "face1": 3,
+      "face2": 10,
+      "visibility": 31
+    },
+    {
+      "index": 5,
+      "vertex1": 1,
+      "vertex2": 6,
+      "face1": 2,
+      "face2": 3,
+      "visibility": 31
+    },
+    {
+      "index": 6,
+      "vertex1": 2,
+      "vertex2": 6,
+      "face1": 1,
+      "face2": 3,
+      "visibility": 31
+    },
+    {
+      "index": 7,
+      "vertex1": 2,
+      "vertex2": 5,
+      "face1": 1,
+      "face2": 4,
+      "visibility": 31
+    },
+    {
+      "index": 8,
+      "vertex1": 5,
+      "vertex2": 6,
+      "face1": 0,
+      "face2": 1,
+      "visibility": 31
+    },
+    {
+      "index": 9,
+      "vertex1": 0,
+      "vertex2": 5,
+      "face1": 0,
+      "face2": 6,
+      "visibility": 31
+    },
+    {
+      "index": 10,
+      "vertex1": 3,
+      "vertex2": 5,
+      "face1": 4,
+      "face2": 5,
+      "visibility": 31
+    },
+    {
+      "index": 11,
+      "vertex1": 0,
+      "vertex2": 6,
+      "face1": 0,
+      "face2": 2,
+      "visibility": 31
+    },
+    {
+      "index": 12,
+      "vertex1": 4,
+      "vertex2": 5,
+      "face1": 5,
+      "face2": 6,
+      "visibility": 31
+    },
+    {
+      "index": 13,
+      "vertex1": 1,
+      "vertex2": 8,
+      "face1": 8,
+      "face2": 10,
+      "visibility": 31
+    },
+    {
+      "index": 14,
+      "vertex1": 1,
+      "vertex2": 7,
+      "face1": 7,
+      "face2": 8,
+      "visibility": 31
+    },
+    {
+      "index": 15,
+      "vertex1": 0,
+      "vertex2": 7,
+      "face1": 7,
+      "face2": 13,
+      "visibility": 31
+    },
+    {
+      "index": 16,
+      "vertex1": 4,
+      "vertex2": 7,
+      "face1": 12,
+      "face2": 13,
+      "visibility": 31
+    },
+    {
+      "index": 17,
+      "vertex1": 3,
+      "vertex2": 7,
+      "face1": 9,
+      "face2": 12,
+      "visibility": 31
+    },
+    {
+      "index": 18,
+      "vertex1": 3,
+      "vertex2": 8,
+      "face1": 9,
+      "face2": 11,
+      "visibility": 31
+    },
+    {
+      "index": 19,
+      "vertex1": 2,
+      "vertex2": 8,
+      "face1": 10,
+      "face2": 11,
+      "visibility": 31
+    },
+    {
+      "index": 20,
+      "vertex1": 7,
+      "vertex2": 8,
+      "face1": 8,
+      "face2": 9,
+      "visibility": 31
+    }
+  ],
+  "faces": [
+    {
+      "index": 0,
+      "normal_x": 9,
+      "normal_y": 66,
+      "normal_z": 81,
+      "visibility": 31,
+      "vertices": [
+        6
+      ]
+    },
+    {
+      "index": 1,
+      "normal_x": 9,
+      "normal_y": -66,
+      "normal_z": 81,
+      "visibility": 31,
+      "vertices": [
+        6
+      ]
+    },
+    {
+      "index": 2,
+      "normal_x": -72,
+      "normal_y": 64,
+      "normal_z": 31,
+      "visibility": 31,
+      "vertices": [
+        6
+      ]
+    },
+    {
+      "index": 3,
+      "normal_x": -64,
+      "normal_y": -73,
+      "normal_z": 47,
+      "visibility": 31,
+      "vertices": [
+        6
+      ]
+    },
+    {
+      "index": 4,
+      "normal_x": 45,
+      "normal_y": -79,
+      "normal_z": 65,
+      "visibility": 31,
+      "vertices": []
+    },
+    {
+      "index": 5,
+      "normal_x": 135,
+      "normal_y": 15,
+      "normal_z": 35,
+      "visibility": 31,
+      "vertices": [
+        4
+      ]
+    },
+    {
+      "index": 6,
+      "normal_x": 38,
+      "normal_y": 76,
+      "normal_z": 70,
+      "visibility": 31,
+      "vertices": [
+        4
+      ]
+    },
+    {
+      "index": 7,
+      "normal_x": -66,
+      "normal_y": 59,
+      "normal_z": -39,
+      "visibility": 31,
+      "vertices": []
+    },
+    {
+      "index": 8,
+      "normal_x": -67,
+      "normal_y": -15,
+      "normal_z": -80,
+      "visibility": 31,
+      "vertices": [
+        8
+      ]
+    },
+    {
+      "index": 9,
+      "normal_x": 66,
+      "normal_y": -14,
+      "normal_z": -75,
+      "visibility": 31,
+      "vertices": [
+        8
+      ]
+    },
+    {
+      "index": 10,
+      "normal_x": -70,
+      "normal_y": -80,
+      "normal_z": -40,
+      "visibility": 31,
+      "vertices": [
+        8
+      ]
+    },
+    {
+      "index": 11,
+      "normal_x": 58,
+      "normal_y": -102,
+      "normal_z": -51,
+      "visibility": 31,
+      "vertices": [
+        8
+      ]
+    },
+    {
+      "index": 12,
+      "normal_x": 81,
+      "normal_y": 9,
+      "normal_z": -67,
+      "visibility": 31,
+      "vertices": [
+        4
+      ]
+    },
+    {
+      "index": 13,
+      "normal_x": 47,
+      "normal_y": 94,
+      "normal_z": -63,
+      "visibility": 31,
+      "vertices": [
+        4
+      ]
+    }
+  ],
+  "mesh_path": "res://assets/ships/rock_hermit.glb"
+}

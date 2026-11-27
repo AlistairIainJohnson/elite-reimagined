@@ -1,0 +1,40 @@
+[gd_scene format=3 uid="uid://b2cobrawireframe"]
+
+[ext_resource type="Script" path="res://game/ships/ship_preview.gd" id="1_preview"]
+[ext_resource type="Script" path="res://game/ships/ship_visual.gd" id="2_visual"]
+
+[sub_resource type="Environment" id="Environment_space"]
+background_mode = 1
+background_color = Color(0.012, 0.015, 0.035, 1)
+ambient_light_energy = 0.0
+tonemap_mode = 3
+glow_enabled = true
+glow_intensity = 1.2
+glow_bloom = 0.4
+
+[node name="PreviewCobraWireframe" type="Node3D"]
+script = ExtResource("1_preview")
+ship_to_show = "cobra_mk_3"
+show_wireframe = true
+ship_rotation_deg = Vector3(18, -40, 12)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_space")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.939693, 0.34202, 0, -0.34202, 0.939693, 0, 20, 55)
+fov = 55.0
+
+[node name="ShipVisual" type="Node3D" parent="."]
+script = ExtResource("2_visual")
+ship_id = "cobra_mk_3"
+wireframe_mode = true
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="Label" type="Label" parent="CanvasLayer"]
+offset_left = 32.0
+offset_top = 32.0
+offset_right = 400.0
+offset_bottom = 64.0
+text = "COBRA MK III [CLASSIC 1984 WIREFRAME]"

@@ -39,6 +39,9 @@ for sf in schemas:
     print(f'  Schema valid: {sf}')
 "
   fi
+  if [ -f "tools/ship_pipeline/validate_ships.py" ]; then
+    uv run --directory tools python ship_pipeline/validate_ships.py
+  fi
   if [ -f "tools/test_*.py" ] || ls tools/test_*.py 1>/dev/null 2>&1; then
     uv run --directory tools python -m unittest discover -s . -p "test_*.py" -v
   fi
@@ -88,6 +91,16 @@ if [[ "$VISUAL" == true ]]; then
 
     ELITE_STATION_TAB=long_chart godot --path . --resolution 1280x720 -s tools/capture_frame.gd -- res://game/station/station_ui.tscn _verify/phase1_long_chart.png 20
     verify_png "$ROOT_DIR/_verify/phase1_long_chart.png"
+
+    # Phase 2 Visual QA (Cobra PBR, Cobra Wireframe, Coriolis Station)
+    godot --path . --resolution 1280x720 -s tools/capture_frame.gd -- res://game/ships/preview_cobra_pbr.tscn _verify/phase2_cobra_pbr.png 25
+    verify_png "$ROOT_DIR/_verify/phase2_cobra_pbr.png"
+
+    godot --path . --resolution 1280x720 -s tools/capture_frame.gd -- res://game/ships/preview_cobra_wireframe.tscn _verify/phase2_cobra_wireframe.png 25
+    verify_png "$ROOT_DIR/_verify/phase2_cobra_wireframe.png"
+
+    godot --path . --resolution 1280x720 -s tools/capture_frame.gd -- res://game/ships/preview_coriolis.tscn _verify/phase2_coriolis.png 25
+    verify_png "$ROOT_DIR/_verify/phase2_coriolis.png"
   fi
 fi
 

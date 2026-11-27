@@ -1,0 +1,654 @@
+{
+  "id": "asp_mk_2",
+  "name": "Asp Mk II",
+  "ship_class": "hunter",
+  "canisters_max": 0,
+  "scoop_item": null,
+  "targetable_area": 3600,
+  "gun_vertex": 8,
+  "explosion_count": 5,
+  "vertex_count": 19,
+  "edge_count": 28,
+  "bounty": 200,
+  "face_count": 12,
+  "visibility_distance": 40,
+  "max_energy": 150,
+  "max_speed": 40,
+  "normal_scale": 1,
+  "laser_power": 5,
+  "missiles": 1,
+  "newb_flags": {
+    "raw": 140,
+    "trader": false,
+    "bounty_hunter": false,
+    "hostile": true,
+    "pirate": true,
+    "docking": false,
+    "innocent": false,
+    "cop": false,
+    "escape_pod": true
+  },
+  "dimensions": {
+    "x": 138.0,
+    "y": 32.0,
+    "z": 128.0
+  },
+  "vertices": [
+    {
+      "index": 0,
+      "x": 0,
+      "y": -18,
+      "z": 0,
+      "faces": [
+        0,
+        1,
+        2
+      ],
+      "visibility": 22
+    },
+    {
+      "index": 1,
+      "x": 0,
+      "y": -9,
+      "z": -45,
+      "faces": [
+        1,
+        2,
+        11
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 2,
+      "x": 43,
+      "y": 0,
+      "z": -45,
+      "faces": [
+        1,
+        6,
+        11
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 3,
+      "x": 69,
+      "y": -3,
+      "z": 0,
+      "faces": [
+        1,
+        6,
+        7,
+        9
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 4,
+      "x": 43,
+      "y": -14,
+      "z": 28,
+      "faces": [
+        0,
+        1,
+        7
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 5,
+      "x": -43,
+      "y": 0,
+      "z": -45,
+      "faces": [
+        2,
+        5,
+        11
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 6,
+      "x": -69,
+      "y": -3,
+      "z": 0,
+      "faces": [
+        2,
+        5,
+        8,
+        10
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 7,
+      "x": -43,
+      "y": -14,
+      "z": 28,
+      "faces": [
+        0,
+        2,
+        8
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 8,
+      "x": 26,
+      "y": -7,
+      "z": 73,
+      "faces": [
+        0,
+        4,
+        7,
+        9
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 9,
+      "x": -26,
+      "y": -7,
+      "z": 73,
+      "faces": [
+        0,
+        4,
+        8,
+        10
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 10,
+      "x": 43,
+      "y": 14,
+      "z": 28,
+      "faces": [
+        3,
+        4,
+        6,
+        9
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 11,
+      "x": -43,
+      "y": 14,
+      "z": 28,
+      "faces": [
+        3,
+        4,
+        5,
+        10
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 12,
+      "x": 0,
+      "y": 9,
+      "z": -45,
+      "faces": [
+        3,
+        5,
+        6,
+        11
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 13,
+      "x": -17,
+      "y": 0,
+      "z": -45,
+      "faces": [
+        11
+      ],
+      "visibility": 10
+    },
+    {
+      "index": 14,
+      "x": 17,
+      "y": 0,
+      "z": -45,
+      "faces": [
+        11
+      ],
+      "visibility": 9
+    },
+    {
+      "index": 15,
+      "x": 0,
+      "y": -4,
+      "z": -45,
+      "faces": [
+        11
+      ],
+      "visibility": 10
+    },
+    {
+      "index": 16,
+      "x": 0,
+      "y": 4,
+      "z": -45,
+      "faces": [
+        11
+      ],
+      "visibility": 8
+    },
+    {
+      "index": 17,
+      "x": 0,
+      "y": -7,
+      "z": 73,
+      "faces": [
+        0,
+        4
+      ],
+      "visibility": 10
+    },
+    {
+      "index": 18,
+      "x": 0,
+      "y": -7,
+      "z": 83,
+      "faces": [
+        0,
+        4
+      ],
+      "visibility": 10
+    }
+  ],
+  "edges": [
+    {
+      "index": 0,
+      "vertex1": 0,
+      "vertex2": 1,
+      "face1": 2,
+      "face2": 1,
+      "visibility": 22
+    },
+    {
+      "index": 1,
+      "vertex1": 0,
+      "vertex2": 4,
+      "face1": 1,
+      "face2": 0,
+      "visibility": 22
+    },
+    {
+      "index": 2,
+      "vertex1": 0,
+      "vertex2": 7,
+      "face1": 2,
+      "face2": 0,
+      "visibility": 22
+    },
+    {
+      "index": 3,
+      "vertex1": 1,
+      "vertex2": 2,
+      "face1": 11,
+      "face2": 1,
+      "visibility": 31
+    },
+    {
+      "index": 4,
+      "vertex1": 2,
+      "vertex2": 3,
+      "face1": 6,
+      "face2": 1,
+      "visibility": 31
+    },
+    {
+      "index": 5,
+      "vertex1": 3,
+      "vertex2": 8,
+      "face1": 9,
+      "face2": 7,
+      "visibility": 16
+    },
+    {
+      "index": 6,
+      "vertex1": 8,
+      "vertex2": 9,
+      "face1": 4,
+      "face2": 0,
+      "visibility": 31
+    },
+    {
+      "index": 7,
+      "vertex1": 6,
+      "vertex2": 9,
+      "face1": 10,
+      "face2": 8,
+      "visibility": 16
+    },
+    {
+      "index": 8,
+      "vertex1": 5,
+      "vertex2": 6,
+      "face1": 5,
+      "face2": 2,
+      "visibility": 31
+    },
+    {
+      "index": 9,
+      "vertex1": 1,
+      "vertex2": 5,
+      "face1": 11,
+      "face2": 2,
+      "visibility": 31
+    },
+    {
+      "index": 10,
+      "vertex1": 3,
+      "vertex2": 4,
+      "face1": 7,
+      "face2": 1,
+      "visibility": 31
+    },
+    {
+      "index": 11,
+      "vertex1": 4,
+      "vertex2": 8,
+      "face1": 7,
+      "face2": 0,
+      "visibility": 31
+    },
+    {
+      "index": 12,
+      "vertex1": 6,
+      "vertex2": 7,
+      "face1": 8,
+      "face2": 2,
+      "visibility": 31
+    },
+    {
+      "index": 13,
+      "vertex1": 7,
+      "vertex2": 9,
+      "face1": 8,
+      "face2": 0,
+      "visibility": 31
+    },
+    {
+      "index": 14,
+      "vertex1": 2,
+      "vertex2": 12,
+      "face1": 11,
+      "face2": 6,
+      "visibility": 31
+    },
+    {
+      "index": 15,
+      "vertex1": 5,
+      "vertex2": 12,
+      "face1": 11,
+      "face2": 5,
+      "visibility": 31
+    },
+    {
+      "index": 16,
+      "vertex1": 10,
+      "vertex2": 12,
+      "face1": 6,
+      "face2": 3,
+      "visibility": 22
+    },
+    {
+      "index": 17,
+      "vertex1": 11,
+      "vertex2": 12,
+      "face1": 5,
+      "face2": 3,
+      "visibility": 22
+    },
+    {
+      "index": 18,
+      "vertex1": 10,
+      "vertex2": 11,
+      "face1": 4,
+      "face2": 3,
+      "visibility": 22
+    },
+    {
+      "index": 19,
+      "vertex1": 6,
+      "vertex2": 11,
+      "face1": 10,
+      "face2": 5,
+      "visibility": 31
+    },
+    {
+      "index": 20,
+      "vertex1": 9,
+      "vertex2": 11,
+      "face1": 10,
+      "face2": 4,
+      "visibility": 31
+    },
+    {
+      "index": 21,
+      "vertex1": 3,
+      "vertex2": 10,
+      "face1": 9,
+      "face2": 6,
+      "visibility": 31
+    },
+    {
+      "index": 22,
+      "vertex1": 8,
+      "vertex2": 10,
+      "face1": 9,
+      "face2": 4,
+      "visibility": 31
+    },
+    {
+      "index": 23,
+      "vertex1": 13,
+      "vertex2": 15,
+      "face1": 11,
+      "face2": 11,
+      "visibility": 10
+    },
+    {
+      "index": 24,
+      "vertex1": 15,
+      "vertex2": 14,
+      "face1": 11,
+      "face2": 11,
+      "visibility": 9
+    },
+    {
+      "index": 25,
+      "vertex1": 14,
+      "vertex2": 16,
+      "face1": 11,
+      "face2": 11,
+      "visibility": 8
+    },
+    {
+      "index": 26,
+      "vertex1": 16,
+      "vertex2": 13,
+      "face1": 11,
+      "face2": 11,
+      "visibility": 8
+    },
+    {
+      "index": 27,
+      "vertex1": 18,
+      "vertex2": 17,
+      "face1": 4,
+      "face2": 0,
+      "visibility": 10
+    }
+  ],
+  "faces": [
+    {
+      "index": 0,
+      "normal_x": 0,
+      "normal_y": -35,
+      "normal_z": 5,
+      "visibility": 31,
+      "vertices": [
+        0,
+        4,
+        7,
+        8,
+        9,
+        17,
+        18
+      ]
+    },
+    {
+      "index": 1,
+      "normal_x": 8,
+      "normal_y": -38,
+      "normal_z": -7,
+      "visibility": 31,
+      "vertices": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "index": 2,
+      "normal_x": -8,
+      "normal_y": -38,
+      "normal_z": -7,
+      "visibility": 31,
+      "vertices": [
+        0,
+        1,
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "index": 3,
+      "normal_x": 0,
+      "normal_y": 24,
+      "normal_z": -1,
+      "visibility": 22,
+      "vertices": [
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "index": 4,
+      "normal_x": 0,
+      "normal_y": 43,
+      "normal_z": 19,
+      "visibility": 31,
+      "vertices": [
+        8,
+        9,
+        10,
+        11,
+        17,
+        18
+      ]
+    },
+    {
+      "index": 5,
+      "normal_x": -6,
+      "normal_y": 28,
+      "normal_z": -2,
+      "visibility": 31,
+      "vertices": [
+        5,
+        6,
+        11,
+        12
+      ]
+    },
+    {
+      "index": 6,
+      "normal_x": 6,
+      "normal_y": 28,
+      "normal_z": -2,
+      "visibility": 31,
+      "vertices": [
+        2,
+        3,
+        10,
+        12
+      ]
+    },
+    {
+      "index": 7,
+      "normal_x": 59,
+      "normal_y": -64,
+      "normal_z": 31,
+      "visibility": 31,
+      "vertices": [
+        3,
+        4,
+        8
+      ]
+    },
+    {
+      "index": 8,
+      "normal_x": -59,
+      "normal_y": -64,
+      "normal_z": 31,
+      "visibility": 31,
+      "vertices": [
+        6,
+        7,
+        9
+      ]
+    },
+    {
+      "index": 9,
+      "normal_x": 80,
+      "normal_y": 46,
+      "normal_z": 50,
+      "visibility": 31,
+      "vertices": [
+        3,
+        8,
+        10
+      ]
+    },
+    {
+      "index": 10,
+      "normal_x": -80,
+      "normal_y": 46,
+      "normal_z": 50,
+      "visibility": 31,
+      "vertices": [
+        6,
+        9,
+        11
+      ]
+    },
+    {
+      "index": 11,
+      "normal_x": 0,
+      "normal_y": 0,
+      "normal_z": -90,
+      "visibility": 31,
+      "vertices": [
+        1,
+        2,
+        5,
+        12,
+        13,
+        14,
+        15,
+        16
+      ]
+    }
+  ],
+  "mesh_path": "res://assets/ships/asp_mk_2.glb"
+}

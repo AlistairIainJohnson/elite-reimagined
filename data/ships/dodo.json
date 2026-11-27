@@ -1,0 +1,767 @@
+{
+  "id": "dodo",
+  "name": "Dodecahedron Station",
+  "ship_class": "station",
+  "canisters_max": 0,
+  "scoop_item": null,
+  "targetable_area": 32400,
+  "gun_vertex": 0,
+  "explosion_count": 12,
+  "vertex_count": 24,
+  "edge_count": 34,
+  "bounty": 0,
+  "face_count": 12,
+  "visibility_distance": 125,
+  "max_energy": 240,
+  "max_speed": 0,
+  "normal_scale": 0,
+  "laser_power": 0,
+  "missiles": 0,
+  "newb_flags": {
+    "raw": 0,
+    "trader": false,
+    "bounty_hunter": false,
+    "hostile": false,
+    "pirate": false,
+    "docking": false,
+    "innocent": false,
+    "cop": false,
+    "escape_pod": false
+  },
+  "dimensions": {
+    "x": 462.0,
+    "y": 486.0,
+    "z": 392.0
+  },
+  "vertices": [
+    {
+      "index": 0,
+      "x": 0,
+      "y": 150,
+      "z": 196,
+      "faces": [
+        0,
+        1,
+        5
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 1,
+      "x": 143,
+      "y": 46,
+      "z": 196,
+      "faces": [
+        0,
+        1,
+        2
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 2,
+      "x": 88,
+      "y": -121,
+      "z": 196,
+      "faces": [
+        0,
+        2,
+        3
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 3,
+      "x": -88,
+      "y": -121,
+      "z": 196,
+      "faces": [
+        0,
+        3,
+        4
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 4,
+      "x": -143,
+      "y": 46,
+      "z": 196,
+      "faces": [
+        0,
+        4,
+        5
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 5,
+      "x": 0,
+      "y": 243,
+      "z": 46,
+      "faces": [
+        1,
+        5,
+        6
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 6,
+      "x": 231,
+      "y": 75,
+      "z": 46,
+      "faces": [
+        1,
+        2,
+        7
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 7,
+      "x": 143,
+      "y": -196,
+      "z": 46,
+      "faces": [
+        2,
+        3,
+        8
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 8,
+      "x": -143,
+      "y": -196,
+      "z": 46,
+      "faces": [
+        3,
+        4,
+        9
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 9,
+      "x": -231,
+      "y": 75,
+      "z": 46,
+      "faces": [
+        4,
+        5,
+        10
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 10,
+      "x": 143,
+      "y": 196,
+      "z": -46,
+      "faces": [
+        1,
+        6,
+        7
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 11,
+      "x": 231,
+      "y": -75,
+      "z": -46,
+      "faces": [
+        2,
+        7,
+        8
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 12,
+      "x": 0,
+      "y": -243,
+      "z": -46,
+      "faces": [
+        3,
+        8,
+        9
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 13,
+      "x": -231,
+      "y": -75,
+      "z": -46,
+      "faces": [
+        4,
+        9,
+        10
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 14,
+      "x": -143,
+      "y": 196,
+      "z": -46,
+      "faces": [
+        5,
+        6,
+        10
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 15,
+      "x": 88,
+      "y": 121,
+      "z": -196,
+      "faces": [
+        6,
+        7,
+        11
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 16,
+      "x": 143,
+      "y": -46,
+      "z": -196,
+      "faces": [
+        7,
+        8,
+        11
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 17,
+      "x": 0,
+      "y": -150,
+      "z": -196,
+      "faces": [
+        8,
+        9,
+        11
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 18,
+      "x": -143,
+      "y": -46,
+      "z": -196,
+      "faces": [
+        9,
+        10,
+        11
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 19,
+      "x": -88,
+      "y": 121,
+      "z": -196,
+      "faces": [
+        6,
+        10,
+        11
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 20,
+      "x": -16,
+      "y": 32,
+      "z": 196,
+      "faces": [
+        0
+      ],
+      "visibility": 30
+    },
+    {
+      "index": 21,
+      "x": -16,
+      "y": -32,
+      "z": 196,
+      "faces": [
+        0
+      ],
+      "visibility": 30
+    },
+    {
+      "index": 22,
+      "x": 16,
+      "y": 32,
+      "z": 196,
+      "faces": [
+        0
+      ],
+      "visibility": 23
+    },
+    {
+      "index": 23,
+      "x": 16,
+      "y": -32,
+      "z": 196,
+      "faces": [
+        0
+      ],
+      "visibility": 23
+    }
+  ],
+  "edges": [
+    {
+      "index": 0,
+      "vertex1": 0,
+      "vertex2": 1,
+      "face1": 1,
+      "face2": 0,
+      "visibility": 31
+    },
+    {
+      "index": 1,
+      "vertex1": 1,
+      "vertex2": 2,
+      "face1": 2,
+      "face2": 0,
+      "visibility": 31
+    },
+    {
+      "index": 2,
+      "vertex1": 2,
+      "vertex2": 3,
+      "face1": 3,
+      "face2": 0,
+      "visibility": 31
+    },
+    {
+      "index": 3,
+      "vertex1": 3,
+      "vertex2": 4,
+      "face1": 4,
+      "face2": 0,
+      "visibility": 31
+    },
+    {
+      "index": 4,
+      "vertex1": 4,
+      "vertex2": 0,
+      "face1": 5,
+      "face2": 0,
+      "visibility": 31
+    },
+    {
+      "index": 5,
+      "vertex1": 5,
+      "vertex2": 10,
+      "face1": 6,
+      "face2": 1,
+      "visibility": 31
+    },
+    {
+      "index": 6,
+      "vertex1": 10,
+      "vertex2": 6,
+      "face1": 7,
+      "face2": 1,
+      "visibility": 31
+    },
+    {
+      "index": 7,
+      "vertex1": 6,
+      "vertex2": 11,
+      "face1": 7,
+      "face2": 2,
+      "visibility": 31
+    },
+    {
+      "index": 8,
+      "vertex1": 11,
+      "vertex2": 7,
+      "face1": 8,
+      "face2": 2,
+      "visibility": 31
+    },
+    {
+      "index": 9,
+      "vertex1": 7,
+      "vertex2": 12,
+      "face1": 8,
+      "face2": 3,
+      "visibility": 31
+    },
+    {
+      "index": 10,
+      "vertex1": 12,
+      "vertex2": 8,
+      "face1": 9,
+      "face2": 3,
+      "visibility": 31
+    },
+    {
+      "index": 11,
+      "vertex1": 8,
+      "vertex2": 13,
+      "face1": 9,
+      "face2": 4,
+      "visibility": 31
+    },
+    {
+      "index": 12,
+      "vertex1": 13,
+      "vertex2": 9,
+      "face1": 10,
+      "face2": 4,
+      "visibility": 31
+    },
+    {
+      "index": 13,
+      "vertex1": 9,
+      "vertex2": 14,
+      "face1": 10,
+      "face2": 5,
+      "visibility": 31
+    },
+    {
+      "index": 14,
+      "vertex1": 14,
+      "vertex2": 5,
+      "face1": 6,
+      "face2": 5,
+      "visibility": 31
+    },
+    {
+      "index": 15,
+      "vertex1": 15,
+      "vertex2": 16,
+      "face1": 11,
+      "face2": 7,
+      "visibility": 31
+    },
+    {
+      "index": 16,
+      "vertex1": 16,
+      "vertex2": 17,
+      "face1": 11,
+      "face2": 8,
+      "visibility": 31
+    },
+    {
+      "index": 17,
+      "vertex1": 17,
+      "vertex2": 18,
+      "face1": 11,
+      "face2": 9,
+      "visibility": 31
+    },
+    {
+      "index": 18,
+      "vertex1": 18,
+      "vertex2": 19,
+      "face1": 11,
+      "face2": 10,
+      "visibility": 31
+    },
+    {
+      "index": 19,
+      "vertex1": 19,
+      "vertex2": 15,
+      "face1": 11,
+      "face2": 6,
+      "visibility": 31
+    },
+    {
+      "index": 20,
+      "vertex1": 0,
+      "vertex2": 5,
+      "face1": 5,
+      "face2": 1,
+      "visibility": 31
+    },
+    {
+      "index": 21,
+      "vertex1": 1,
+      "vertex2": 6,
+      "face1": 2,
+      "face2": 1,
+      "visibility": 31
+    },
+    {
+      "index": 22,
+      "vertex1": 2,
+      "vertex2": 7,
+      "face1": 3,
+      "face2": 2,
+      "visibility": 31
+    },
+    {
+      "index": 23,
+      "vertex1": 3,
+      "vertex2": 8,
+      "face1": 4,
+      "face2": 3,
+      "visibility": 31
+    },
+    {
+      "index": 24,
+      "vertex1": 4,
+      "vertex2": 9,
+      "face1": 5,
+      "face2": 4,
+      "visibility": 31
+    },
+    {
+      "index": 25,
+      "vertex1": 10,
+      "vertex2": 15,
+      "face1": 7,
+      "face2": 6,
+      "visibility": 31
+    },
+    {
+      "index": 26,
+      "vertex1": 11,
+      "vertex2": 16,
+      "face1": 8,
+      "face2": 7,
+      "visibility": 31
+    },
+    {
+      "index": 27,
+      "vertex1": 12,
+      "vertex2": 17,
+      "face1": 9,
+      "face2": 8,
+      "visibility": 31
+    },
+    {
+      "index": 28,
+      "vertex1": 13,
+      "vertex2": 18,
+      "face1": 10,
+      "face2": 9,
+      "visibility": 31
+    },
+    {
+      "index": 29,
+      "vertex1": 14,
+      "vertex2": 19,
+      "face1": 10,
+      "face2": 6,
+      "visibility": 31
+    },
+    {
+      "index": 30,
+      "vertex1": 20,
+      "vertex2": 21,
+      "face1": 0,
+      "face2": 0,
+      "visibility": 30
+    },
+    {
+      "index": 31,
+      "vertex1": 21,
+      "vertex2": 23,
+      "face1": 0,
+      "face2": 0,
+      "visibility": 20
+    },
+    {
+      "index": 32,
+      "vertex1": 23,
+      "vertex2": 22,
+      "face1": 0,
+      "face2": 0,
+      "visibility": 23
+    },
+    {
+      "index": 33,
+      "vertex1": 22,
+      "vertex2": 20,
+      "face1": 0,
+      "face2": 0,
+      "visibility": 20
+    }
+  ],
+  "faces": [
+    {
+      "index": 0,
+      "normal_x": 0,
+      "normal_y": 0,
+      "normal_z": 196,
+      "visibility": 31,
+      "vertices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        20,
+        21,
+        22,
+        23
+      ]
+    },
+    {
+      "index": 1,
+      "normal_x": 103,
+      "normal_y": 142,
+      "normal_z": 88,
+      "visibility": 31,
+      "vertices": [
+        0,
+        1,
+        5,
+        6,
+        10
+      ]
+    },
+    {
+      "index": 2,
+      "normal_x": 169,
+      "normal_y": -55,
+      "normal_z": 89,
+      "visibility": 31,
+      "vertices": [
+        1,
+        2,
+        6,
+        7,
+        11
+      ]
+    },
+    {
+      "index": 3,
+      "normal_x": 0,
+      "normal_y": -176,
+      "normal_z": 88,
+      "visibility": 31,
+      "vertices": [
+        2,
+        3,
+        7,
+        8,
+        12
+      ]
+    },
+    {
+      "index": 4,
+      "normal_x": -169,
+      "normal_y": -55,
+      "normal_z": 89,
+      "visibility": 31,
+      "vertices": [
+        3,
+        4,
+        8,
+        9,
+        13
+      ]
+    },
+    {
+      "index": 5,
+      "normal_x": -103,
+      "normal_y": 142,
+      "normal_z": 88,
+      "visibility": 31,
+      "vertices": [
+        0,
+        4,
+        5,
+        9,
+        14
+      ]
+    },
+    {
+      "index": 6,
+      "normal_x": 0,
+      "normal_y": 176,
+      "normal_z": -88,
+      "visibility": 31,
+      "vertices": [
+        5,
+        10,
+        14,
+        15,
+        19
+      ]
+    },
+    {
+      "index": 7,
+      "normal_x": 169,
+      "normal_y": 55,
+      "normal_z": -89,
+      "visibility": 31,
+      "vertices": [
+        6,
+        10,
+        11,
+        15,
+        16
+      ]
+    },
+    {
+      "index": 8,
+      "normal_x": 103,
+      "normal_y": -142,
+      "normal_z": -88,
+      "visibility": 31,
+      "vertices": [
+        7,
+        11,
+        12,
+        16,
+        17
+      ]
+    },
+    {
+      "index": 9,
+      "normal_x": -103,
+      "normal_y": -142,
+      "normal_z": -88,
+      "visibility": 31,
+      "vertices": [
+        8,
+        12,
+        13,
+        17,
+        18
+      ]
+    },
+    {
+      "index": 10,
+      "normal_x": -169,
+      "normal_y": 55,
+      "normal_z": -89,
+      "visibility": 31,
+      "vertices": [
+        9,
+        13,
+        14,
+        18,
+        19
+      ]
+    },
+    {
+      "index": 11,
+      "normal_x": 0,
+      "normal_y": 0,
+      "normal_z": -196,
+      "visibility": 31,
+      "vertices": [
+        15,
+        16,
+        17,
+        18,
+        19
+      ]
+    }
+  ],
+  "mesh_path": "res://assets/ships/dodo.glb"
+}

@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ShipCatalog",
+  "type": "object",
+  "required": ["version", "total_ships", "ships"],
+  "properties": {
+    "version": { "type": "string" },
+    "total_ships": { "type": "integer", "minimum": 34 },
+    "ships": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "ship_class",
+          "canisters_max",
+          "max_energy",
+          "max_speed",
+          "laser_power",
+          "missiles",
+          "bounty",
+          "vertex_count",
+          "edge_count",
+          "face_count",
+          "data_path",
+          "mesh_path"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "ship_class": { "type": "string" },
+          "canisters_max": { "type": "integer" },
+          "max_energy": { "type": "integer" },
+          "max_speed": { "type": "integer" },
+          "laser_power": { "type": "integer" },
+          "missiles": { "type": "integer" },
+          "bounty": { "type": "number" },
+          "vertex_count": { "type": "integer" },
+          "edge_count": { "type": "integer" },
+          "face_count": { "type": "integer" },
+          "data_path": { "type": "string" },
+          "mesh_path": { "type": "string" }
+        }
+      }
+    }
+  }
+}

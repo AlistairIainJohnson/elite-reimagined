@@ -1,0 +1,610 @@
+{
+  "id": "fer_de_lance",
+  "name": "Fer-de-Lance",
+  "ship_class": "hunter",
+  "canisters_max": 0,
+  "scoop_item": null,
+  "targetable_area": 1600,
+  "gun_vertex": 0,
+  "explosion_count": 5,
+  "vertex_count": 19,
+  "edge_count": 27,
+  "bounty": 0,
+  "face_count": 10,
+  "visibility_distance": 40,
+  "max_energy": 160,
+  "max_speed": 30,
+  "normal_scale": 1,
+  "laser_power": 2,
+  "missiles": 2,
+  "newb_flags": {
+    "raw": 130,
+    "trader": false,
+    "bounty_hunter": true,
+    "hostile": false,
+    "pirate": false,
+    "docking": false,
+    "innocent": false,
+    "cop": false,
+    "escape_pod": true
+  },
+  "dimensions": {
+    "x": 80.0,
+    "y": 32.0,
+    "z": 160.0
+  },
+  "vertices": [
+    {
+      "index": 0,
+      "x": 0,
+      "y": -14,
+      "z": 108,
+      "faces": [
+        0,
+        1,
+        5,
+        9
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 1,
+      "x": -40,
+      "y": -14,
+      "z": -4,
+      "faces": [
+        1,
+        2,
+        9
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 2,
+      "x": -12,
+      "y": -14,
+      "z": -52,
+      "faces": [
+        2,
+        3,
+        9
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 3,
+      "x": 12,
+      "y": -14,
+      "z": -52,
+      "faces": [
+        3,
+        4,
+        9
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 4,
+      "x": 40,
+      "y": -14,
+      "z": -4,
+      "faces": [
+        4,
+        5,
+        9
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 5,
+      "x": -40,
+      "y": 14,
+      "z": -4,
+      "faces": [
+        0,
+        1,
+        2,
+        6
+      ],
+      "visibility": 28
+    },
+    {
+      "index": 6,
+      "x": -12,
+      "y": 2,
+      "z": -52,
+      "faces": [
+        2,
+        3,
+        6,
+        7
+      ],
+      "visibility": 28
+    },
+    {
+      "index": 7,
+      "x": 12,
+      "y": 2,
+      "z": -52,
+      "faces": [
+        3,
+        4,
+        7,
+        8
+      ],
+      "visibility": 28
+    },
+    {
+      "index": 8,
+      "x": 40,
+      "y": 14,
+      "z": -4,
+      "faces": [
+        0,
+        4,
+        5,
+        8
+      ],
+      "visibility": 28
+    },
+    {
+      "index": 9,
+      "x": 0,
+      "y": 18,
+      "z": -20,
+      "faces": [
+        0,
+        6,
+        7,
+        8
+      ],
+      "visibility": 15
+    },
+    {
+      "index": 10,
+      "x": -3,
+      "y": -11,
+      "z": 97,
+      "faces": [
+        0
+      ],
+      "visibility": 11
+    },
+    {
+      "index": 11,
+      "x": -26,
+      "y": 8,
+      "z": 18,
+      "faces": [
+        0
+      ],
+      "visibility": 9
+    },
+    {
+      "index": 12,
+      "x": -16,
+      "y": 14,
+      "z": -4,
+      "faces": [
+        0
+      ],
+      "visibility": 11
+    },
+    {
+      "index": 13,
+      "x": 3,
+      "y": -11,
+      "z": 97,
+      "faces": [
+        0
+      ],
+      "visibility": 11
+    },
+    {
+      "index": 14,
+      "x": 26,
+      "y": 8,
+      "z": 18,
+      "faces": [
+        0
+      ],
+      "visibility": 9
+    },
+    {
+      "index": 15,
+      "x": 16,
+      "y": 14,
+      "z": -4,
+      "faces": [
+        0
+      ],
+      "visibility": 11
+    },
+    {
+      "index": 16,
+      "x": 0,
+      "y": -14,
+      "z": -20,
+      "faces": [
+        9
+      ],
+      "visibility": 12
+    },
+    {
+      "index": 17,
+      "x": -14,
+      "y": -14,
+      "z": 44,
+      "faces": [
+        9
+      ],
+      "visibility": 12
+    },
+    {
+      "index": 18,
+      "x": 14,
+      "y": -14,
+      "z": 44,
+      "faces": [
+        9
+      ],
+      "visibility": 12
+    }
+  ],
+  "edges": [
+    {
+      "index": 0,
+      "vertex1": 0,
+      "vertex2": 1,
+      "face1": 9,
+      "face2": 1,
+      "visibility": 31
+    },
+    {
+      "index": 1,
+      "vertex1": 1,
+      "vertex2": 2,
+      "face1": 9,
+      "face2": 2,
+      "visibility": 31
+    },
+    {
+      "index": 2,
+      "vertex1": 2,
+      "vertex2": 3,
+      "face1": 9,
+      "face2": 3,
+      "visibility": 31
+    },
+    {
+      "index": 3,
+      "vertex1": 3,
+      "vertex2": 4,
+      "face1": 9,
+      "face2": 4,
+      "visibility": 31
+    },
+    {
+      "index": 4,
+      "vertex1": 0,
+      "vertex2": 4,
+      "face1": 9,
+      "face2": 5,
+      "visibility": 31
+    },
+    {
+      "index": 5,
+      "vertex1": 0,
+      "vertex2": 5,
+      "face1": 1,
+      "face2": 0,
+      "visibility": 28
+    },
+    {
+      "index": 6,
+      "vertex1": 5,
+      "vertex2": 6,
+      "face1": 6,
+      "face2": 2,
+      "visibility": 28
+    },
+    {
+      "index": 7,
+      "vertex1": 6,
+      "vertex2": 7,
+      "face1": 7,
+      "face2": 3,
+      "visibility": 28
+    },
+    {
+      "index": 8,
+      "vertex1": 7,
+      "vertex2": 8,
+      "face1": 8,
+      "face2": 4,
+      "visibility": 28
+    },
+    {
+      "index": 9,
+      "vertex1": 0,
+      "vertex2": 8,
+      "face1": 5,
+      "face2": 0,
+      "visibility": 28
+    },
+    {
+      "index": 10,
+      "vertex1": 5,
+      "vertex2": 9,
+      "face1": 6,
+      "face2": 0,
+      "visibility": 15
+    },
+    {
+      "index": 11,
+      "vertex1": 6,
+      "vertex2": 9,
+      "face1": 7,
+      "face2": 6,
+      "visibility": 11
+    },
+    {
+      "index": 12,
+      "vertex1": 7,
+      "vertex2": 9,
+      "face1": 8,
+      "face2": 7,
+      "visibility": 11
+    },
+    {
+      "index": 13,
+      "vertex1": 8,
+      "vertex2": 9,
+      "face1": 8,
+      "face2": 0,
+      "visibility": 15
+    },
+    {
+      "index": 14,
+      "vertex1": 1,
+      "vertex2": 5,
+      "face1": 2,
+      "face2": 1,
+      "visibility": 14
+    },
+    {
+      "index": 15,
+      "vertex1": 2,
+      "vertex2": 6,
+      "face1": 3,
+      "face2": 2,
+      "visibility": 14
+    },
+    {
+      "index": 16,
+      "vertex1": 3,
+      "vertex2": 7,
+      "face1": 4,
+      "face2": 3,
+      "visibility": 14
+    },
+    {
+      "index": 17,
+      "vertex1": 4,
+      "vertex2": 8,
+      "face1": 5,
+      "face2": 4,
+      "visibility": 14
+    },
+    {
+      "index": 18,
+      "vertex1": 10,
+      "vertex2": 11,
+      "face1": 0,
+      "face2": 0,
+      "visibility": 8
+    },
+    {
+      "index": 19,
+      "vertex1": 11,
+      "vertex2": 12,
+      "face1": 0,
+      "face2": 0,
+      "visibility": 9
+    },
+    {
+      "index": 20,
+      "vertex1": 10,
+      "vertex2": 12,
+      "face1": 0,
+      "face2": 0,
+      "visibility": 11
+    },
+    {
+      "index": 21,
+      "vertex1": 13,
+      "vertex2": 14,
+      "face1": 0,
+      "face2": 0,
+      "visibility": 8
+    },
+    {
+      "index": 22,
+      "vertex1": 14,
+      "vertex2": 15,
+      "face1": 0,
+      "face2": 0,
+      "visibility": 9
+    },
+    {
+      "index": 23,
+      "vertex1": 13,
+      "vertex2": 15,
+      "face1": 0,
+      "face2": 0,
+      "visibility": 11
+    },
+    {
+      "index": 24,
+      "vertex1": 16,
+      "vertex2": 17,
+      "face1": 9,
+      "face2": 9,
+      "visibility": 12
+    },
+    {
+      "index": 25,
+      "vertex1": 16,
+      "vertex2": 18,
+      "face1": 9,
+      "face2": 9,
+      "visibility": 12
+    },
+    {
+      "index": 26,
+      "vertex1": 17,
+      "vertex2": 18,
+      "face1": 9,
+      "face2": 9,
+      "visibility": 8
+    }
+  ],
+  "faces": [
+    {
+      "index": 0,
+      "normal_x": 0,
+      "normal_y": 24,
+      "normal_z": 6,
+      "visibility": 28,
+      "vertices": [
+        0,
+        5,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    {
+      "index": 1,
+      "normal_x": -68,
+      "normal_y": 0,
+      "normal_z": 24,
+      "visibility": 31,
+      "vertices": [
+        0,
+        1,
+        5
+      ]
+    },
+    {
+      "index": 2,
+      "normal_x": -63,
+      "normal_y": 0,
+      "normal_z": -37,
+      "visibility": 31,
+      "vertices": [
+        1,
+        2,
+        5,
+        6
+      ]
+    },
+    {
+      "index": 3,
+      "normal_x": 0,
+      "normal_y": 0,
+      "normal_z": -104,
+      "visibility": 31,
+      "vertices": [
+        2,
+        3,
+        6,
+        7
+      ]
+    },
+    {
+      "index": 4,
+      "normal_x": 63,
+      "normal_y": 0,
+      "normal_z": -37,
+      "visibility": 31,
+      "vertices": [
+        3,
+        4,
+        7,
+        8
+      ]
+    },
+    {
+      "index": 5,
+      "normal_x": 68,
+      "normal_y": 0,
+      "normal_z": 24,
+      "visibility": 31,
+      "vertices": [
+        0,
+        4,
+        8
+      ]
+    },
+    {
+      "index": 6,
+      "normal_x": -12,
+      "normal_y": 46,
+      "normal_z": -19,
+      "visibility": 28,
+      "vertices": [
+        5,
+        6,
+        9
+      ]
+    },
+    {
+      "index": 7,
+      "normal_x": 0,
+      "normal_y": 45,
+      "normal_z": -22,
+      "visibility": 28,
+      "vertices": [
+        6,
+        7,
+        9
+      ]
+    },
+    {
+      "index": 8,
+      "normal_x": 12,
+      "normal_y": 46,
+      "normal_z": -19,
+      "visibility": 28,
+      "vertices": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "index": 9,
+      "normal_x": 0,
+      "normal_y": -28,
+      "normal_z": 0,
+      "visibility": 31,
+      "vertices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        16,
+        17,
+        18
+      ]
+    }
+  ],
+  "mesh_path": "res://assets/ships/fer_de_lance.glb"
+}

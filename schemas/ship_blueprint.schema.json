@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ShipBlueprint",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "ship_class",
+    "canisters_max",
+    "targetable_area",
+    "gun_vertex",
+    "explosion_count",
+    "vertex_count",
+    "edge_count",
+    "bounty",
+    "face_count",
+    "visibility_distance",
+    "max_energy",
+    "max_speed",
+    "normal_scale",
+    "laser_power",
+    "missiles",
+    "newb_flags",
+    "dimensions",
+    "vertices",
+    "edges",
+    "faces",
+    "mesh_path"
+  ],
+  "properties": {
+    "id": { "type": "string" },
+    "name": { "type": "string" },
+    "ship_class": { "type": "string" },
+    "canisters_max": { "type": "integer", "minimum": 0 },
+    "scoop_item": { "type": ["integer", "null"] },
+    "targetable_area": { "type": "integer", "minimum": 0 },
+    "gun_vertex": { "type": "integer", "minimum": 0 },
+    "explosion_count": { "type": "integer", "minimum": 0 },
+    "vertex_count": { "type": "integer", "minimum": 1 },
+    "edge_count": { "type": "integer", "minimum": 1 },
+    "bounty": { "type": "number", "minimum": 0 },
+    "face_count": { "type": "integer", "minimum": 1 },
+    "visibility_distance": { "type": "integer", "minimum": 0 },
+    "max_energy": { "type": "integer", "minimum": 0 },
+    "max_speed": { "type": "integer", "minimum": 0 },
+    "normal_scale": { "type": "integer" },
+    "laser_power": { "type": "integer", "minimum": 0 },
+    "missiles": { "type": "integer", "minimum": 0 },
+    "newb_flags": {
+      "type": "object",
+      "required": ["raw", "trader", "bounty_hunter", "hostile", "pirate", "docking", "innocent", "cop", "escape_pod"],
+      "properties": {
+        "raw": { "type": "integer" },
+        "trader": { "type": "boolean" },
+        "bounty_hunter": { "type": "boolean" },
+        "hostile": { "type": "boolean" },
+        "pirate": { "type": "boolean" },
+        "docking": { "type": "boolean" },
+        "innocent": { "type": "boolean" },
+        "cop": { "type": "boolean" },
+        "escape_pod": { "type": "boolean" }
+      }
+    },
+    "dimensions": {
+      "type": "object",
+      "required": ["x", "y", "z"],
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "z": { "type": "number" }
+      }
+    },
+    "vertices": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["index", "x", "y", "z", "faces", "visibility"],
+        "properties": {
+          "index": { "type": "integer" },
+          "x": { "type": "number" },
+          "y": { "type": "number" },
+          "z": { "type": "number" },
+          "faces": {
+            "type": "array",
+            "items": { "type": "integer" }
+          },
+          "visibility": { "type": "integer" }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["index", "vertex1", "vertex2", "face1", "face2", "visibility"],
+        "properties": {
+          "index": { "type": "integer" },
+          "vertex1": { "type": "integer" },
+          "vertex2": { "type": "integer" },
+          "face1": { "type": "integer" },
+          "face2": { "type": "integer" },
+          "visibility": { "type": "integer" }
+        }
+      }
+    },
+    "faces": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["index", "normal_x", "normal_y", "normal_z", "visibility", "vertices"],
+        "properties": {
+          "index": { "type": "integer" },
+          "normal_x": { "type": "number" },
+          "normal_y": { "type": "number" },
+          "normal_z": { "type": "number" },
+          "visibility": { "type": "integer" },
+          "vertices": {
+            "type": "array",
+            "items": { "type": "integer" }
+          }
+        }
+      }
+    },
+    "mesh_path": { "type": "string" }
+  }
+}

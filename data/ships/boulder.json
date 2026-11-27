@@ -1,0 +1,358 @@
+{
+  "id": "boulder",
+  "name": "Boulder",
+  "ship_class": "mineral",
+  "canisters_max": 0,
+  "scoop_item": null,
+  "targetable_area": 900,
+  "gun_vertex": 0,
+  "explosion_count": 2,
+  "vertex_count": 7,
+  "edge_count": 15,
+  "bounty": 1,
+  "face_count": 10,
+  "visibility_distance": 20,
+  "max_energy": 20,
+  "max_speed": 30,
+  "normal_scale": 2,
+  "laser_power": 0,
+  "missiles": 0,
+  "newb_flags": {
+    "raw": 0,
+    "trader": false,
+    "bounty_hunter": false,
+    "hostile": false,
+    "pirate": false,
+    "docking": false,
+    "innocent": false,
+    "cop": false,
+    "escape_pod": false
+  },
+  "dimensions": {
+    "x": 58.0,
+    "y": 47.0,
+    "z": 52.0
+  },
+  "vertices": [
+    {
+      "index": 0,
+      "x": -18,
+      "y": 37,
+      "z": -11,
+      "faces": [
+        0,
+        1,
+        5,
+        9
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 1,
+      "x": 30,
+      "y": 7,
+      "z": 12,
+      "faces": [
+        1,
+        2,
+        5,
+        6
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 2,
+      "x": 28,
+      "y": -7,
+      "z": -12,
+      "faces": [
+        2,
+        3,
+        6,
+        7
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 3,
+      "x": 2,
+      "y": 0,
+      "z": -39,
+      "faces": [
+        3,
+        4,
+        7,
+        8
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 4,
+      "x": -28,
+      "y": 34,
+      "z": -30,
+      "faces": [
+        0,
+        4,
+        8,
+        9
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 5,
+      "x": 5,
+      "y": -10,
+      "z": 13,
+      "faces": [
+        15
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 6,
+      "x": 20,
+      "y": 17,
+      "z": -30,
+      "faces": [
+        15
+      ],
+      "visibility": 31
+    }
+  ],
+  "edges": [
+    {
+      "index": 0,
+      "vertex1": 0,
+      "vertex2": 1,
+      "face1": 5,
+      "face2": 1,
+      "visibility": 31
+    },
+    {
+      "index": 1,
+      "vertex1": 1,
+      "vertex2": 2,
+      "face1": 6,
+      "face2": 2,
+      "visibility": 31
+    },
+    {
+      "index": 2,
+      "vertex1": 2,
+      "vertex2": 3,
+      "face1": 7,
+      "face2": 3,
+      "visibility": 31
+    },
+    {
+      "index": 3,
+      "vertex1": 3,
+      "vertex2": 4,
+      "face1": 8,
+      "face2": 4,
+      "visibility": 31
+    },
+    {
+      "index": 4,
+      "vertex1": 4,
+      "vertex2": 0,
+      "face1": 9,
+      "face2": 0,
+      "visibility": 31
+    },
+    {
+      "index": 5,
+      "vertex1": 0,
+      "vertex2": 5,
+      "face1": 1,
+      "face2": 0,
+      "visibility": 31
+    },
+    {
+      "index": 6,
+      "vertex1": 1,
+      "vertex2": 5,
+      "face1": 2,
+      "face2": 1,
+      "visibility": 31
+    },
+    {
+      "index": 7,
+      "vertex1": 2,
+      "vertex2": 5,
+      "face1": 3,
+      "face2": 2,
+      "visibility": 31
+    },
+    {
+      "index": 8,
+      "vertex1": 3,
+      "vertex2": 5,
+      "face1": 4,
+      "face2": 3,
+      "visibility": 31
+    },
+    {
+      "index": 9,
+      "vertex1": 4,
+      "vertex2": 5,
+      "face1": 4,
+      "face2": 0,
+      "visibility": 31
+    },
+    {
+      "index": 10,
+      "vertex1": 0,
+      "vertex2": 6,
+      "face1": 9,
+      "face2": 5,
+      "visibility": 31
+    },
+    {
+      "index": 11,
+      "vertex1": 1,
+      "vertex2": 6,
+      "face1": 6,
+      "face2": 5,
+      "visibility": 31
+    },
+    {
+      "index": 12,
+      "vertex1": 2,
+      "vertex2": 6,
+      "face1": 7,
+      "face2": 6,
+      "visibility": 31
+    },
+    {
+      "index": 13,
+      "vertex1": 3,
+      "vertex2": 6,
+      "face1": 8,
+      "face2": 7,
+      "visibility": 31
+    },
+    {
+      "index": 14,
+      "vertex1": 4,
+      "vertex2": 6,
+      "face1": 9,
+      "face2": 8,
+      "visibility": 31
+    }
+  ],
+  "faces": [
+    {
+      "index": 0,
+      "normal_x": -15,
+      "normal_y": -3,
+      "normal_z": 8,
+      "visibility": 31,
+      "vertices": [
+        0,
+        4
+      ]
+    },
+    {
+      "index": 1,
+      "normal_x": -7,
+      "normal_y": 12,
+      "normal_z": 30,
+      "visibility": 31,
+      "vertices": [
+        0,
+        1
+      ]
+    },
+    {
+      "index": 2,
+      "normal_x": 32,
+      "normal_y": -47,
+      "normal_z": 24,
+      "visibility": 31,
+      "vertices": [
+        1,
+        2
+      ]
+    },
+    {
+      "index": 3,
+      "normal_x": -3,
+      "normal_y": -39,
+      "normal_z": -7,
+      "visibility": 31,
+      "vertices": [
+        2,
+        3
+      ]
+    },
+    {
+      "index": 4,
+      "normal_x": -5,
+      "normal_y": -4,
+      "normal_z": -1,
+      "visibility": 31,
+      "vertices": [
+        3,
+        4
+      ]
+    },
+    {
+      "index": 5,
+      "normal_x": 49,
+      "normal_y": 84,
+      "normal_z": 8,
+      "visibility": 31,
+      "vertices": [
+        0,
+        1
+      ]
+    },
+    {
+      "index": 6,
+      "normal_x": 112,
+      "normal_y": 21,
+      "normal_z": -21,
+      "visibility": 31,
+      "vertices": [
+        1,
+        2
+      ]
+    },
+    {
+      "index": 7,
+      "normal_x": 76,
+      "normal_y": -35,
+      "normal_z": -82,
+      "visibility": 31,
+      "vertices": [
+        2,
+        3
+      ]
+    },
+    {
+      "index": 8,
+      "normal_x": 22,
+      "normal_y": 56,
+      "normal_z": -137,
+      "visibility": 31,
+      "vertices": [
+        3,
+        4
+      ]
+    },
+    {
+      "index": 9,
+      "normal_x": 40,
+      "normal_y": 110,
+      "normal_z": -38,
+      "visibility": 31,
+      "vertices": [
+        0,
+        4
+      ]
+    }
+  ],
+  "mesh_path": "res://assets/ships/boulder.glb"
+}

@@ -35,8 +35,7 @@ This memory log persists architectural decisions, implementation milestones, inv
 | --- | --- | --- | --- |
 | **Phase 0** | Scaffold, Data Extraction & Galaxy PRNG | Complete | 7/7 GUT tests passed (53 asserts), Tier 1 GDScript parse check OK, Tier 1b JSON schema validation OK. Verified Tibedied, Lave, Diso, Zaonce, Riedquat, 8-galaxy loop, and 2,048 systems. |
 | **Phase 1** | Economy, Equipment & Docked Station UI | Complete | 14/14 GUT tests passed (112 asserts). Tier 1 & 1b OK. Tier 3 visual QA passed with 4 screenshots (`phase1_station_status.png`, `phase1_station_market.png`, `phase1_short_chart.png`, `phase1_long_chart.png`). Verified TT151/GVL market formulas, outfitting, multi-slot saves, short/long charts. |
-| **Phase 2** | 34-Ship Blueprint Parser & Blender Pipeline | Pending | — |
-| **Phase 2** | 34-Ship Blueprint Parser & Blender Pipeline | Pending | — |
+| **Phase 2** | 34-Ship Blueprint Parser & Blender Pipeline | Complete | 21/21 GUT tests passed (354 asserts). All 34 ships extracted from 6502 assembly to `data/ships/*.json` + `ship_catalog.json` and validated by JSON schema. All 34 watertight faceted PBR `.glb` models built in headless Blender with authentic BBC line wireframes (`GL_LINES`) and sockets (`LaserMuzzle`, `EngineGlow`, `DockingSlot`). Tier 3 visual QA passed with 3 Metal screenshots (`phase2_cobra_pbr.png`, `phase2_cobra_wireframe.png`, `phase2_coriolis.png`). |
 | **Phase 3** | Orthonormal Flight, Origin & Starscapes | Pending | — |
 | **Phase 4** | Cockpit HUD, 3D Scanner, AI & Docking | Pending | — |
 | **Phase 5** | 4-Stem Orchestral Soundtrack & SFX | Pending | — |
