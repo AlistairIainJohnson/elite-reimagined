@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "GameplayRulesConfig",
+  "type": "object",
+  "required": [
+    "starting_commander",
+    "flight_physics",
+    "contraband_penalties"
+  ],
+  "properties": {
+    "starting_commander": {
+      "type": "object"
+    },
+    "flight_physics": {
+      "type": "object"
+    },
+    "contraband_penalties": {
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,151 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="Elite Reimagined"
+run/main_scene="res://game/station/station_ui.tscn"
+config/features=PackedStringArray("4.7", "Forward Plus")
+
+[audio]
+
+general/default_playback_type.web=0
+
+[autoload]
+
+EventBus="*res://core/events/event_bus.gd"
+UniverseState="*res://core/universe/universe_state.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[input]
+
+pitch_up={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":83,"unicode":115), Object(InputEventKey,"keycode":0,"physical_keycode":4194322,"unicode":0)]
+}
+pitch_down={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":88,"unicode":120), Object(InputEventKey,"keycode":0,"physical_keycode":87,"unicode":119), Object(InputEventKey,"keycode":0,"physical_keycode":4194320,"unicode":0)]
+}
+roll_left={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":44,"unicode":44), Object(InputEventKey,"keycode":0,"physical_keycode":65,"unicode":97), Object(InputEventKey,"keycode":0,"physical_keycode":4194319,"unicode":0)]
+}
+roll_right={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":46,"unicode":46), Object(InputEventKey,"keycode":0,"physical_keycode":68,"unicode":100), Object(InputEventKey,"keycode":0,"physical_keycode":4194321,"unicode":0)]
+}
+yaw_left={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":81,"unicode":113)]
+}
+yaw_right={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":69,"unicode":101)]
+}
+throttle_up={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":32,"unicode":32)]
+}
+throttle_down={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":47,"unicode":47)]
+}
+fire_laser={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":65,"unicode":97), Object(InputEventMouseButton,"button_index":1)]
+}
+missile_target={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":77,"unicode":109)]
+}
+missile_fire={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":84,"unicode":116)]
+}
+missile_unarm={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":85,"unicode":117)]
+}
+ecm_cycle={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":69,"unicode":101)]
+}
+hyperspace_jump={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":74,"unicode":106)]
+}
+galactic_jump={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":71,"unicode":103)]
+}
+docking_computer={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":67,"unicode":99)]
+}
+energy_bomb={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":4194306,"unicode":0)]
+}
+view_front={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":49,"unicode":49), Object(InputEventKey,"keycode":0,"physical_keycode":4194332,"unicode":0)]
+}
+view_rear={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":50,"unicode":50), Object(InputEventKey,"keycode":0,"physical_keycode":4194333,"unicode":0)]
+}
+view_left={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":51,"unicode":51), Object(InputEventKey,"keycode":0,"physical_keycode":4194334,"unicode":0)]
+}
+view_right={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":52,"unicode":52), Object(InputEventKey,"keycode":0,"physical_keycode":4194335,"unicode":0)]
+}
+chart_short={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":53,"unicode":53), Object(InputEventKey,"keycode":0,"physical_keycode":4194336,"unicode":0)]
+}
+chart_long={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":54,"unicode":54), Object(InputEventKey,"keycode":0,"physical_keycode":4194337,"unicode":0)]
+}
+market_prices={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":55,"unicode":55), Object(InputEventKey,"keycode":0,"physical_keycode":4194338,"unicode":0)]
+}
+system_data={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":56,"unicode":56), Object(InputEventKey,"keycode":0,"physical_keycode":4194339,"unicode":0)]
+}
+ship_status={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":57,"unicode":57), Object(InputEventKey,"keycode":0,"physical_keycode":4194340,"unicode":0)]
+}
+equip_ship={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":48,"unicode":48), Object(InputEventKey,"keycode":0,"physical_keycode":4194341,"unicode":0)]
+}
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+common/physics_interpolation=true
+
+[rendering]
+
+anti_aliasing/quality/msaa_3d=2

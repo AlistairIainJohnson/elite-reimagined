@@ -1,0 +1,56 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "RanksConfig",
+  "type": "object",
+  "required": [
+    "ratings",
+    "legal_statuses"
+  ],
+  "properties": {
+    "ratings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "rank",
+          "min_kills",
+          "max_kills"
+        ],
+        "properties": {
+          "rank": {
+            "type": "string"
+          },
+          "min_kills": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_kills": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "legal_statuses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "status",
+          "min_legal",
+          "max_legal"
+        ],
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "min_legal": {
+            "type": "integer"
+          },
+          "max_legal": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}

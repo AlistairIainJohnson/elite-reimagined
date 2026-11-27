@@ -1,0 +1,132 @@
+{
+  "equipment": [
+    {
+      "id": "fuel",
+      "name": "Fuel",
+      "price_credits": 140.0,
+      "price_type": "full_tank",
+      "tech_level": 0,
+      "max_units": 70,
+      "description": "Hyperspace fuel up to 7.0 light years capacity (2.0 Cr per 0.1 LY)."
+    },
+    {
+      "id": "missile",
+      "name": "Missile",
+      "price_credits": 30.0,
+      "price_type": "unit",
+      "tech_level": 0,
+      "max_units": 4,
+      "description": "Homing missile capable of tracking and destroying targeted vessels."
+    },
+    {
+      "id": "large_cargo_bay",
+      "name": "Large Cargo Bay",
+      "price_credits": 400.0,
+      "price_type": "upgrade",
+      "tech_level": 0,
+      "max_units": 1,
+      "description": "Expands cargo hold from 20 to 35 tonnes."
+    },
+    {
+      "id": "ecm_system",
+      "name": "E.C.M. System",
+      "price_credits": 600.0,
+      "price_type": "upgrade",
+      "tech_level": 2,
+      "max_units": 1,
+      "description": "Electronic Countermeasures to detonate incoming enemy missiles."
+    },
+    {
+      "id": "pulse_laser",
+      "name": "Pulse Laser",
+      "price_credits": 400.0,
+      "price_type": "weapon_mount",
+      "tech_level": 3,
+      "max_units": 4,
+      "description": "Standard energy weapon, moderate rate of fire and heat generation."
+    },
+    {
+      "id": "beam_laser",
+      "name": "Beam Laser",
+      "price_credits": 1000.0,
+      "price_type": "weapon_mount",
+      "tech_level": 4,
+      "max_units": 4,
+      "description": "High continuous beam damage, higher thermal buildup."
+    },
+    {
+      "id": "fuel_scoops",
+      "name": "Fuel Scoops",
+      "price_credits": 525.0,
+      "price_type": "upgrade",
+      "tech_level": 5,
+      "max_units": 1,
+      "description": "Harvests free fuel from stellar coronas and retrieves cargo canisters/asteroids."
+    },
+    {
+      "id": "escape_pod",
+      "name": "Escape Pod",
+      "price_credits": 1000.0,
+      "price_type": "upgrade",
+      "tech_level": 6,
+      "max_units": 1,
+      "description": "Ejection capsule ensuring survival and safe station transfer on ship loss."
+    },
+    {
+      "id": "energy_bomb",
+      "name": "Energy Bomb",
+      "price_credits": 900.0,
+      "price_type": "unit",
+      "tech_level": 7,
+      "max_units": 1,
+      "description": "One-shot tactical superweapon releasing a lethal area-of-effect blast."
+    },
+    {
+      "id": "energy_unit",
+      "name": "Extra Energy Unit",
+      "price_credits": 1500.0,
+      "price_type": "upgrade",
+      "tech_level": 8,
+      "max_units": 1,
+      "description": "Doubles shield/energy recharge rate."
+    },
+    {
+      "id": "docking_computer",
+      "name": "Docking Computer",
+      "price_credits": 1000.0,
+      "price_type": "upgrade",
+      "tech_level": 9,
+      "max_units": 1,
+      "description": "Automated autopilot for safe approach and rotation matching into station docking slots."
+    },
+    {
+      "id": "galactic_hyperdrive",
+      "name": "Galactic Hyperspace",
+      "price_credits": 5000.0,
+      "price_type": "unit",
+      "tech_level": 10,
+      "max_units": 1,
+      "description": "Single-use intergalactic hyperdrive jumping to the next galaxy."
+    },
+    {
+      "id": "military_laser",
+      "name": "Military Laser",
+      "price_credits": 6000.0,
+      "price_type": "weapon_mount",
+      "tech_level": 11,
+      "max_units": 4,
+      "expanded_only": true,
+      "description": "Maximum destructive output, naval-grade precision weapon."
+    },
+    {
+      "id": "mining_laser",
+      "name": "Mining Laser",
+      "price_credits": 800.0,
+      "price_type": "weapon_mount",
+      "tech_level": 11,
+      "max_units": 4,
+      "expanded_only": true,
+      "description": "Heavy industrial laser designed to shatter asteroids into collectable fragments."
+    }
+  ]
+}

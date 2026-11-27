@@ -1,0 +1,174 @@
+{
+  "commodities": [
+    {
+      "id": "food",
+      "name": "Food",
+      "base_price": 19,
+      "economic_factor": -2,
+      "unit": "t",
+      "base_availability": 6,
+      "mask": 1,
+      "illegal": false
+    },
+    {
+      "id": "textiles",
+      "name": "Textiles",
+      "base_price": 20,
+      "economic_factor": -1,
+      "unit": "t",
+      "base_availability": 10,
+      "mask": 3,
+      "illegal": false
+    },
+    {
+      "id": "radioactives",
+      "name": "Radioactives",
+      "base_price": 65,
+      "economic_factor": -3,
+      "unit": "t",
+      "base_availability": 2,
+      "mask": 7,
+      "illegal": false
+    },
+    {
+      "id": "slaves",
+      "name": "Slaves",
+      "base_price": 40,
+      "economic_factor": -5,
+      "unit": "t",
+      "base_availability": 226,
+      "mask": 31,
+      "illegal": true
+    },
+    {
+      "id": "liquor_wines",
+      "name": "Liquor/Wines",
+      "base_price": 83,
+      "economic_factor": -5,
+      "unit": "t",
+      "base_availability": 251,
+      "mask": 15,
+      "illegal": false
+    },
+    {
+      "id": "luxuries",
+      "name": "Luxuries",
+      "base_price": 196,
+      "economic_factor": 8,
+      "unit": "t",
+      "base_availability": 54,
+      "mask": 3,
+      "illegal": false
+    },
+    {
+      "id": "narcotics",
+      "name": "Narcotics",
+      "base_price": 235,
+      "economic_factor": 29,
+      "unit": "t",
+      "base_availability": 8,
+      "mask": 120,
+      "illegal": true
+    },
+    {
+      "id": "computers",
+      "name": "Computers",
+      "base_price": 154,
+      "economic_factor": 14,
+      "unit": "t",
+      "base_availability": 56,
+      "mask": 3,
+      "illegal": false
+    },
+    {
+      "id": "machinery",
+      "name": "Machinery",
+      "base_price": 117,
+      "economic_factor": 6,
+      "unit": "t",
+      "base_availability": 40,
+      "mask": 7,
+      "illegal": false
+    },
+    {
+      "id": "alloys",
+      "name": "Alloys",
+      "base_price": 78,
+      "economic_factor": 1,
+      "unit": "t",
+      "base_availability": 17,
+      "mask": 31,
+      "illegal": false
+    },
+    {
+      "id": "firearms",
+      "name": "Firearms",
+      "base_price": 124,
+      "economic_factor": 13,
+      "unit": "t",
+      "base_availability": 29,
+      "mask": 7,
+      "illegal": true
+    },
+    {
+      "id": "furs",
+      "name": "Furs",
+      "base_price": 176,
+      "economic_factor": -9,
+      "unit": "t",
+      "base_availability": 220,
+      "mask": 63,
+      "illegal": false
+    },
+    {
+      "id": "minerals",
+      "name": "Minerals",
+      "base_price": 32,
+      "economic_factor": -1,
+      "unit": "t",
+      "base_availability": 53,
+      "mask": 3,
+      "illegal": false
+    },
+    {
+      "id": "gold",
+      "name": "Gold",
+      "base_price": 97,
+      "economic_factor": -1,
+      "unit": "k",
+      "base_availability": 66,
+      "mask": 7,
+      "illegal": false
+    },
+    {
+      "id": "platinum",
+      "name": "Platinum",
+      "base_price": 171,
+      "economic_factor": -2,
+      "unit": "k",
+      "base_availability": 55,
+      "mask": 31,
+      "illegal": false
+    },
+    {
+      "id": "gem_stones",
+      "name": "Gem-Stones",
+      "base_price": 45,
+      "economic_factor": -1,
+      "unit": "g",
+      "base_availability": 250,
+      "mask": 15,
+      "illegal": false
+    },
+    {
+      "id": "alien_items",
+      "name": "Alien Items",
+      "base_price": 53,
+      "economic_factor": 15,
+      "unit": "t",
+      "base_availability": 192,
+      "mask": 7,
+      "illegal": false
+    }
+  ]
+}

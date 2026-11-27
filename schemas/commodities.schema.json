@@ -1,0 +1,63 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CommoditiesConfig",
+  "type": "object",
+  "required": [
+    "commodities"
+  ],
+  "properties": {
+    "commodities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "base_price",
+          "economic_factor",
+          "unit",
+          "base_availability",
+          "mask",
+          "illegal"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "base_price": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "economic_factor": {
+            "type": "integer"
+          },
+          "unit": {
+            "type": "string",
+            "enum": [
+              "t",
+              "k",
+              "g"
+            ]
+          },
+          "base_availability": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "mask": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255
+          },
+          "illegal": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

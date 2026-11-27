@@ -1,0 +1,64 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "UniverseConfig",
+  "type": "object",
+  "required": [
+    "galaxy_count",
+    "systems_per_galaxy",
+    "galaxy_0_seed",
+    "economies",
+    "governments"
+  ],
+  "properties": {
+    "galaxy_count": {
+      "type": "integer"
+    },
+    "systems_per_galaxy": {
+      "type": "integer"
+    },
+    "galaxy_0_seed": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "economies": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "governments": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "species_adjectives_1": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "species_adjectives_2": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "species_adjectives_3": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "species_names": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

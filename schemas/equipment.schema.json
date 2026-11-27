@@ -1,0 +1,60 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "EquipmentConfig",
+  "type": "object",
+  "required": [
+    "equipment"
+  ],
+  "properties": {
+    "equipment": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "price_credits",
+          "price_type",
+          "tech_level",
+          "max_units",
+          "description"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "price_credits": {
+            "type": "number",
+            "minimum": 0
+          },
+          "price_type": {
+            "type": "string",
+            "enum": [
+              "unit",
+              "full_tank",
+              "upgrade",
+              "weapon_mount"
+            ]
+          },
+          "tech_level": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "max_units": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "expanded_only": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

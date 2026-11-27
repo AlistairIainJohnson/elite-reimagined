@@ -1,0 +1,60 @@
+{
+  "galaxy_count": 8,
+  "systems_per_galaxy": 256,
+  "galaxy_0_seed": [
+    23114,
+    584,
+    46931
+  ],
+  "economies": [
+    "Rich Industrial",
+    "Average Industrial",
+    "Poor Industrial",
+    "Mainly Industrial",
+    "Mainly Agricultural",
+    "Rich Agricultural",
+    "Average Agricultural",
+    "Poor Agricultural"
+  ],
+  "governments": [
+    "Anarchy",
+    "Feudal",
+    "Multi-government",
+    "Dictatorship",
+    "Communist",
+    "Confederacy",
+    "Democracy",
+    "Corporate State"
+  ],
+  "species_adjectives_1": [
+    "Large ",
+    "Fierce ",
+    "Small "
+  ],
+  "species_adjectives_2": [
+    "Green ",
+    "Red ",
+    "Yellow ",
+    "Blue ",
+    "Black ",
+    "Harmless "
+  ],
+  "species_adjectives_3": [
+    "Slimy ",
+    "Bug-Eyed ",
+    "Horned ",
+    "Bony ",
+    "Fat ",
+    "Furry "
+  ],
+  "species_names": [
+    "Rodents",
+    "Frogs",
+    "Lizards",
+    "Lobsters",
+    "Birds",
+    "Humanoids",
+    "Felines",
+    "Insects"
+  ]
+}

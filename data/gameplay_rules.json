@@ -1,0 +1,54 @@
+{
+  "starting_commander": {
+    "name": "Jameson",
+    "credits": 100.0,
+    "fuel_light_years": 7.0,
+    "max_fuel_light_years": 7.0,
+    "cargo_capacity_tonnes": 20,
+    "galaxy": 0,
+    "system_index": 7,
+    "legal_status": 0,
+    "kills": 0,
+    "equipment": {
+      "front_laser": "pulse_laser",
+      "rear_laser": "none",
+      "left_laser": "none",
+      "right_laser": "none",
+      "missiles": 3,
+      "large_cargo_bay": false,
+      "ecm_system": false,
+      "fuel_scoops": false,
+      "escape_pod": false,
+      "energy_bomb": 0,
+      "energy_unit": false,
+      "docking_computer": false,
+      "galactic_hyperdrive": 0
+    }
+  },
+  "flight_physics": {
+    "floating_origin_threshold_meters": 2500.0,
+    "safe_zone_radius_meters": 5000.0,
+    "max_speed_cobra3": 60.0,
+    "max_roll_rate_rad": 2.2,
+    "max_pitch_rate_rad": 1.5,
+    "max_yaw_rate_rad": 1.0,
+    "docking_envelope": {
+      "modern": {
+        "max_offset_meters": 45.0,
+        "max_angle_degrees": 25.0,
+        "max_speed": 40.0
+      },
+      "classic_1984": {
+        "max_offset_meters": 18.0,
+        "max_angle_degrees": 10.0,
+        "max_speed": 22.0
+      }
+    }
+  },
+  "contraband_penalties": {
+    "slaves_fine_per_tonne": 12.0,
+    "narcotics_fine_per_tonne": 25.0,
+    "firearms_fine_per_tonne": 15.0,
+    "legal_status_penalty_per_tonne": 4
+  }
+}

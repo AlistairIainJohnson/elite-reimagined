@@ -1,0 +1,66 @@
+{
+  "ratings": [
+    {
+      "rank": "Harmless",
+      "min_kills": 0,
+      "max_kills": 7
+    },
+    {
+      "rank": "Mostly Harmless",
+      "min_kills": 8,
+      "max_kills": 15
+    },
+    {
+      "rank": "Poor",
+      "min_kills": 16,
+      "max_kills": 31
+    },
+    {
+      "rank": "Average",
+      "min_kills": 32,
+      "max_kills": 63
+    },
+    {
+      "rank": "Above Average",
+      "min_kills": 64,
+      "max_kills": 127
+    },
+    {
+      "rank": "Competent",
+      "min_kills": 128,
+      "max_kills": 511
+    },
+    {
+      "rank": "Dangerous",
+      "min_kills": 512,
+      "max_kills": 2559
+    },
+    {
+      "rank": "Deadly",
+      "min_kills": 2560,
+      "max_kills": 6399
+    },
+    {
+      "rank": "ELITE",
+      "min_kills": 6400,
+      "max_kills": 65535
+    }
+  ],
+  "legal_statuses": [
+    {
+      "status": "Clean",
+      "min_legal": 0,
+      "max_legal": 0
+    },
+    {
+      "status": "Offender",
+      "min_legal": 1,
+      "max_legal": 49
+    },
+    {
+      "status": "Fugitive",
+      "min_legal": 50,
+      "max_legal": 255
+    }
+  ]
+}
