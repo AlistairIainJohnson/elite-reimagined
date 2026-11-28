@@ -1,0 +1,20 @@
+{
+  "safe_zone_radius": 1500.0,
+  "approach_corridor_length": 800.0,
+  "slot_width": 24.0,
+  "slot_height": 8.0,
+  "tunnel_depth": 25.0,
+  "max_docking_speed": 25.0,
+  "docking_caution_speed": 15.0,
+  "max_angle_tolerance_classic_deg": 12.0,
+  "max_angle_tolerance_arcade_deg": 25.0,
+  "max_roll_tolerance_classic_deg": 15.0,
+  "max_roll_tolerance_arcade_deg": 35.0,
+  "autopilot": {
+    "nav_speed": 35.0,
+    "glide_speed": 14.0,
+    "alignment_kp": 2.5,
+    "roll_kp": 4.0,
+    "waypoint_offset_z": 450.0
+  }
+}

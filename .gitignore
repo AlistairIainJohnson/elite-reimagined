@@ -10,6 +10,7 @@ build/
 .env
 .env.*
 raw_assets/
+background/
 
 # Python Offline Tooling
 tools/.venv/

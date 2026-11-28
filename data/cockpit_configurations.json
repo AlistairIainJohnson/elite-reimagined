@@ -1,0 +1,171 @@
+{
+  "default_configuration": "faulcon_delacy_classic",
+  "cockpits": {
+    "faulcon_delacy_classic": {
+      "name": "Faulcon DeLacy Multi-Role Standard",
+      "canopy_style": "trapezoid",
+      "dashboard_y": 0.62,
+      "strut_top_w": 45.0,
+      "strut_bot_w": 70.0,
+      "has_center_mullion": false,
+      "has_transom_strut": false,
+      "reticle_style": "crosshair",
+      "theme": {
+        "dashboard_bg": "#12151C",
+        "dashboard_panel": "#171C26",
+        "frame_strut": "#1E2430",
+        "bezel": "#242838",
+        "bezel_hi": "#384560",
+        "hud_primary": "#00FF58",
+        "hud_secondary": "#FFD030",
+        "scanner_color": "#40D8FF",
+        "hud_alert": "#FF4040"
+      }
+    },
+    "system_authority_interceptor": {
+      "name": "System Authority Tactical Interceptor",
+      "canopy_style": "armored_slit",
+      "dashboard_y": 0.66,
+      "strut_top_w": 85.0,
+      "strut_bot_w": 120.0,
+      "has_center_mullion": true,
+      "has_transom_strut": false,
+      "reticle_style": "chevron",
+      "theme": {
+        "dashboard_bg": "#0C101B",
+        "dashboard_panel": "#111624",
+        "frame_strut": "#1A2234",
+        "bezel": "#263650",
+        "bezel_hi": "#3E5478",
+        "hud_primary": "#FFC830",
+        "hud_secondary": "#38A8FF",
+        "scanner_color": "#FFB820",
+        "hud_alert": "#FF3030"
+      }
+    },
+    "scout_panoramic": {
+      "name": "Faulcon DeLacy Panoramic Scout",
+      "canopy_style": "panoramic_bubble",
+      "dashboard_y": 0.58,
+      "strut_top_w": 25.0,
+      "strut_bot_w": 38.0,
+      "has_center_mullion": false,
+      "has_transom_strut": false,
+      "reticle_style": "circle_dot",
+      "theme": {
+        "dashboard_bg": "#101318",
+        "dashboard_panel": "#151920",
+        "frame_strut": "#1C222C",
+        "bezel": "#242D3A",
+        "bezel_hi": "#38485E",
+        "hud_primary": "#30E0FF",
+        "hud_secondary": "#80FF50",
+        "scanner_color": "#30E0FF",
+        "hud_alert": "#FF3838"
+      }
+    },
+    "zorgon_peterson_luxury": {
+      "name": "Zorgon Peterson Luxury Interceptor",
+      "canopy_style": "hexagonal_sleek",
+      "dashboard_y": 0.61,
+      "strut_top_w": 40.0,
+      "strut_bot_w": 65.0,
+      "has_center_mullion": false,
+      "has_transom_strut": false,
+      "reticle_style": "diamond",
+      "theme": {
+        "dashboard_bg": "#13141A",
+        "dashboard_panel": "#181A22",
+        "frame_strut": "#20232E",
+        "bezel": "#303646",
+        "bezel_hi": "#4A556E",
+        "hud_primary": "#50F0FF",
+        "hud_secondary": "#F0D060",
+        "scanner_color": "#50C8FF",
+        "hud_alert": "#FF2A50"
+      }
+    },
+    "lakon_industrial_greenhouse": {
+      "name": "Lakon Spaceways Industrial Greenhouse",
+      "canopy_style": "industrial_greenhouse",
+      "dashboard_y": 0.60,
+      "strut_top_w": 42.0,
+      "strut_bot_w": 60.0,
+      "has_center_mullion": true,
+      "has_transom_strut": true,
+      "reticle_style": "brackets",
+      "theme": {
+        "dashboard_bg": "#151713",
+        "dashboard_panel": "#1A1E18",
+        "frame_strut": "#232820",
+        "bezel": "#323A2E",
+        "bezel_hi": "#4A5642",
+        "hud_primary": "#FFB020",
+        "hud_secondary": "#FF8020",
+        "scanner_color": "#FFA020",
+        "hud_alert": "#FF3030"
+      }
+    },
+    "gutamaya_imperial": {
+      "name": "Gutamaya Imperial Strike Craft",
+      "canopy_style": "curved_imperial",
+      "dashboard_y": 0.60,
+      "strut_top_w": 35.0,
+      "strut_bot_w": 55.0,
+      "has_center_mullion": false,
+      "has_transom_strut": false,
+      "reticle_style": "circle_dot",
+      "theme": {
+        "dashboard_bg": "#111219",
+        "dashboard_panel": "#161822",
+        "frame_strut": "#1F2230",
+        "bezel": "#2E3348",
+        "bezel_hi": "#4A5274",
+        "hud_primary": "#40B0FF",
+        "hud_secondary": "#E0E8F0",
+        "scanner_color": "#30A0FF",
+        "hud_alert": "#FF3070"
+      }
+    },
+    "raider_letterbox": {
+      "name": "Faulcon DeLacy Raider Letterbox",
+      "canopy_style": "letterbox_visor",
+      "dashboard_y": 0.65,
+      "strut_top_w": 60.0,
+      "strut_bot_w": 85.0,
+      "has_center_mullion": false,
+      "has_transom_strut": false,
+      "reticle_style": "crosshair",
+      "theme": {
+        "dashboard_bg": "#141312",
+        "dashboard_panel": "#1B1917",
+        "frame_strut": "#25221F",
+        "bezel": "#35302A",
+        "bezel_hi": "#4E463C",
+        "hud_primary": "#FF3838",
+        "hud_secondary": "#FF9820",
+        "scanner_color": "#FF6030",
+        "hud_alert": "#FF1818"
+      }
+    }
+  },
+  "ship_mapping": {
+    "cobra_mk_3": "faulcon_delacy_classic",
+    "cobra_mk_3_p": "faulcon_delacy_classic",
+    "cobra_mk_1": "faulcon_delacy_classic",
+    "python": "faulcon_delacy_classic",
+    "python_p": "faulcon_delacy_classic",
+    "anaconda": "faulcon_delacy_classic",
+    "viper": "system_authority_interceptor",
+    "sidewinder": "scout_panoramic",
+    "fer_de_lance": "zorgon_peterson_luxury",
+    "mamba": "zorgon_peterson_luxury",
+    "transporter": "lakon_industrial_greenhouse",
+    "asp_mk_2": "lakon_industrial_greenhouse",
+    "worm": "lakon_industrial_greenhouse",
+    "boa": "lakon_industrial_greenhouse",
+    "cougar": "gutamaya_imperial",
+    "krait": "raider_letterbox",
+    "adder": "scout_panoramic"
+  }
+}

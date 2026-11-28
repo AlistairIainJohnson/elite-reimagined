@@ -13,6 +13,13 @@ static var _equipment_by_id: Dictionary = {}
 static var _ratings: Array = []
 static var _legal_statuses: Array = []
 static var _gameplay_rules: Dictionary = {}
+static var _cockpit_config: Dictionary = {}
+static var _docking_config: Dictionary = {}
+static var _music_manifest: Dictionary = {}
+static var _equipment_visuals: Dictionary = {}
+static var _missions: Array = []
+static var _tactical_combat_config: Dictionary = {}
+static var _solar_system_config: Dictionary = {}
 static var _initialized: bool = false
 
 static func ensure_loaded() -> void:
@@ -25,6 +32,13 @@ static func ensure_loaded() -> void:
 	_load_equipment()
 	_load_ranks()
 	_load_gameplay_rules()
+	_load_cockpit_configurations()
+	_load_docking_config()
+	_load_music_manifest()
+	_load_equipment_visuals()
+	_load_missions()
+	_load_tactical_combat_config()
+	_load_solar_system_config()
 
 static func _load_json_file(path: String) -> Variant:
 	if not FileAccess.file_exists(path):
@@ -81,6 +95,31 @@ static func _load_gameplay_rules() -> void:
 	if data and data is Dictionary:
 		_gameplay_rules = data
 
+static func _load_cockpit_configurations() -> void:
+	var data: Variant = _load_json_file("res://data/cockpit_configurations.json")
+	if data and data is Dictionary:
+		_cockpit_config = data
+
+static func _load_docking_config() -> void:
+	var data: Variant = _load_json_file("res://data/station_docking_config.json")
+	if data and data is Dictionary:
+		_docking_config = data
+
+static func _load_music_manifest() -> void:
+	var data: Variant = _load_json_file("res://data/music_manifest.json")
+	if data and data is Dictionary:
+		_music_manifest = data
+
+static func _load_equipment_visuals() -> void:
+	var data: Variant = _load_json_file("res://data/equipment_visuals.json")
+	if data and data is Dictionary and data.has("visual_attachments"):
+		_equipment_visuals = data["visual_attachments"]
+
+static func _load_missions() -> void:
+	var data: Variant = _load_json_file("res://data/missions.json")
+	if data and data is Dictionary and data.has("missions"):
+		_missions = data["missions"]
+
 # Public Static Getters
 static func get_commodities() -> Array:
 	ensure_loaded()
@@ -117,3 +156,50 @@ static func get_legal_statuses() -> Array:
 static func get_gameplay_rules() -> Dictionary:
 	ensure_loaded()
 	return _gameplay_rules
+
+static func get_cockpit_config(ship_id: String) -> Dictionary:
+	ensure_loaded()
+	var default_key: String = str(_cockpit_config.get("default_configuration", "faulcon_delacy_classic"))
+	var mapping: Dictionary = _cockpit_config.get("ship_mapping", {})
+	var cockpits: Dictionary = _cockpit_config.get("cockpits", {})
+
+	var target_key: String = str(mapping.get(ship_id, default_key))
+	var config: Dictionary = cockpits.get(target_key, cockpits.get(default_key, {}))
+	return config
+
+static func get_docking_config() -> Dictionary:
+	ensure_loaded()
+	return _docking_config
+
+static func get_music_manifest() -> Dictionary:
+	ensure_loaded()
+	return _music_manifest
+
+static func get_equipment_visuals() -> Dictionary:
+	ensure_loaded()
+	return _equipment_visuals
+
+static func get_missions() -> Array:
+	ensure_loaded()
+	return _missions
+
+static func _load_tactical_combat_config() -> void:
+	var data: Variant = _load_json_file("res://data/tactical_combat_config.json")
+	if data and data is Dictionary:
+		_tactical_combat_config = data
+
+static func get_tactical_combat_config() -> Dictionary:
+	ensure_loaded()
+	return _tactical_combat_config
+
+static func _load_solar_system_config() -> void:
+	var data: Variant = _load_json_file("res://data/solar_system_config.json")
+	if data and data is Dictionary:
+		_solar_system_config = data
+
+static func get_solar_system_config() -> Dictionary:
+	ensure_loaded()
+	return _solar_system_config
+
+
+

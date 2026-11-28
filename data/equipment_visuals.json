@@ -1,0 +1,71 @@
+{
+  "visual_attachments": {
+    "pulse_laser": {
+      "attachment_slot": "weapon_muzzle",
+      "type": "laser_barrel",
+      "barrel_length": 1.2,
+      "barrel_radius": 0.12,
+      "emitter_color": [1.0, 0.2, 0.2, 1.0],
+      "detail_color": [0.18, 0.20, 0.24, 1.0]
+    },
+    "beam_laser": {
+      "attachment_slot": "weapon_muzzle",
+      "type": "laser_barrel",
+      "barrel_length": 2.0,
+      "barrel_radius": 0.15,
+      "emitter_color": [0.2, 0.85, 1.0, 1.0],
+      "detail_color": [0.15, 0.17, 0.22, 1.0]
+    },
+    "mining_laser": {
+      "attachment_slot": "weapon_muzzle",
+      "type": "laser_barrel",
+      "barrel_length": 1.4,
+      "barrel_radius": 0.26,
+      "emitter_color": [1.0, 0.7, 0.1, 1.0],
+      "detail_color": [0.22, 0.20, 0.18, 1.0]
+    },
+    "military_laser": {
+      "attachment_slot": "weapon_muzzle",
+      "type": "laser_barrel",
+      "barrel_length": 2.6,
+      "barrel_radius": 0.18,
+      "emitter_color": [0.95, 0.1, 0.95, 1.0],
+      "detail_color": [0.10, 0.10, 0.12, 1.0]
+    },
+    "missile": {
+      "attachment_slot": "missile_rack",
+      "type": "missile_pylons",
+      "glb_path": "res://assets/ships/missile.glb",
+      "scale": [0.22, 0.22, 0.22],
+      "rail_dimensions": [0.35, 0.25, 2.8],
+      "pylon_offsets": [
+        [-10.0, -1.8, 1.0],
+        [10.0, -1.8, 1.0],
+        [-16.0, -1.5, -1.0],
+        [16.0, -1.5, -1.0]
+      ]
+    },
+    "large_cargo_bay": {
+      "attachment_slot": "belly_pod",
+      "type": "reinforced_pod",
+      "dimensions": [8.0, 1.8, 12.0],
+      "offset": [0.0, -3.8, -2.0],
+      "color": [0.16, 0.18, 0.22, 1.0],
+      "hazard_stripes": true
+    },
+    "ecm_system": {
+      "attachment_slot": "dorsal_fin",
+      "type": "sensor_blade",
+      "height": 3.0,
+      "offset": [0.0, 4.8, -4.0],
+      "tip_light_color": [0.2, 0.9, 1.0, 1.0]
+    },
+    "fuel_scoops": {
+      "attachment_slot": "ventral_scoop",
+      "type": "intake_cowl",
+      "dimensions": [6.0, 1.4, 4.5],
+      "offset": [0.0, -2.4, 8.0],
+      "grille_color": [0.1, 0.1, 0.12, 1.0]
+    }
+  }
+}

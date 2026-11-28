@@ -1,0 +1,38 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MissionsConfig",
+  "type": "object",
+  "required": [
+    "missions"
+  ],
+  "properties": {
+    "missions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "min_kills",
+          "briefing_text",
+          "target_ship_id",
+          "reward_credits",
+          "target_system_hint",
+          "completion_text"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "min_kills": { "type": "integer", "minimum": 0 },
+          "requires_galactic_jump": { "type": "boolean" },
+          "briefing_text": { "type": "string" },
+          "target_ship_id": { "type": "string" },
+          "reward_credits": { "type": "number", "minimum": 0 },
+          "reward_item": { "type": "string" },
+          "target_system_hint": { "type": "string" },
+          "completion_text": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -54,6 +54,10 @@ func _ready() -> void:
 	roll_market_random()
 	selected_target = state.get_current_system()
 
+	var eb: Node = get_node_or_null("/root/EventBus")
+	if eb:
+		eb.player_docked.emit(state.current_system_index)
+
 	# Connect chart signals
 	if short_chart:
 		short_chart.system_selected.connect(_on_system_selected)
@@ -122,6 +126,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_6: tab_container.current_tab = 5
 			KEY_7: tab_container.current_tab = 6
 			KEY_H: _on_hangar_pressed()
+			KEY_ESCAPE: get_tree().change_scene_to_file("res://game/ui/title_shell.tscn")
 			KEY_SPACE:
 				if tab_container.current_tab != 1:  # Not while typing in market
 					_on_launch_pressed()
@@ -186,6 +191,22 @@ func refresh_status_tab() -> void:
 	if not held_any:
 		text += "(Hold is empty)\n"
 
+	# Active & Available Missions
+	var active_m: Dictionary = MissionManager.get_active_mission(state)
+	if not active_m.is_empty():
+		text += "\n[b][color=#FFD030]ACTIVE NAVAL MISSION[/color][/b]\n"
+		text += "[color=#40D8FF]%s[/color]\n" % active_m.get("title", "")
+		text += "%s\n" % active_m.get("briefing_text", "")
+		text += "Target: %s | Reward: %.0f Cr\n" % [active_m.get("target_system_hint", ""), active_m.get("reward_credits", 0.0)]
+	else:
+		var avail_m: Dictionary = MissionManager.get_available_mission(state)
+		if not avail_m.is_empty():
+			text += "\n[b][color=#00FF58]INCOMING SPECIAL NAVAL DISPATCH[/color][/b]\n"
+			text += "[color=#40D8FF]%s[/color]\n" % avail_m.get("title", "")
+			text += "%s\n" % avail_m.get("briefing_text", "")
+			text += "Reward: %.0f Cr (Auto-accepted upon departure)\n" % avail_m.get("reward_credits", 0.0)
+			MissionManager.accept_mission(str(avail_m["id"]), state)
+
 	status_details.text = text
 
 func refresh_market_tab() -> void:
@@ -202,7 +223,7 @@ func refresh_market_tab() -> void:
 	# Table Header Row
 	var header_row := HBoxContainer.new()
 	header_row.add_theme_constant_override("separation", 12)
-	_add_cell(header_row, "COMMODITY", 180, true)
+	_add_cell(header_row, "COMMODITY", 220, true)
 	_add_cell(header_row, "UNIT", 50, true)
 	_add_cell(header_row, "PRICE (CR)", 100, true)
 	_add_cell(header_row, "AVAIL", 70, true)
@@ -220,12 +241,31 @@ func refresh_market_tab() -> void:
 		var price: float = float(item.get("price", 0.0))
 		var avail: int = int(item.get("quantity", 0))
 		var held: int = int(state.cargo_inventory.get(comm_id, 0))
+		var icon_path: String = str(item.get("icon", ""))
 
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
 
+		var name_box := HBoxContainer.new()
+		name_box.custom_minimum_size.x = 220
+		name_box.add_theme_constant_override("separation", 8)
+
+		if not icon_path.is_empty() and ResourceLoader.exists(icon_path):
+			var tex_rect := TextureRect.new()
+			tex_rect.texture = load(icon_path)
+			tex_rect.custom_minimum_size = Vector2(20, 20)
+			tex_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			tex_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			name_box.add_child(tex_rect)
+
 		var name_color: Color = Color(1.0, 0.35, 0.35) if item.get("illegal", false) else Color(0.95, 0.95, 0.95)
-		_add_cell(row, name_str + (" *" if item.get("illegal", false) else ""), 180, false, name_color)
+		var name_lbl := Label.new()
+		name_lbl.text = name_str + (" *" if item.get("illegal", false) else "")
+		name_lbl.add_theme_color_override("font_color", name_color)
+		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		name_box.add_child(name_lbl)
+		row.add_child(name_box)
+
 		_add_cell(row, unit_str, 50, false)
 		_add_cell(row, "%.1f" % price, 100, false, Color(1.0, 0.85, 0.2))
 		_add_cell(row, str(avail), 70, false, Color(0.3, 1.0, 0.5) if avail > 0 else Color(0.5, 0.5, 0.5))
@@ -467,8 +507,9 @@ func _on_jump_pressed() -> void:
 	roll_market_random()
 	selected_target = state.get_current_system()
 
-	var eb: Node = state.get_node_or_null("/root/EventBus")
+	var eb: Node = get_node_or_null("/root/EventBus")
 	if eb:
+		eb.player_docked.emit(state.current_system_index)
 		eb.hyperspace_jumped.emit(from_idx, state.current_system_index)
 		eb.system_changed.emit(state.current_galaxy, state.current_system_index)
 
@@ -537,6 +578,7 @@ func _on_launch_pressed() -> void:
 	var eb: Node = state.get_node_or_null("/root/EventBus")
 	if eb:
 		eb.player_launched.emit()
+	get_tree().change_scene_to_file("res://game/flight/flight_sandbox.tscn")
 
 func _on_hangar_pressed() -> void:
 	get_tree().change_scene_to_file("res://game/ships/ship_viewer.tscn")

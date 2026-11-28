@@ -5,7 +5,9 @@ extends Node
 
 var current_galaxy: int = 0
 var current_system_index: int = 7  # Starts at Lave (index 7)
+var target_system_index: int = 129 # Default target system (Diso in Galaxy 0)
 var current_galaxy_systems: Array = []
+var is_launching_from_station: bool = true
 
 # Commander State
 var commander_name: String = "Jameson"

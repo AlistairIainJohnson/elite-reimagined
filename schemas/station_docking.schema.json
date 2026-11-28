@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "StationDockingConfig",
+  "description": "Configuration parameters for space station docking envelopes, tolerances, and autopilot in Elite Reimagined",
+  "type": "object",
+  "required": [
+    "safe_zone_radius",
+    "approach_corridor_length",
+    "slot_width",
+    "slot_height",
+    "tunnel_depth",
+    "max_docking_speed",
+    "docking_caution_speed",
+    "max_angle_tolerance_classic_deg",
+    "max_angle_tolerance_arcade_deg",
+    "max_roll_tolerance_classic_deg",
+    "max_roll_tolerance_arcade_deg",
+    "autopilot"
+  ],
+  "properties": {
+    "safe_zone_radius": { "type": "number", "minimum": 100.0 },
+    "approach_corridor_length": { "type": "number", "minimum": 100.0 },
+    "slot_width": { "type": "number", "minimum": 1.0 },
+    "slot_height": { "type": "number", "minimum": 1.0 },
+    "tunnel_depth": { "type": "number", "minimum": 1.0 },
+    "max_docking_speed": { "type": "number", "minimum": 1.0 },
+    "docking_caution_speed": { "type": "number", "minimum": 1.0 },
+    "max_angle_tolerance_classic_deg": { "type": "number", "minimum": 1.0, "maximum": 90.0 },
+    "max_angle_tolerance_arcade_deg": { "type": "number", "minimum": 1.0, "maximum": 90.0 },
+    "max_roll_tolerance_classic_deg": { "type": "number", "minimum": 1.0, "maximum": 90.0 },
+    "max_roll_tolerance_arcade_deg": { "type": "number", "minimum": 1.0, "maximum": 90.0 },
+    "autopilot": {
+      "type": "object",
+      "required": ["nav_speed", "glide_speed", "alignment_kp", "roll_kp", "waypoint_offset_z"],
+      "properties": {
+        "nav_speed": { "type": "number", "minimum": 1.0 },
+        "glide_speed": { "type": "number", "minimum": 1.0 },
+        "alignment_kp": { "type": "number", "minimum": 0.1 },
+        "roll_kp": { "type": "number", "minimum": 0.1 },
+        "waypoint_offset_z": { "type": "number", "minimum": 50.0 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

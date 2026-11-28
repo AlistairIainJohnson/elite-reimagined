@@ -112,6 +112,11 @@ text = "NEXT SHIP [D] >"
 layout_mode = 2
 size_flags_horizontal = 3
 
+[node name="FlipButton" type="Button" parent="UI/Panel/VBox/HBoxNav"]
+custom_minimum_size = Vector2(180, 36)
+layout_mode = 2
+text = "FLIP VIEW [F]"
+
 [node name="ModeButton" type="Button" parent="UI/Panel/VBox/HBoxNav"]
 custom_minimum_size = Vector2(260, 36)
 layout_mode = 2

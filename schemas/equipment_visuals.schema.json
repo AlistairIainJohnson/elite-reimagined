@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "EquipmentVisualsConfig",
+  "type": "object",
+  "required": [
+    "visual_attachments"
+  ],
+  "properties": {
+    "visual_attachments": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "attachment_slot",
+          "type"
+        ],
+        "properties": {
+          "attachment_slot": {
+            "type": "string",
+            "enum": [
+              "weapon_muzzle",
+              "missile_rack",
+              "belly_pod",
+              "dorsal_fin",
+              "ventral_scoop"
+            ]
+          },
+          "type": {
+            "type": "string"
+          },
+          "glb_path": {
+            "type": "string"
+          },
+          "barrel_length": {
+            "type": "number"
+          },
+          "barrel_radius": {
+            "type": "number"
+          },
+          "emitter_color": {
+            "type": "array",
+            "items": { "type": "number" }
+          },
+          "detail_color": {
+            "type": "array",
+            "items": { "type": "number" }
+          },
+          "pylon_offsets": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": { "type": "number" }
+            }
+          },
+          "scale": {
+            "type": "array",
+            "items": { "type": "number" }
+          },
+          "rail_dimensions": {
+            "type": "array",
+            "items": { "type": "number" }
+          },
+          "dimensions": {
+            "type": "array",
+            "items": { "type": "number" }
+          },
+          "offset": {
+            "type": "array",
+            "items": { "type": "number" }
+          },
+          "color": {
+            "type": "array",
+            "items": { "type": "number" }
+          },
+          "height": {
+            "type": "number"
+          },
+          "tip_light_color": {
+            "type": "array",
+            "items": { "type": "number" }
+          },
+          "hazard_stripes": {
+            "type": "boolean"
+          },
+          "grille_color": {
+            "type": "array",
+            "items": { "type": "number" }
+          }
+        }
+      }
+    }
+  }
+}

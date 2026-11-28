@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48">
+  <polygon points="8,18 32,18 40,34 16,34" fill="#FFD700" stroke="#FFF080" stroke-width="2"/>
+  <polygon points="32,18 40,18 44,34 40,34" fill="#DAA520" stroke="#FFF080" stroke-width="2"/>
+  <text x="22" y="29" font-family="monospace" font-size="11" font-weight="bold" fill="#7A5200" text-anchor="middle">AU</text>
+</svg>

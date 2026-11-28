@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SolarSystemConfig",
+  "description": "Configuration parameters for solar system celestial bodies (Sun, Planet), solar fuel scooping, compass targets, and Witchspace encounters in Elite Reimagined",
+  "type": "object",
+  "required": ["sun", "planet", "witchspace", "compass_targets", "transition"],
+  "properties": {
+    "sun": {
+      "type": "object",
+      "required": [
+        "radius_meters",
+        "position",
+        "heat_start_distance",
+        "critical_heat_distance",
+        "scoop_min_heat",
+        "scoop_max_heat",
+        "fuel_scoop_rate_ly_per_sec",
+        "overheat_damage_per_sec"
+      ],
+      "properties": {
+        "radius_meters": { "type": "number", "minimum": 100.0 },
+        "position": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "heat_start_distance": { "type": "number", "minimum": 500.0 },
+        "critical_heat_distance": { "type": "number", "minimum": 100.0 },
+        "scoop_min_heat": { "type": "number", "minimum": 0.1, "maximum": 0.9 },
+        "scoop_max_heat": { "type": "number", "minimum": 0.5, "maximum": 1.0 },
+        "fuel_scoop_rate_ly_per_sec": { "type": "number", "minimum": 0.05 },
+        "overheat_damage_per_sec": { "type": "number", "minimum": 1.0 }
+      },
+      "additionalProperties": false
+    },
+    "planet": {
+      "type": "object",
+      "required": [
+        "radius_meters",
+        "position",
+        "atmosphere_height_meters",
+        "color_ocean",
+        "color_land",
+        "color_atmosphere"
+      ],
+      "properties": {
+        "radius_meters": { "type": "number", "minimum": 500.0 },
+        "position": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "atmosphere_height_meters": { "type": "number", "minimum": 50.0 },
+        "color_ocean": { "type": "string" },
+        "color_land": { "type": "string" },
+        "color_atmosphere": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "witchspace": {
+      "type": "object",
+      "required": [
+        "misjump_chance",
+        "thargoid_mothership_count",
+        "thargon_drones_per_mothership",
+        "alien_artifact_commodity"
+      ],
+      "properties": {
+        "misjump_chance": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "thargoid_mothership_count": { "type": "integer", "minimum": 1 },
+        "thargon_drones_per_mothership": { "type": "integer", "minimum": 1 },
+        "alien_artifact_commodity": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "compass_targets": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 2
+    },
+    "transition": {
+      "type": "object",
+      "required": ["countdown_duration_sec", "transit_duration_sec", "warp_fov", "warp_stardust_multiplier"],
+      "properties": {
+        "countdown_duration_sec": { "type": "number", "minimum": 1.0 },
+        "transit_duration_sec": { "type": "number", "minimum": 1.0 },
+        "warp_fov": { "type": "number", "minimum": 60.0, "maximum": 120.0 },
+        "warp_stardust_multiplier": { "type": "number", "minimum": 5.0 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

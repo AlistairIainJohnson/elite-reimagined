@@ -1,0 +1,235 @@
+{
+  "version": "1.0.0",
+  "default_state": "docked",
+  "stems": [
+    {
+      "id": "strings",
+      "index": 0,
+      "bus": "Music",
+      "name": "Orchestral Strings & Celli"
+    },
+    {
+      "id": "winds",
+      "index": 1,
+      "bus": "Music",
+      "name": "Woodwinds & Concert Harp"
+    },
+    {
+      "id": "brass",
+      "index": 2,
+      "bus": "Music",
+      "name": "Horns & Trumpet Fanfares"
+    },
+    {
+      "id": "percussion",
+      "index": 3,
+      "bus": "Music",
+      "name": "Timpani & Cinematic Percussion"
+    }
+  ],
+  "movements": {
+    "docked": {
+      "name": "docked",
+      "title": "Station Sanctuary",
+      "composer": "Silverman Sound Studios",
+      "license": "CC BY 4.0",
+      "source_url": "https://silvermansound.com",
+      "bpm": 60.0,
+      "beats_per_bar": 4,
+      "loop": true,
+      "crossfade_sec": 2.5,
+      "stems": {
+        "strings": "res://assets/audio/music/docked_strings.wav",
+        "winds": "res://assets/audio/music/docked_winds.wav",
+        "brass": "res://assets/audio/music/docked_brass.wav",
+        "percussion": "res://assets/audio/music/docked_percussion.wav"
+      },
+      "threat_curves": {
+        "strings": { "min_db": 0.0, "max_db": 0.0 },
+        "winds": { "min_db": -2.0, "max_db": -2.0 },
+        "brass": { "min_db": -6.0, "max_db": -4.0 },
+        "percussion": { "min_db": -8.0, "max_db": -6.0 }
+      }
+    },
+    "cruise": {
+      "name": "cruise",
+      "title": "Deep Space Drift",
+      "composer": "Rob Cawley",
+      "license": "CC BY 4.0",
+      "source_url": "https://robcaw.itch.io/free-music-collection",
+      "bpm": 60.0,
+      "beats_per_bar": 4,
+      "loop": true,
+      "crossfade_sec": 3.0,
+      "stems": {
+        "strings": "res://assets/audio/music/cruise_strings.wav",
+        "winds": "res://assets/audio/music/cruise_winds.wav",
+        "brass": "res://assets/audio/music/cruise_brass.wav",
+        "percussion": "res://assets/audio/music/cruise_percussion.wav"
+      },
+      "threat_curves": {
+        "strings": { "min_db": 0.0, "max_db": 0.0 },
+        "winds": { "min_db": -2.0, "max_db": -1.0 },
+        "brass": { "min_db": -6.0, "max_db": -3.0 },
+        "percussion": { "min_db": -60.0, "max_db": -6.0 }
+      }
+    },
+    "approach": {
+      "name": "approach",
+      "title": "The Blue Danube Waltz, Op. 314",
+      "composer": "Johann Strauss II (Performed by Czech National Symphony Orchestra / Musopen)",
+      "license": "CC0 Public Domain",
+      "source_url": "https://musopen.org/music/9862-the-blue-danube-op-314/",
+      "bpm": 138.0,
+      "beats_per_bar": 3,
+      "loop": true,
+      "crossfade_sec": 2.0,
+      "stems": {
+        "strings": "res://assets/audio/music/approach_strings.wav",
+        "winds": "res://assets/audio/music/approach_winds.wav",
+        "brass": "res://assets/audio/music/approach_brass.wav",
+        "percussion": "res://assets/audio/music/approach_percussion.wav"
+      },
+      "threat_curves": {
+        "strings": { "min_db": 0.0, "max_db": 0.0 },
+        "winds": { "min_db": -1.5, "max_db": -1.5 },
+        "brass": { "min_db": -4.0, "max_db": 0.0 },
+        "percussion": { "min_db": -6.0, "max_db": -2.0 }
+      }
+    },
+    "combat": {
+      "name": "combat",
+      "title": "Skirmish at Lave",
+      "composer": "polypix (Cinematic Orchestral Suite)",
+      "license": "CC BY 4.0",
+      "source_url": "https://itch.io/game-assets/free/tag-cinematic/tag-orchestral",
+      "bpm": 124.0,
+      "beats_per_bar": 4,
+      "loop": true,
+      "crossfade_sec": 1.2,
+      "stems": {
+        "strings": "res://assets/audio/music/combat_strings.wav",
+        "winds": "res://assets/audio/music/combat_winds.wav",
+        "brass": "res://assets/audio/music/combat_brass.wav",
+        "percussion": "res://assets/audio/music/combat_percussion.wav"
+      },
+      "threat_curves": {
+        "strings": { "min_db": -3.0, "max_db": 0.0 },
+        "winds": { "min_db": -6.0, "max_db": -1.0 },
+        "brass": { "min_db": -18.0, "max_db": 0.0 },
+        "percussion": { "min_db": -24.0, "max_db": 0.0 }
+      }
+    },
+    "thargoid": {
+      "name": "thargoid",
+      "title": "Invasion Vector",
+      "composer": "CAPTNPHANTOM (Battle Themes)",
+      "license": "CC BY 4.0",
+      "source_url": "https://itch.io/game-assets/free/tag-orchestral/tag-soundtrack",
+      "bpm": 110.0,
+      "beats_per_bar": 4,
+      "loop": true,
+      "crossfade_sec": 1.5,
+      "stems": {
+        "strings": "res://assets/audio/music/thargoid_strings.wav",
+        "winds": "res://assets/audio/music/thargoid_winds.wav",
+        "brass": "res://assets/audio/music/thargoid_brass.wav",
+        "percussion": "res://assets/audio/music/thargoid_percussion.wav"
+      },
+      "threat_curves": {
+        "strings": { "min_db": -2.0, "max_db": 0.0 },
+        "winds": { "min_db": -4.0, "max_db": -1.0 },
+        "brass": { "min_db": -12.0, "max_db": 0.0 },
+        "percussion": { "min_db": -15.0, "max_db": 1.0 }
+      }
+    },
+    "hyperspace": {
+      "name": "hyperspace",
+      "title": "Witchspace Transit",
+      "composer": "Eric Matyas (Soundimage)",
+      "license": "CC BY 4.0",
+      "source_url": "https://soundimage.org",
+      "bpm": 96.0,
+      "beats_per_bar": 4,
+      "loop": true,
+      "crossfade_sec": 1.0,
+      "stems": {
+        "strings": "res://assets/audio/music/hyperspace_strings.wav",
+        "winds": "res://assets/audio/music/hyperspace_winds.wav",
+        "brass": "res://assets/audio/music/hyperspace_brass.wav",
+        "percussion": "res://assets/audio/music/hyperspace_percussion.wav"
+      },
+      "threat_curves": {
+        "strings": { "min_db": -2.0, "max_db": 0.0 },
+        "winds": { "min_db": -60.0, "max_db": -6.0 },
+        "brass": { "min_db": -6.0, "max_db": 0.0 },
+        "percussion": { "min_db": -3.0, "max_db": 0.0 }
+      }
+    }
+  },
+  "sfx": {
+    "laser_pulse": {
+      "file": "res://assets/audio/sfx/laser_pulse.wav",
+      "bus": "SFX",
+      "volume_db": -4.0,
+      "pitch_scale": 1.0,
+      "description": "High-energy military laser beam discharge"
+    },
+    "missile_launch": {
+      "file": "res://assets/audio/sfx/missile_launch.wav",
+      "bus": "SFX",
+      "volume_db": -2.0,
+      "pitch_scale": 1.0,
+      "description": "Solid fuel missile rocket motor ignition and launch"
+    },
+    "shield_impact": {
+      "file": "res://assets/audio/sfx/shield_impact.wav",
+      "bus": "SFX",
+      "volume_db": -3.0,
+      "pitch_scale": 1.0,
+      "description": "Resonant plasma shield energy dispersion"
+    },
+    "hull_hit": {
+      "file": "res://assets/audio/sfx/hull_hit.wav",
+      "bus": "SFX",
+      "volume_db": -1.0,
+      "pitch_scale": 1.0,
+      "description": "Direct kinetic hull armor breach hit"
+    },
+    "docking_chime": {
+      "file": "res://assets/audio/sfx/docking_chime.wav",
+      "bus": "UI",
+      "volume_db": -6.0,
+      "pitch_scale": 1.0,
+      "description": "Pleasant dual-harmonic docking clearance chime"
+    },
+    "alert_klaxon": {
+      "file": "res://assets/audio/sfx/alert_klaxon.wav",
+      "bus": "UI",
+      "volume_db": -3.0,
+      "pitch_scale": 1.0,
+      "description": "Urgent two-tone proximity and missile threat klaxon"
+    },
+    "engine_hum": {
+      "file": "res://assets/audio/sfx/engine_hum.wav",
+      "bus": "Engine",
+      "volume_db": -12.0,
+      "pitch_scale": 1.0,
+      "description": "Continuous sub-light ion thruster drive hum"
+    },
+    "hyperspace_charge": {
+      "file": "res://assets/audio/sfx/hyperspace_charge.wav",
+      "bus": "SFX",
+      "volume_db": -2.0,
+      "pitch_scale": 1.0,
+      "description": "Ascending resonant sub-bass hyperdrive charging spool-up"
+    },
+    "hyperspace_exit": {
+      "file": "res://assets/audio/sfx/hyperspace_exit.wav",
+      "bus": "SFX",
+      "volume_db": -2.0,
+      "pitch_scale": 1.0,
+      "description": "Resonant sub-bass warp emergence shockwave"
+    }
+  }
+}

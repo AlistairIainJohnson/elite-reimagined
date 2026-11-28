@@ -1,0 +1,69 @@
+[gd_scene load_steps=8 format=3 uid="uid://trainingsimulator01"]
+
+[ext_resource type="Script" path="res://game/training/training_simulator.gd" id="1_sim"]
+[ext_resource type="Environment" path="res://game/space/starscape_environment.tres" id="2_env"]
+[ext_resource type="Script" path="res://game/world/floating_origin.gd" id="3_origin"]
+[ext_resource type="Script" path="res://game/space/velocity_stardust.gd" id="4_stardust"]
+[ext_resource type="Script" path="res://game/flight/player_ship.gd" id="5_player"]
+[ext_resource type="PackedScene" path="res://game/cockpit/cockpit_hud.tscn" id="6_hud"]
+[ext_resource type="Script" path="res://game/ships/ship_visual.gd" id="7_visual"]
+
+[node name="TrainingSimulator" type="Node3D"]
+script = ExtResource("1_sim")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("2_env")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.696364, -0.492404, 0.522204, 0, 0.727786, 0.685805, -0.717688, -0.47757, 0.506806, 0, 100, 0)
+light_color = Color(1, 0.98, 0.92, 1)
+light_energy = 2.0
+shadow_enabled = true
+
+[node name="FloatingOrigin" type="Node" parent="."]
+script = ExtResource("3_origin")
+
+[node name="VelocityStardust" type="Node3D" parent="."]
+script = ExtResource("4_stardust")
+
+[node name="PlayerShip" type="Node3D" parent="."]
+script = ExtResource("5_player")
+
+[node name="TargetShip" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 15, -220)
+
+[node name="CockpitCanvas" type="CanvasLayer" parent="."]
+layer = 1
+
+[node name="CockpitHUD" parent="CockpitCanvas" instance=ExtResource("6_hud")]
+
+[node name="DiagHUD" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="Margin" type="MarginContainer" parent="DiagHUD"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 60
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 60
+theme_override_constants/margin_bottom = 20
+
+[node name="TopBox" type="HBoxContainer" parent="DiagHUD/Margin"]
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+
+[node name="ObjectiveLabel" type="Label" parent="DiagHUD/Margin/TopBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.25, 0.85, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "TRAINING DRILL: ELIMINATE TARGET DRONE | FIRE: [LMB / F / A] | MISSILE: [T]"
+
+[node name="MenuButton" type="Button" parent="DiagHUD/Margin/TopBox"]
+layout_mode = 2
+text = "RETURN TO MENU [ESC]"

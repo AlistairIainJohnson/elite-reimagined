@@ -34,6 +34,14 @@ var _engine_material: StandardMaterial3D = null
 
 
 func _ready() -> void:
+	add_to_group("ship_visuals")
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	if ustate != null:
+		wireframe_mode = ustate.classic_wireframe_mode
+	var eb: Node = get_node_or_null("/root/EventBus")
+	if eb != null and eb.has_signal("wireframe_mode_toggled"):
+		if not eb.wireframe_mode_toggled.is_connected(set_wireframe_mode):
+			eb.wireframe_mode_toggled.connect(set_wireframe_mode)
 	if not ship_id.is_empty() and model_root == null:
 		_internal_load_ship()
 
@@ -79,8 +87,32 @@ func _internal_load_ship() -> bool:
 
 	_discover_nodes(model_root)
 	_update_render_mode()
+
+	# Apply initial equipment attachments (missile racks, laser barrels, etc.)
+	if blueprint != null and blueprint.ship_class != "station" and blueprint.ship_class != "mineral" and blueprint.id != "logo" and blueprint.id != "missile" and blueprint.id != "plate" and blueprint.id != "canister":
+		var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+		if ustate != null and blueprint.id == "cobra_mk_3":
+			apply_equipment(ustate.equipment)
+		else:
+			var default_equip := {
+				"front_laser": "military_laser" if blueprint.laser_power > 100 else "pulse_laser",
+				"missiles": mini(blueprint.missiles, 4),
+				"large_cargo_bay": blueprint.canisters_max >= 30,
+				"ecm_system": blueprint.ship_class in ["police", "heavy_trader"],
+				"fuel_scoops": blueprint.ship_class in ["medium_trader", "heavy_trader"]
+			}
+			apply_equipment(default_equip)
+
 	ship_loaded.emit(ship_id)
 	return true
+
+
+func apply_equipment(equipment_dict: Dictionary) -> void:
+	if model_root == null:
+		return
+	EquipmentVisualAttacher.update_attachments(model_root, equipment_dict, blueprint)
+	_update_render_mode()
+
 
 
 func _discover_nodes(node: Node) -> void:
@@ -111,6 +143,12 @@ func _update_render_mode() -> void:
 		hull_node.visible = not wireframe_mode
 	if wireframe_node != null:
 		wireframe_node.visible = wireframe_mode
+	if engine_glow_node != null:
+		engine_glow_node.visible = not wireframe_mode
+	if model_root != null:
+		var attachments := model_root.get_node_or_null(EquipmentVisualAttacher.ATTACHMENT_ROOT_NAME) as Node3D
+		if attachments != null:
+			attachments.visible = not wireframe_mode
 
 
 func set_engine_glow(intensity: float) -> void:

@@ -1,0 +1,306 @@
+{
+  "project": {
+    "name": "Elite Reimagined",
+    "description": "Modernized faithful reimagining of BBC Micro Elite (1984) built with Godot 4.7.2 Forward+, Jolt Physics, strictly typed GDScript 2.0, externalized JSON data, faceted PBR ships, and an interactive 4-stem score.",
+    "target_engine": "Godot Engine 4.7.2 Standard",
+    "last_updated": "2026-11-28"
+  },
+  "categories": [
+    {
+      "id": "historical_and_algorithmic",
+      "name": "Historical Design, Algorithms & Reverse Engineering",
+      "description": "Foundational game design, procedural math algorithms, and reverse-engineered source archives from the original 1984 BBC Micro Elite and 1991 Archimedes Elite.",
+      "entries": [
+        {
+          "name": "Elite (BBC Micro, 1984)",
+          "type": "historical_design",
+          "author": "David Braben & Ian Bell (Acornsoft)",
+          "license": "Proprietary / Historical Copyright © 1984 Ian Bell & David Braben",
+          "url": "http://www.elitehomepage.org/",
+          "usage_in_project": "Original game concept, Tribonacci procedural universe generation (TT20), two-letter token naming (cpl), modular trading economy formulas (TT151/GVL), orthonormal basis flight (TIDY), 3D scanner (SCAN), and docking alignment envelope.",
+          "attribution_statement": "Based on the original Elite game design and algorithms created by David Braben and Ian Bell, published by Acornsoft in 1984."
+        },
+        {
+          "name": "BBC Micro Elite Annotated Disassembly & Deep Dives",
+          "type": "specification",
+          "author": "Mark Moxon",
+          "license": "Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0)",
+          "url": "https://elite.bbcelite.com/",
+          "usage_in_project": "Reference specifications and mathematical verification for 6502 Tribonacci PRNG seeds, galactic hyperdrive twist rotations, market price/quantity calculations, and laser hit detection cones.",
+          "attribution_statement": "Algorithms and 6502 assembly specifications verified via Mark Moxon's annotated disassemblies at bbcelite.com."
+        },
+        {
+          "name": "Elite Source Code Library",
+          "type": "code",
+          "author": "Mark Moxon",
+          "license": "Educational / Research (BeebAsm builds of original 6502 sources)",
+          "url": "https://github.com/markmoxon/elite-source-code-library",
+          "usage_in_project": "Clean-room cross-check for the 6502 Second Processor and BeebAsm disc listings of ship vertex and edge tables.",
+          "attribution_statement": "Assembly cross-checks referenced from Mark Moxon's elite-source-code-library on GitHub."
+        },
+        {
+          "name": "Ian Bell's BBC Elite Personal Archive & Ship Blueprints",
+          "type": "code",
+          "author": "Ian Bell",
+          "license": "Original Author Archive / Historical Preservation",
+          "url": "http://www.elitehomepage.org/bbc/",
+          "usage_in_project": "Original BBC BASIC ship builder disk images, coordinate tables, and canonical face descriptors for all 34 ships, stations, cargo, and ordnance.",
+          "attribution_statement": "Original 6502 ship blueprint coordinate data preserved and hosted by co-creator Ian Bell at elitehomepage.org."
+        },
+        {
+          "name": "Archimedes Elite 3D Solid Models & Palette Source (B5052480.C)",
+          "type": "code",
+          "author": "Warren Burch, David Braben, Ian Bell (Acornsoft / Superior Software)",
+          "license": "Historical Copyright © 1991 Warren Burch, David Braben & Ian Bell",
+          "url": "https://github.com/markmoxon/archimedes-elite",
+          "usage_in_project": "Canonical solid face topology triangulations, manufacturer shipyard color palettes, and surface normal orientations used in build_ship_glbs.py.",
+          "attribution_statement": "Solid face topology and shipyard color palettes derived from the 1991 Acorn Archimedes Elite source code (B5052480.C) by Warren Burch, David Braben, and Ian Bell."
+        },
+        {
+          "name": "Elite: The New Kind",
+          "type": "code",
+          "author": "Christian Pinder",
+          "license": "GPL-2.0-or-later (Reverse-engineered C source)",
+          "url": "https://github.com/fesh0r/newkind",
+          "usage_in_project": "Cross-reference for 32-bit floating point adaptations of 8-bit 6502 arithmetic in trading and procedural galaxy generation.",
+          "attribution_statement": "C mathematical reference adapted from Christian Pinder's Elite: The New Kind (1999–2003)."
+        },
+        {
+          "name": "Oolite Space Sim & Converter Utilities",
+          "type": "tool",
+          "author": "Giles Williams, Jens Ayton & Oolite Development Team",
+          "license": "GPL-2.0",
+          "url": "https://github.com/OoliteProject/oolite",
+          "usage_in_project": "Format references for canonical Elite .dat wireframe ship models and coordinate transformations.",
+          "attribution_statement": "Coordinate transformation models referenced from the open-source Oolite project (oolite.space)."
+        }
+      ]
+    },
+    {
+      "id": "engine_and_runtime",
+      "name": "Engine, Physics & Runtime Frameworks",
+      "description": "Primary game engine, 3D physics library, and testing tools executing the runtime.",
+      "entries": [
+        {
+          "name": "Godot Engine",
+          "type": "code",
+          "author": "Juan Linietsky, Ariel Manzur & Godot Engine Contributors",
+          "license": "MIT License",
+          "url": "https://godotengine.org/",
+          "usage_in_project": "Core runtime game engine (v4.7.2 Standard), Forward+ renderer, SceneTree, strictly typed GDScript 2.0 execution, audio bus pipeline, and WebGL2 export shell.",
+          "attribution_statement": "Built with Godot Engine (https://godotengine.org/license), Copyright © 2007-present Juan Linietsky, Ariel Manzur, and contributors."
+        },
+        {
+          "name": "Jolt Physics (Godot Jolt)",
+          "type": "code",
+          "author": "Jorrit Rouwe & Godot Jolt Contributors",
+          "license": "MIT License",
+          "url": "https://github.com/godot-jolt/godot-jolt",
+          "usage_in_project": "Default 3D physics solver for spatial queries, laser raycasts, and ship collision boundaries.",
+          "attribution_statement": "Physics simulation powered by Jolt Physics (Copyright © Jorrit Rouwe)."
+        },
+        {
+          "name": "GUT (Godot Unit Test)",
+          "type": "code",
+          "author": "Tom 'Butch' Wesley (bitwes)",
+          "license": "MIT License",
+          "url": "https://github.com/bitwes/Gut",
+          "usage_in_project": "Automated headless unit and integration test suite executing 37 unit tests (524 assertions) in tests/ across economy, seeds, blueprints, flight physics, audio, and visual equipment.",
+          "attribution_statement": "Automated testing powered by GUT (Godot Unit Test), Copyright © 2015-present Tom Wesley."
+        }
+      ]
+    },
+    {
+      "id": "audio_and_music",
+      "name": "Audio, Musical Score & Sound Effects",
+      "description": "Classical compositions, procedural audio synthesis, and interactive stem audio pipeline.",
+      "entries": [
+        {
+          "name": "The Blue Danube (An der schönen blauen Donau), Op. 314",
+          "type": "sound",
+          "author": "Johann Strauss II (composed 1866) / Recorded by Musopen Symphony Orchestra & Czech National Symphony Orchestra",
+          "license": "Public Domain / Creative Commons CC0 1.0 Universal",
+          "url": "https://musopen.org/music/9862-the-blue-danube-op-314/",
+          "usage_in_project": "Iconic docking waltz homage in MusicDirector when engaging the Docking Computer or entering the Coriolis approach corridor, echoing Kubrick's 2001 and original 1984 Elite.",
+          "attribution_statement": "Musical score includes The Blue Danube, Op. 314 by Johann Strauss II, sourced via Musopen (Public Domain / CC0)."
+        },
+        {
+          "name": "Dynamic 4-Stem Interactive Audio Engine",
+          "type": "sound",
+          "author": "Elite Reimagined Procedural Audio Pipeline",
+          "license": "Project Original / MIT",
+          "url": "res://assets/audio/music/",
+          "usage_in_project": "Sample-accurate 44.1kHz loopable 4-stem movements (strings, winds, brass, percussion) dynamically blended based on player activity (docked, cruise, approach, combat, thargoid, hyperspace) using AudioStreamSynchronized.",
+          "attribution_statement": "Interactive 4-stem dynamic soundtrack synthesized via tools/audio_pipeline/generate_audio_assets.py."
+        },
+        {
+          "name": "Retro Procedural Sound Effects Suite",
+          "type": "sound",
+          "author": "Elite Reimagined Procedural Audio Pipeline",
+          "license": "Project Original / MIT",
+          "url": "res://assets/audio/sfx/",
+          "usage_in_project": "Authentic procedural retro sound effects for laser pulses, missile launches, shield impacts, hull hits, docking chimes, alert klaxons, and engine hum.",
+          "attribution_statement": "Sound effects generated procedurally via tools/audio_pipeline/generate_audio_assets.py."
+        }
+      ]
+    },
+    {
+      "id": "art_and_visual_assets",
+      "name": "3D Models, Textures, Shaders & 2D Vector Art",
+      "description": "Low-poly faceted PBR meshes, procedural material suites, and vector interface assets.",
+      "entries": [
+        {
+          "name": "34 Canonical Ship & Station 3D PBR Models",
+          "type": "art",
+          "author": "Reconstructed from 1984 BBC Micro & 1991 Archimedes Blueprints",
+          "license": "Project Original / Reconstructed from Public Assembly Listings",
+          "url": "res://assets/ships/",
+          "usage_in_project": "34 watertight PBR GLB models (Cobra Mk III, Viper, Anaconda, Coriolis, Dodecahedron, Missile, Thargoid, etc.) featuring hard-surface detailing, glowing engine nozzles, and canonical wireframes.",
+          "attribution_statement": "Ship 3D models reconstructed from original 1984 wireframe vertices and 1991 solid face tables by David Braben, Ian Bell, and Warren Burch."
+        },
+        {
+          "name": "Procedural PBR Texture Suites (1024x1024)",
+          "type": "art",
+          "author": "Elite Reimagined Asset Pipeline",
+          "license": "Project Original / MIT",
+          "url": "res://assets/textures/ships/",
+          "usage_in_project": "Procedural albedo, normal, roughness, and emission maps adhering to canonical shipyard aesthetics (Faulcon DeLacy, Zorgon Peterson, Core Dynamics, Lakon, Saud Kruger, System Authority, Thargoid, Dark Wheel).",
+          "attribution_statement": "Ship textures generated procedurally via tools/ship_pipeline/generate_ship_textures.py."
+        },
+        {
+          "name": "17 Canonical Commodity Vector Icons",
+          "type": "art",
+          "author": "Elite Reimagined Vector Art",
+          "license": "Project Original / MIT",
+          "url": "res://assets/icons/commodities/",
+          "usage_in_project": "Crisp SVG vector iconography for all 17 market commodities (Food, Textiles, Firearms, Machinery, Alloys, Minerals, Gold, Platinum, Gem-Stones, Alien Items, etc.) displayed on market and cargo manifests.",
+          "attribution_statement": "Commodity SVG icons created for Elite Reimagined."
+        },
+        {
+          "name": "Figure-Ground Deep Space Starscape Shader",
+          "type": "code",
+          "author": "Elite Reimagined Shader Pipeline",
+          "license": "Project Original / MIT",
+          "url": "res://game/space/starscape.gdshader",
+          "usage_in_project": "Omnidirectional 360-degree procedural skybox shader with deep-space void luminance, non-blooming background stars, and muted nebulae enforcing figure-ground separation.",
+          "attribution_statement": "Starscape procedural sky shader authored for Elite Reimagined."
+        },
+        {
+          "name": "Velocity Stardust Particle Streak Shader",
+          "type": "code",
+          "author": "Elite Reimagined Shader Pipeline",
+          "license": "Project Original / MIT",
+          "url": "res://game/space/stardust_streak.gdshader",
+          "usage_in_project": "Tapered high-speed velocity stardust needle particles with speed-scaled trails and orientation alignment.",
+          "attribution_statement": "Stardust streak particle shader authored for Elite Reimagined."
+        }
+      ]
+    },
+    {
+      "id": "offline_tooling_libraries",
+      "name": "Offline Python Tooling & Build Dependencies",
+      "description": "Python libraries and external DCC tools used for offline data extraction, GLB generation, and schema verification.",
+      "entries": [
+        {
+          "name": "uv",
+          "type": "tool",
+          "author": "Astral Software",
+          "license": "Apache-2.0 or MIT",
+          "url": "https://astral.sh/uv",
+          "usage_in_project": "Ultra-fast Python package and project manager managing tools/pyproject.toml and virtual environments.",
+          "attribution_statement": "Python tooling environment managed with uv by Astral Software."
+        },
+        {
+          "name": "Blender (Headless bpy)",
+          "type": "tool",
+          "author": "Blender Foundation",
+          "license": "GPL-2.0-or-later",
+          "url": "https://www.blender.org/",
+          "usage_in_project": "Headless mesh construction, BMesh planar triangulation, UV projection, and glTF 2.0 binary (.glb) export in tools/ship_pipeline/build_ship_glbs.py.",
+          "attribution_statement": "3D mesh generation powered by Blender (bpy), Copyright © Blender Foundation."
+        },
+        {
+          "name": "pygltflib",
+          "type": "code",
+          "author": "Luke Miller (dodgycoder)",
+          "license": "Apache-2.0 / MIT",
+          "url": "https://gitlab.com/dodgycoder/pygltflib",
+          "usage_in_project": "Reading, validating, and inspecting glTF/GLB nodes, meshes, primitives, and sockets in validate_ships.py.",
+          "attribution_statement": "glTF parsing powered by pygltflib (Copyright © Luke Miller)."
+        },
+        {
+          "name": "trimesh",
+          "type": "code",
+          "author": "Michael Dawson-Haggerty & Contributors",
+          "license": "MIT License",
+          "url": "https://trimesh.org/",
+          "usage_in_project": "Mesh geometry, volume, bounding box, and topological manifold verification in the Python ship pipeline.",
+          "attribution_statement": "Mesh analysis powered by trimesh (Copyright © Michael Dawson-Haggerty)."
+        },
+        {
+          "name": "jsonschema",
+          "type": "code",
+          "author": "Julian Berman & Contributors",
+          "license": "MIT License",
+          "url": "https://github.com/python-jsonschema/jsonschema",
+          "usage_in_project": "Validating all runtime game data (data/*.json) against draft-07 schemas (schemas/*.schema.json) in verify.sh.",
+          "attribution_statement": "Schema validation powered by jsonschema (Copyright © Julian Berman)."
+        },
+        {
+          "name": "numpy",
+          "type": "code",
+          "author": "NumPy Developers",
+          "license": "BSD-3-Clause",
+          "url": "https://numpy.org/",
+          "usage_in_project": "Numerical vector calculations, orthonormal matrix operations, and audio sample arrays in audio and mesh pipelines.",
+          "attribution_statement": "Array calculations powered by NumPy (Copyright © NumPy Developers)."
+        },
+        {
+          "name": "scipy",
+          "type": "code",
+          "author": "SciPy Developers",
+          "license": "BSD-3-Clause",
+          "url": "https://scipy.org/",
+          "usage_in_project": "DSP filter design, frequency analysis, and audio signal processing in audio tools.",
+          "attribution_statement": "Signal processing powered by SciPy (Copyright © SciPy Developers)."
+        },
+        {
+          "name": "Pillow (PIL)",
+          "type": "code",
+          "author": "Alex Clark & Contributors",
+          "license": "HPND License",
+          "url": "https://python-pillow.org/",
+          "usage_in_project": "Procedural PBR texture baking (albedo, normal, roughness, emission) and image analysis in verify.sh visual QA.",
+          "attribution_statement": "Image processing powered by Pillow (Copyright © Alex Clark and contributors)."
+        },
+        {
+          "name": "Beautiful Soup 4 (bs4)",
+          "type": "code",
+          "author": "Leonard Richardson",
+          "license": "MIT License",
+          "url": "https://www.crummy.com/software/BeautifulSoup/",
+          "usage_in_project": "Parsing historical reference HTML pages for system descriptions, markets, and name tokens.",
+          "attribution_statement": "HTML extraction powered by Beautiful Soup 4 (Copyright © Leonard Richardson)."
+        },
+        {
+          "name": "HTTPX",
+          "type": "code",
+          "author": "Encode OSS",
+          "license": "BSD-3-Clause",
+          "url": "https://www.encode.io/httpx/",
+          "usage_in_project": "HTTP client library for documentation indexing and asset tooling.",
+          "attribution_statement": "HTTP client powered by HTTPX (Copyright © Encode OSS)."
+        },
+        {
+          "name": "Mido",
+          "type": "code",
+          "author": "Ole Martin Bjørndalen",
+          "license": "MIT License",
+          "url": "https://github.com/mido/mido",
+          "usage_in_project": "MIDI stream and bar-quantized musical sequence parsing in the audio pipeline.",
+          "attribution_statement": "MIDI parsing powered by Mido (Copyright © Ole Martin Bjørndalen)."
+        }
+      ]
+    }
+  ]
+}

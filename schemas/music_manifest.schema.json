@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MusicManifest",
+  "description": "Schema for Elite Reimagined adaptive orchestral soundtrack and procedural audio manifest.",
+  "type": "object",
+  "required": ["version", "default_state", "stems", "movements", "sfx"],
+  "properties": {
+    "version": { "type": "string" },
+    "default_state": { "type": "string" },
+    "stems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "index", "bus", "name"],
+        "properties": {
+          "id": { "type": "string" },
+          "index": { "type": "integer", "minimum": 0, "maximum": 3 },
+          "bus": { "type": "string" },
+          "name": { "type": "string" }
+        }
+      }
+    },
+    "movements": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["name", "title", "composer", "license", "source_url", "bpm", "beats_per_bar", "loop", "crossfade_sec", "stems", "threat_curves"],
+        "properties": {
+          "name": { "type": "string" },
+          "title": { "type": "string" },
+          "composer": { "type": "string" },
+          "license": { "type": "string" },
+          "source_url": { "type": "string" },
+          "bpm": { "type": "number", "minimum": 20.0, "maximum": 240.0 },
+          "beats_per_bar": { "type": "integer", "minimum": 1, "maximum": 12 },
+          "loop": { "type": "boolean" },
+          "crossfade_sec": { "type": "number", "minimum": 0.0, "maximum": 10.0 },
+          "stems": {
+            "type": "object",
+            "required": ["strings", "winds", "brass", "percussion"],
+            "properties": {
+              "strings": { "type": "string" },
+              "winds": { "type": "string" },
+              "brass": { "type": "string" },
+              "percussion": { "type": "string" }
+            }
+          },
+          "threat_curves": {
+            "type": "object",
+            "required": ["strings", "winds", "brass", "percussion"],
+            "properties": {
+              "strings": {
+                "type": "object",
+                "required": ["min_db", "max_db"],
+                "properties": {
+                  "min_db": { "type": "number" },
+                  "max_db": { "type": "number" }
+                }
+              },
+              "winds": {
+                "type": "object",
+                "required": ["min_db", "max_db"],
+                "properties": {
+                  "min_db": { "type": "number" },
+                  "max_db": { "type": "number" }
+                }
+              },
+              "brass": {
+                "type": "object",
+                "required": ["min_db", "max_db"],
+                "properties": {
+                  "min_db": { "type": "number" },
+                  "max_db": { "type": "number" }
+                }
+              },
+              "percussion": {
+                "type": "object",
+                "required": ["min_db", "max_db"],
+                "properties": {
+                  "min_db": { "type": "number" },
+                  "max_db": { "type": "number" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "sfx": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["file", "bus", "volume_db", "pitch_scale", "description"],
+        "properties": {
+          "file": { "type": "string" },
+          "bus": { "type": "string" },
+          "volume_db": { "type": "number" },
+          "pitch_scale": { "type": "number" },
+          "description": { "type": "string" }
+        }
+      }
+    }
+  }
+}

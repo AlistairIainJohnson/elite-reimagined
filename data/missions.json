@@ -1,0 +1,27 @@
+{
+  "missions": [
+    {
+      "id": "mission_1_constrictor",
+      "title": "Mission 1: The Constrictor Hunt",
+      "min_kills": 256,
+      "requires_galactic_jump": false,
+      "briefing_text": "ATTENTION COMMANDER: A prototype naval vessel, the CONSTRICTOR, has been stolen from the Naval Shipyards at Reesdice. She is heavily shielded and armed with an experimental military laser. Last reported heading toward the outer rim. Track her down and eliminate the fugitive pilot.",
+      "target_ship_id": "constrictor",
+      "reward_credits": 5000.0,
+      "target_system_hint": "DISO",
+      "completion_text": "NAVAL COMMENDATION: The Constrictor has been destroyed. Naval Command awards you 5,000 Credits and full combat honors."
+    },
+    {
+      "id": "mission_2_thargoid_plans",
+      "title": "Mission 2: Thargoid Invasion & Naval Plans",
+      "min_kills": 1280,
+      "requires_galactic_jump": true,
+      "briefing_text": "URGENT DISPATCH: A diplomatic courier carrying classified Thargoid defense plans was intercepted and destroyed in Witchspace. The recovery capsule remains adrift in enemy territory. Travel to Witchspace, neutralize the Thargoid vanguard, and recover the capsule.",
+      "target_ship_id": "thargoid",
+      "reward_credits": 10000.0,
+      "reward_item": "energy_unit",
+      "target_system_hint": "WITCHSPACE",
+      "completion_text": "MISSION ACCOMPLISHED: The Thargoid vanguard has been repelled and the confidential naval plans secured. You have been awarded 10,000 Credits and the Naval Energy Unit."
+    }
+  ]
+}

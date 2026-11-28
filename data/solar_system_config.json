@@ -1,0 +1,38 @@
+{
+  "sun": {
+    "radius_meters": 1600.0,
+    "position": [0.0, -1200.0, 7800.0],
+    "heat_start_distance": 6500.0,
+    "critical_heat_distance": 2200.0,
+    "scoop_min_heat": 0.45,
+    "scoop_max_heat": 0.92,
+    "fuel_scoop_rate_ly_per_sec": 0.50,
+    "overheat_damage_per_sec": 28.0
+  },
+  "planet": {
+    "radius_meters": 3200.0,
+    "position": [-4800.0, 650.0, -5500.0],
+    "atmosphere_height_meters": 450.0,
+    "color_ocean": "#0C2440",
+    "color_land": "#225528",
+    "color_atmosphere": "#40A8FF"
+  },
+  "witchspace": {
+    "misjump_chance": 0.05,
+    "thargoid_mothership_count": 2,
+    "thargon_drones_per_mothership": 3,
+    "alien_artifact_commodity": "luxuries"
+  },
+  "compass_targets": [
+    "station",
+    "planet",
+    "sun",
+    "buoy"
+  ],
+  "transition": {
+    "countdown_duration_sec": 5.0,
+    "transit_duration_sec": 4.5,
+    "warp_fov": 82.0,
+    "warp_stardust_multiplier": 35.0
+  }
+}

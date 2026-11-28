@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TacticalCombatConfig",
+  "description": "Configuration parameters for in-flight tactical combat, ECM, Energy Bomb, laser thermals, cargo scooping, and asteroid mining in Elite Reimagined",
+  "type": "object",
+  "required": [
+    "ecm",
+    "energy_bomb",
+    "laser_thermal",
+    "fuel_scoop",
+    "asteroid_mining",
+    "wreck_drops"
+  ],
+  "properties": {
+    "ecm": {
+      "type": "object",
+      "required": ["range_meters", "energy_drain_per_sec", "pulse_interval_sec"],
+      "properties": {
+        "range_meters": { "type": "number", "minimum": 100.0 },
+        "energy_drain_per_sec": { "type": "number", "minimum": 0.01 },
+        "pulse_interval_sec": { "type": "number", "minimum": 0.1 }
+      },
+      "additionalProperties": false
+    },
+    "energy_bomb": {
+      "type": "object",
+      "required": ["range_meters", "damage", "flash_duration_sec"],
+      "properties": {
+        "range_meters": { "type": "number", "minimum": 100.0 },
+        "damage": { "type": "number", "minimum": 10.0 },
+        "flash_duration_sec": { "type": "number", "minimum": 0.1 }
+      },
+      "additionalProperties": false
+    },
+    "laser_thermal": {
+      "type": "object",
+      "required": ["heat_per_shot", "cooling_rate_per_sec", "overheat_threshold", "cooldown_threshold"],
+      "properties": {
+        "heat_per_shot": { "type": "number", "minimum": 0.01 },
+        "cooling_rate_per_sec": { "type": "number", "minimum": 0.01 },
+        "overheat_threshold": { "type": "number", "minimum": 0.5, "maximum": 1.0 },
+        "cooldown_threshold": { "type": "number", "minimum": 0.1, "maximum": 0.9 }
+      },
+      "additionalProperties": false
+    },
+    "fuel_scoop": {
+      "type": "object",
+      "required": ["scoop_radius_meters", "max_safe_scoop_speed_mps", "damage_on_smash"],
+      "properties": {
+        "scoop_radius_meters": { "type": "number", "minimum": 1.0 },
+        "max_safe_scoop_speed_mps": { "type": "number", "minimum": 5.0 },
+        "damage_on_smash": { "type": "number", "minimum": 1.0 }
+      },
+      "additionalProperties": false
+    },
+    "asteroid_mining": {
+      "type": "object",
+      "required": ["asteroid_hp", "boulder_hp", "shatter_fragment_count", "mineral_commodities"],
+      "properties": {
+        "asteroid_hp": { "type": "number", "minimum": 5.0 },
+        "boulder_hp": { "type": "number", "minimum": 5.0 },
+        "shatter_fragment_count": { "type": "integer", "minimum": 1 },
+        "mineral_commodities": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "wreck_drops": {
+      "type": "object",
+      "required": ["trader", "hunter", "pirate", "cop"],
+      "properties": {
+        "trader": { "type": "array", "items": { "type": "string" } },
+        "hunter": { "type": "array", "items": { "type": "string" } },
+        "pirate": { "type": "array", "items": { "type": "string" } },
+        "cop": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,111 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CockpitConfigurationsConfig",
+  "type": "object",
+  "required": [
+    "default_configuration",
+    "cockpits"
+  ],
+  "properties": {
+    "default_configuration": {
+      "type": "string"
+    },
+    "cockpits": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "name",
+          "canopy_style",
+          "dashboard_y",
+          "strut_top_w",
+          "strut_bot_w",
+          "has_center_mullion",
+          "has_transom_strut",
+          "reticle_style",
+          "theme"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "canopy_style": {
+            "type": "string",
+            "enum": [
+              "trapezoid",
+              "armored_slit",
+              "panoramic_bubble",
+              "industrial_greenhouse",
+              "hexagonal_sleek",
+              "curved_imperial",
+              "letterbox_visor",
+              "utility_bubble"
+            ]
+          },
+          "dashboard_y": {
+            "type": "number",
+            "minimum": 0.50,
+            "maximum": 0.75
+          },
+          "strut_top_w": {
+            "type": "number",
+            "minimum": 10.0,
+            "maximum": 150.0
+          },
+          "strut_bot_w": {
+            "type": "number",
+            "minimum": 20.0,
+            "maximum": 200.0
+          },
+          "has_center_mullion": {
+            "type": "boolean"
+          },
+          "has_transom_strut": {
+            "type": "boolean"
+          },
+          "reticle_style": {
+            "type": "string",
+            "enum": [
+              "crosshair",
+              "circle_dot",
+              "chevron",
+              "diamond",
+              "brackets"
+            ]
+          },
+          "theme": {
+            "type": "object",
+            "required": [
+              "dashboard_bg",
+              "dashboard_panel",
+              "frame_strut",
+              "bezel",
+              "bezel_hi",
+              "hud_primary",
+              "hud_secondary",
+              "scanner_color",
+              "hud_alert"
+            ],
+            "properties": {
+              "dashboard_bg": { "type": "string" },
+              "dashboard_panel": { "type": "string" },
+              "frame_strut": { "type": "string" },
+              "bezel": { "type": "string" },
+              "bezel_hi": { "type": "string" },
+              "hud_primary": { "type": "string" },
+              "hud_secondary": { "type": "string" },
+              "scanner_color": { "type": "string" },
+              "hud_alert": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "ship_mapping": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  }
+}

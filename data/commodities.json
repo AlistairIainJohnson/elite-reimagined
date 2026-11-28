@@ -8,7 +8,8 @@
       "unit": "t",
       "base_availability": 6,
       "mask": 1,
-      "illegal": false
+      "illegal": false,
+      "icon": "res://assets/icons/commodities/food.svg"
     },
     {
       "id": "textiles",
@@ -18,7 +19,8 @@
       "unit": "t",
       "base_availability": 10,
       "mask": 3,
-      "illegal": false
+      "illegal": false,
+      "icon": "res://assets/icons/commodities/textiles.svg"
     },
     {
       "id": "radioactives",
@@ -28,7 +30,8 @@
       "unit": "t",
       "base_availability": 2,
       "mask": 7,
-      "illegal": false
+      "illegal": false,
+      "icon": "res://assets/icons/commodities/radioactives.svg"
     },
     {
       "id": "slaves",
@@ -38,7 +41,8 @@
       "unit": "t",
       "base_availability": 226,
       "mask": 31,
-      "illegal": true
+      "illegal": true,
+      "icon": "res://assets/icons/commodities/slaves.svg"
     },
     {
       "id": "liquor_wines",
@@ -48,7 +52,8 @@
       "unit": "t",
       "base_availability": 251,
       "mask": 15,
-      "illegal": false
+      "illegal": false,
+      "icon": "res://assets/icons/commodities/liquor_wines.svg"
     },
     {
       "id": "luxuries",
@@ -58,7 +63,8 @@
       "unit": "t",
       "base_availability": 54,
       "mask": 3,
-      "illegal": false
+      "illegal": false,
+      "icon": "res://assets/icons/commodities/luxuries.svg"
     },
     {
       "id": "narcotics",
@@ -68,7 +74,8 @@
       "unit": "t",
       "base_availability": 8,
       "mask": 120,
-      "illegal": true
+      "illegal": true,
+      "icon": "res://assets/icons/commodities/narcotics.svg"
     },
     {
       "id": "computers",
@@ -78,7 +85,8 @@
       "unit": "t",
       "base_availability": 56,
       "mask": 3,
-      "illegal": false
+      "illegal": false,
+      "icon": "res://assets/icons/commodities/computers.svg"
     },
     {
       "id": "machinery",
@@ -88,7 +96,8 @@
       "unit": "t",
       "base_availability": 40,
       "mask": 7,
-      "illegal": false
+      "illegal": false,
+      "icon": "res://assets/icons/commodities/machinery.svg"
     },
     {
       "id": "alloys",
@@ -98,7 +107,8 @@
       "unit": "t",
       "base_availability": 17,
       "mask": 31,
-      "illegal": false
+      "illegal": false,
+      "icon": "res://assets/icons/commodities/alloys.svg"
     },
     {
       "id": "firearms",
@@ -108,7 +118,8 @@
       "unit": "t",
       "base_availability": 29,
       "mask": 7,
-      "illegal": true
+      "illegal": true,
+      "icon": "res://assets/icons/commodities/firearms.svg"
     },
     {
       "id": "furs",
@@ -118,7 +129,8 @@
       "unit": "t",
       "base_availability": 220,
       "mask": 63,
-      "illegal": false
+      "illegal": false,
+      "icon": "res://assets/icons/commodities/furs.svg"
     },
     {
       "id": "minerals",
@@ -128,7 +140,8 @@
       "unit": "t",
       "base_availability": 53,
       "mask": 3,
-      "illegal": false
+      "illegal": false,
+      "icon": "res://assets/icons/commodities/minerals.svg"
     },
     {
       "id": "gold",
@@ -138,7 +151,8 @@
       "unit": "k",
       "base_availability": 66,
       "mask": 7,
-      "illegal": false
+      "illegal": false,
+      "icon": "res://assets/icons/commodities/gold.svg"
     },
     {
       "id": "platinum",
@@ -148,7 +162,8 @@
       "unit": "k",
       "base_availability": 55,
       "mask": 31,
-      "illegal": false
+      "illegal": false,
+      "icon": "res://assets/icons/commodities/platinum.svg"
     },
     {
       "id": "gem_stones",
@@ -158,7 +173,8 @@
       "unit": "g",
       "base_availability": 250,
       "mask": 15,
-      "illegal": false
+      "illegal": false,
+      "icon": "res://assets/icons/commodities/gem_stones.svg"
     },
     {
       "id": "alien_items",
@@ -168,7 +184,8 @@
       "unit": "t",
       "base_availability": 192,
       "mask": 7,
-      "illegal": false
+      "illegal": false,
+      "icon": "res://assets/icons/commodities/alien_items.svg"
     }
   ]
 }

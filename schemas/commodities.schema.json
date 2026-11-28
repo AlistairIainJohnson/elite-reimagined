@@ -55,6 +55,9 @@
           },
           "illegal": {
             "type": "boolean"
+          },
+          "icon": {
+            "type": "string"
           }
         }
       }

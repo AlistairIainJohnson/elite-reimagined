@@ -9,6 +9,7 @@ signal hyperspace_countdown_started(duration_seconds: float)
 signal hyperspace_jumped(from_system: int, to_system: int)
 signal galactic_jumped(new_galaxy: int)
 signal witchspace_entered()
+signal wireframe_mode_toggled(enabled: bool)
 
 # Docking & Station Events
 signal player_docked(system_index: int)

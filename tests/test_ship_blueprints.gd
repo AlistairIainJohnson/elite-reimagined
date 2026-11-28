@@ -93,11 +93,33 @@ func test_ship_visual_wireframe_toggle() -> void:
 	visual.set_wireframe_mode(false)
 	assert_true(visual.hull_node.visible, "Hull node should be visible in PBR mode")
 	assert_false(visual.wireframe_node.visible, "Wireframe node should be hidden in PBR mode")
+	if visual.engine_glow_node != null:
+		assert_true(visual.engine_glow_node.visible, "Engine glow should be visible in PBR mode")
 	
 	# Classic 1984 wireframe mode
 	visual.set_wireframe_mode(true)
 	assert_false(visual.hull_node.visible, "Hull node should be hidden in Wireframe mode")
 	assert_true(visual.wireframe_node.visible, "Wireframe node should be visible in Wireframe mode")
+	if visual.engine_glow_node != null:
+		assert_false(visual.engine_glow_node.visible, "Engine glow should be hidden in Wireframe mode")
+
+
+func test_ship_visual_event_bus_wireframe_toggle() -> void:
+	var visual := ShipVisual.new()
+	add_child_autofree(visual)
+	visual.load_ship("cobra_mk_3")
+
+	var eb: Node = get_node_or_null("/root/EventBus")
+	if eb != null and eb.has_signal("wireframe_mode_toggled"):
+		eb.wireframe_mode_toggled.emit(true)
+		assert_true(visual.wireframe_mode, "ShipVisual wireframe_mode should update to true on EventBus signal")
+		assert_true(visual.wireframe_node.visible, "Wireframe node should be visible")
+		assert_false(visual.hull_node.visible, "Hull node should be hidden")
+
+		eb.wireframe_mode_toggled.emit(false)
+		assert_false(visual.wireframe_mode, "ShipVisual wireframe_mode should update to false on EventBus signal")
+		assert_false(visual.wireframe_node.visible, "Wireframe node should be hidden")
+		assert_true(visual.hull_node.visible, "Hull node should be visible")
 
 
 func test_station_docking_slot_socket() -> void:

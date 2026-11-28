@@ -1,0 +1,33 @@
+[gd_resource type="Environment" load_steps=3 format=3 uid="uid://bstarscapeenv01"]
+
+[ext_resource type="Shader" path="res://game/shaders/starscape.gdshader" id="1_starshader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_starscape"]
+shader = ExtResource("1_starshader")
+shader_parameter/space_void_color = Color(0.008, 0.012, 0.022, 1)
+shader_parameter/nebula_tint_cyan = Color(0.05, 0.10, 0.15, 1)
+shader_parameter/nebula_tint_violet = Color(0.09, 0.04, 0.11, 1)
+shader_parameter/star_density = 240.0
+shader_parameter/star_max_brightness = 0.40
+shader_parameter/nebula_intensity = 0.08
+
+[sub_resource type="Sky" id="Sky_starscape"]
+sky_material = SubResource("ShaderMaterial_starscape")
+
+[resource]
+background_mode = 2
+sky = SubResource("Sky_starscape")
+ambient_light_source = 3
+ambient_light_color = Color(0.18, 0.22, 0.28, 1)
+ambient_light_energy = 0.2
+reflected_light_source = 2
+tonemap_mode = 2
+glow_enabled = true
+glow_levels/1 = 1.0
+glow_levels/2 = 1.0
+glow_levels/3 = 1.0
+glow_levels/5 = 0.0
+glow_intensity = 0.8
+glow_strength = 1.0
+glow_bloom = 0.0
+glow_blend_mode = 0

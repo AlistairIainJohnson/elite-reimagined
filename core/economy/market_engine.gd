@@ -47,7 +47,8 @@ static func get_market_for_system(economy_index: int, market_rnd: int) -> Array[
 			"price": price,
 			"quantity": qty,
 			"unit": comm_dict.get("unit", "t"),
-			"illegal": bool(comm_dict.get("illegal", false))
+			"illegal": bool(comm_dict.get("illegal", false)),
+			"icon": comm_dict.get("icon", "")
 		})
 
 	return market
