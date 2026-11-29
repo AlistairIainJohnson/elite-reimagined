@@ -373,6 +373,7 @@ Reference: `background/adding_detail_to_models.md` and approved plan.
 4. **Docking Envelope**: Horizontal slot orientation ($24\text{m} \times 8\text{m}$) with SO(3) `Basis.slerp()` autopilot alignment and roll synchronization.
 5. **Figure-Ground Visual Hierarchy**: Deep space void and nebulae keep low luminance and zero bloom, reserving emission and bloom exclusively for combat VFX, lasers, and scanner contacts.
 6. **Web Export Safeguards**: `audio/general/default_playback_type.web = 0` (Stream mode) and user-gesture HTML start gate to satisfy browser autoplay policies prior to `AudioContext` startup.
+7. **CI/CD & GitHub Pages Deployment**: Automated headless export pipeline via `.github/workflows/deploy.yml` compiling the single-threaded WebGL 2 Web build (`build/web/index.html`) using Godot 4.7.2 and deploying to GitHub Pages via `actions/deploy-pages@v4`.
 
 ### 5.3 Future Expansion Roadmap
 
