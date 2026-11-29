@@ -44,6 +44,7 @@ extends Control
 var state: UniverseStateNode
 var market_rnd: int = 42
 var selected_target: Dictionary = {}
+var btn_galactic_jump: Button = null
 
 func _ready() -> void:
 	state = get_node_or_null("/root/UniverseState") as UniverseStateNode
@@ -52,6 +53,7 @@ func _ready() -> void:
 		add_child(state)
 
 	roll_market_random()
+	TradeManager.audit_contraband(state)
 	selected_target = state.get_current_system()
 
 	var eb: Node = get_node_or_null("/root/EventBus")
@@ -70,6 +72,13 @@ func _ready() -> void:
 		btn_short_jump.pressed.connect(_on_jump_pressed)
 	if btn_long_jump:
 		btn_long_jump.pressed.connect(_on_jump_pressed)
+		var long_sidebar := btn_long_jump.get_parent()
+		if long_sidebar != null:
+			btn_galactic_jump = Button.new()
+			btn_galactic_jump.name = "GalacticJumpButton"
+			btn_galactic_jump.text = "Galactic Jump"
+			btn_galactic_jump.pressed.connect(_on_galactic_jump_pressed)
+			long_sidebar.add_child(btn_galactic_jump)
 
 	# Connect nav buttons
 	$Nav/StatusBtn.pressed.connect(func(): tab_container.current_tab = 0)
@@ -114,6 +123,9 @@ func _ready() -> void:
 func roll_market_random() -> void:
 	# 8-bit random byte generated on entering/docking in a system
 	market_rnd = randi() % 256
+	if state != null:
+		var econ_idx: int = int(state.get_current_system().get("economy_index", 0))
+		state.init_station_market(econ_idx, market_rnd)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -163,7 +175,9 @@ func refresh_status_tab() -> void:
 	text += "Combat Rating: %s (Kills: %d)\n" % [state.get_combat_rank(), state.kill_count]
 	text += "Credits: %.1f Cr\n" % state.credits
 	text += "Hyperspace Fuel: %.1f / %.1f LY\n" % [state.fuel_light_years, state.max_fuel_light_years]
-	text += "Cargo Hold: %d / %d tonnes free\n\n" % [TradeManager.get_current_tonnage(state), state.cargo_capacity_tonnes]
+	var used_tonnage: int = TradeManager.get_current_tonnage(state)
+	var free_tonnage: int = maxi(0, state.cargo_capacity_tonnes - used_tonnage)
+	text += "Cargo Hold: %d / %d tonnes used (%d free)\n\n" % [used_tonnage, state.cargo_capacity_tonnes, free_tonnage]
 
 	text += "[b]FITTED EQUIPMENT[/b]\n"
 	text += "Front Laser: %s\n" % state.equipment.get("front_laser", "none").capitalize()
@@ -239,7 +253,7 @@ func refresh_market_tab() -> void:
 		var name_str: String = str(item.get("name", ""))
 		var unit_str: String = str(item.get("unit", "t"))
 		var price: float = float(item.get("price", 0.0))
-		var avail: int = int(item.get("quantity", 0))
+		var avail: int = TradeManager.get_available_quantity(comm_id, econ, market_rnd, state)
 		var held: int = int(state.cargo_inventory.get(comm_id, 0))
 		var icon_path: String = str(item.get("icon", ""))
 
@@ -458,6 +472,8 @@ func refresh_charts() -> void:
 
 func _on_system_selected(system: Dictionary) -> void:
 	selected_target = system
+	if state != null and system.has("index"):
+		state.target_system_index = int(system.get("index", state.current_system_index))
 	refresh_charts()
 	refresh_system_data_tab()
 
@@ -489,6 +505,10 @@ func _update_target_sidebars() -> void:
 	if btn_long_jump:
 		btn_long_jump.disabled = not in_range
 		btn_long_jump.text = "Jump (%.1f LY)" % dist_ly if in_range else ("Out of Range" if dist_ly > state.fuel_light_years else "Current System")
+	if btn_galactic_jump:
+		var g_drives: int = int(state.equipment.get("galactic_hyperdrive", 0))
+		btn_galactic_jump.disabled = (g_drives <= 0)
+		btn_galactic_jump.text = "Galactic Jump (G%d)" % ((state.current_galaxy + 1) % 8) if g_drives > 0 else "Galactic Jump (None)"
 
 func _on_jump_pressed() -> void:
 	var cur := state.get_current_system()
@@ -505,6 +525,7 @@ func _on_jump_pressed() -> void:
 	state.current_system_index = int(selected_target.get("index", state.current_system_index))
 
 	roll_market_random()
+	state.decay_legal_status()
 	selected_target = state.get_current_system()
 
 	var eb: Node = get_node_or_null("/root/EventBus")
@@ -517,6 +538,16 @@ func _on_jump_pressed() -> void:
 	if not state.classic_1984_mode:
 		SaveManager.save_game("autosave", state)
 
+	refresh_all()
+
+
+func _on_galactic_jump_pressed() -> void:
+	if not state.execute_galactic_jump():
+		return
+	roll_market_random()
+	selected_target = state.get_current_system()
+	if not state.classic_1984_mode:
+		SaveManager.save_game("autosave", state)
 	refresh_all()
 
 func refresh_system_data_tab() -> void:
@@ -533,6 +564,9 @@ func refresh_system_data_tab() -> void:
 	text += "Gross Productivity: %d M CR\n" % int(sys.get("productivity_m_cr", 0))
 	text += "Average Radius: %d km\n" % int(sys.get("radius_km", 0))
 	text += "Inhabitants: %s\n" % sys.get("species", "")
+	var soup_desc: String = GoatSoup.generate_description(sys)
+	if not soup_desc.is_empty():
+		text += "\n%s\n" % soup_desc
 
 	system_data_text.text = text
 
@@ -575,6 +609,7 @@ func on_load_slot_pressed(slot_id: String) -> void:
 		save_feedback.add_theme_color_override("font_color", Color(1.0, 0.3, 0.3))
 
 func _on_launch_pressed() -> void:
+	TradeManager.audit_contraband(state)
 	var eb: Node = state.get_node_or_null("/root/EventBus")
 	if eb:
 		eb.player_launched.emit()

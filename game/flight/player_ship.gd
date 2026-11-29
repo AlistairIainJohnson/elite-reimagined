@@ -18,6 +18,7 @@ var camera: Camera3D
 var ship_visual: ShipVisual
 var camera_pivot: Node3D
 var controls_locked: bool = false
+var ui_input_blocked: bool = false
 var cockpit_hud: CockpitHUD = null
 
 # Tactical Combat & Equipment State
@@ -25,6 +26,10 @@ var is_ecm_active: bool = false
 var _ecm_pulse_timer: float = 0.0
 var laser_temp: float = 0.0
 var laser_overheated: bool = false
+var _asteroid_collision_cooldown: float = 0.0
+var _ship_collision_cooldown: float = 0.0
+var missile_armed: bool = false
+var missile_locked_target: Node3D = null
 
 var _mouse_input: Vector2 = Vector2.ZERO
 var _target_camera_rotation_y: float = 0.0
@@ -58,7 +63,7 @@ func _setup_nodes() -> void:
 	camera.current = true
 	camera.fov = fov
 	camera.near = 0.1
-	camera.far = 10000.0
+	camera.far = 30000.0
 	camera_pivot.add_child(camera)
 	# Position camera at cockpit position (Z is forward/back, Y is up/down)
 	camera.position = Vector3(0.0, 1.2, -0.5)
@@ -72,6 +77,9 @@ func _setup_nodes() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if controls_locked or ui_input_blocked:
+		return
+
 	if mouse_flight_enabled and event is InputEventMouseMotion:
 		var motion: InputEventMouseMotion = event as InputEventMouseMotion
 		_mouse_input += motion.relative * mouse_sensitivity
@@ -109,9 +117,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	if should_fire_laser:
 		fire_laser()
 
-	# Missile Firing: 'T' key
+	# Missile Arm / Fire ('T' key: 1st press arms & locks, 2nd press fires) & Unarm ('X' key)
 	if event.is_action_pressed("missile_fire") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_T):
-		fire_missile()
+		if not missile_armed:
+			arm_missile()
+		else:
+			fire_missile()
+	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_X:
+		unarm_missile()
+	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_P:
+		eject_escape_pod(true)
+	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_B:
+		jettison_cargo()
 
 
 func trigger_ecm() -> void:
@@ -220,8 +237,15 @@ func fire_laser() -> void:
 				cockpit_hud.docking_banner_color = Color("#FFD030")
 			return
 
+	# Load weapon-specific stats from externalized config
+	var weapons_cfg: Dictionary = cfg.get("weapons", {})
+	var w_cfg: Dictionary = weapons_cfg.get(laser_id, {})
+	var heat_per_shot: float = float(w_cfg.get("heat_per_shot", lt_cfg.get("heat_per_shot", 0.12)))
+	var bolt_damage: float = float(w_cfg.get("damage", 25.0))
+	var bolt_speed: float = float(w_cfg.get("bolt_speed", 800.0))
+	var can_mine: bool = bool(w_cfg.get("can_mine_asteroids", false))
+
 	# Add thermal heat
-	var heat_per_shot: float = float(lt_cfg.get("heat_per_shot", 0.12))
 	laser_temp = minf(1.0, laser_temp + heat_per_shot)
 	if laser_temp >= overheat_th:
 		laser_overheated = true
@@ -233,13 +257,14 @@ func fire_laser() -> void:
 	if eb:
 		eb.player_fired_laser.emit(0, true)
 
-	var laser_col := Color(1.0, 0.25, 0.25)
-	if laser_id == "beam_laser":
-		laser_col = Color(0.2, 0.85, 1.0)
-	elif laser_id == "mining_laser":
-		laser_col = Color(1.0, 0.7, 0.1)
-	elif laser_id == "military_laser":
-		laser_col = Color(0.95, 0.1, 0.95)
+	var laser_col := Color(str(w_cfg.get("color", "#FF4040")))
+	if not w_cfg.has("color"):
+		if laser_id == "beam_laser":
+			laser_col = Color(0.2, 0.85, 1.0)
+		elif laser_id == "mining_laser":
+			laser_col = Color(1.0, 0.7, 0.1)
+		elif laser_id == "military_laser":
+			laser_col = Color(0.95, 0.1, 0.95)
 
 	# Calculate view forward direction based on current cockpit view
 	var view_fwd: Vector3 = -global_transform.basis.z
@@ -274,7 +299,7 @@ func fire_laser() -> void:
 		world_parent.add_child(bolt)
 		var spawn_pos: Vector3 = global_position + (view_fwd * 3.0) + (view_wings * side) - (global_transform.basis.y * 0.3)
 		var bolt_dir: Vector3 = (aim_target - spawn_pos).normalized()
-		bolt.setup(spawn_pos, bolt_dir, laser_col, 800.0, self)
+		bolt.setup(spawn_pos, bolt_dir, laser_col, bolt_speed, self, bolt_damage, can_mine)
 
 
 func find_missile_target() -> Node3D:
@@ -317,6 +342,42 @@ func find_missile_target() -> Node3D:
 	return best_target
 
 
+func arm_missile() -> bool:
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	var missiles_count: int = int(ustate.equipment.get("missiles", 0)) if ustate != null else 3
+	if missiles_count <= 0:
+		if cockpit_hud != null:
+			cockpit_hud.show_alert_banner("NO MISSILES REMAINING", Color("#FFD030"), 2.0)
+		return false
+
+	missile_armed = true
+	missile_locked_target = find_missile_target()
+	var eb: Node = get_node_or_null("/root/EventBus")
+	if eb and eb.has_signal("missile_armed"):
+		eb.missile_armed.emit()
+	if cockpit_hud != null:
+		cockpit_hud.missile_target_locked = (missile_locked_target != null)
+		if missile_locked_target != null:
+			var t_name: String = missile_locked_target.name.replace("_", " ").to_upper()
+			cockpit_hud.show_alert_banner("MISSILE LOCKED: %s — [T] FIRE / [X] UNARM" % t_name, Color("#FF9020"), 2.5)
+		else:
+			cockpit_hud.show_alert_banner("MISSILE ARMED (NO TARGET LOCK) — [T] FIRE / [X] UNARM", Color("#FFD030"), 2.5)
+	return true
+
+
+func unarm_missile() -> void:
+	if not missile_armed:
+		return
+	missile_armed = false
+	missile_locked_target = null
+	var eb: Node = get_node_or_null("/root/EventBus")
+	if eb and eb.has_signal("missile_unarmed"):
+		eb.missile_unarmed.emit()
+	if cockpit_hud != null:
+		cockpit_hud.missile_target_locked = false
+		cockpit_hud.show_alert_banner("MISSILE DISARMED", Color("#828B99"), 1.5)
+
+
 func fire_missile() -> void:
 	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
 	var missiles_count: int = 3
@@ -324,6 +385,8 @@ func fire_missile() -> void:
 		missiles_count = int(ustate.equipment.get("missiles", 0))
 
 	if missiles_count <= 0:
+		missile_armed = false
+		missile_locked_target = null
 		var eb: Node = get_node_or_null("/root/EventBus")
 		if eb and eb.has_signal("docking_failed"):
 			eb.docking_failed.emit("NO MISSILES REMAINING")
@@ -335,8 +398,12 @@ func fire_missile() -> void:
 		if ship_visual != null:
 			ship_visual.apply_equipment(ustate.equipment)
 
-	# Acquire target lock
-	var target: Node3D = find_missile_target()
+	# Use pre-acquired lock if valid, otherwise acquire target lock
+	var target: Node3D = missile_locked_target if (missile_locked_target != null and is_instance_valid(missile_locked_target)) else find_missile_target()
+	missile_armed = false
+	missile_locked_target = null
+	if cockpit_hud != null:
+		cockpit_hud.missile_target_locked = false
 
 	var eb: Node = get_node_or_null("/root/EventBus")
 	if eb:
@@ -346,11 +413,9 @@ func fire_missile() -> void:
 	if cockpit_hud != null:
 		if target != null:
 			var t_name: String = target.name.replace("_", " ").to_upper()
-			cockpit_hud.docking_banner = "MISSILE LOCK ACQUIRED: %s" % t_name
-			cockpit_hud.docking_banner_color = Color("#FF9020")
+			cockpit_hud.show_alert_banner("MISSILE LAUNCHED AT %s" % t_name, Color("#FF9020"), 2.0)
 		else:
-			cockpit_hud.docking_banner = "MISSILE FIRED (NO TARGET LOCK)"
-			cockpit_hud.docking_banner_color = Color("#FFD030")
+			cockpit_hud.show_alert_banner("MISSILE FIRED (NO TARGET LOCK)", Color("#FFD030"), 2.0)
 
 	# Play missile launch sound
 	var md: Node = get_node_or_null("/root/MusicDirector")
@@ -365,7 +430,7 @@ func fire_missile() -> void:
 	var missile := GuidedMissile.new()
 	world_parent.add_child(missile)
 	var spawn_pos: Vector3 = global_position - (global_transform.basis.y * 1.0) - (global_transform.basis.z * 1.5)
-	missile.setup(spawn_pos, -global_transform.basis.z, controller.speed, target)
+	missile.setup(spawn_pos, -global_transform.basis.z, controller.speed, target, self, false)
 
 
 func take_damage(amount: float, from_dir: Vector3 = Vector3.ZERO) -> void:
@@ -375,15 +440,24 @@ func take_damage(amount: float, from_dir: Vector3 = Vector3.ZERO) -> void:
 		is_front_hit = from_dir.dot(ship_fwd) < 0.0 # opposing vectors = hit from ahead
 
 	var shield_drain: float = amount / 70.0
+	var shield_absorbed: bool = false
 	if cockpit_hud != null:
 		if is_front_hit:
-			if cockpit_hud.forward_shield > 0.0:
-				cockpit_hud.forward_shield = maxf(0.0, cockpit_hud.forward_shield - shield_drain)
+			var prev_shield: float = cockpit_hud.forward_shield
+			if prev_shield > 0.0:
+				shield_absorbed = prev_shield >= shield_drain
+				cockpit_hud.forward_shield = maxf(0.0, prev_shield - shield_drain)
+				if shield_drain > prev_shield:
+					_drain_energy((shield_drain - prev_shield) * 70.0)
 			else:
 				_drain_energy(amount)
 		else:
-			if cockpit_hud.aft_shield > 0.0:
-				cockpit_hud.aft_shield = maxf(0.0, cockpit_hud.aft_shield - shield_drain)
+			var prev_shield: float = cockpit_hud.aft_shield
+			if prev_shield > 0.0:
+				shield_absorbed = prev_shield >= shield_drain
+				cockpit_hud.aft_shield = maxf(0.0, prev_shield - shield_drain)
+				if shield_drain > prev_shield:
+					_drain_energy((shield_drain - prev_shield) * 70.0)
 			else:
 				_drain_energy(amount)
 
@@ -391,7 +465,7 @@ func take_damage(amount: float, from_dir: Vector3 = Vector3.ZERO) -> void:
 
 	var md: Node = get_node_or_null("/root/MusicDirector")
 	if md and md.has_method("play_sfx"):
-		if (is_front_hit and cockpit_hud != null and cockpit_hud.forward_shield > 0.0) or (!is_front_hit and cockpit_hud != null and cockpit_hud.aft_shield > 0.0):
+		if shield_absorbed:
 			md.play_sfx("shield_impact")
 		else:
 			md.play_sfx("hull_hit")
@@ -404,15 +478,97 @@ func _drain_energy(amount: float) -> void:
 			_explode()
 
 
+func jettison_cargo(commodity_id: String = "") -> bool:
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	if ustate == null:
+		return false
+
+	var chosen_id: String = commodity_id
+	if chosen_id.is_empty():
+		for k in ustate.cargo_inventory.keys():
+			if int(ustate.cargo_inventory[k]) > 0:
+				chosen_id = str(k)
+				break
+
+	if chosen_id.is_empty() or int(ustate.cargo_inventory.get(chosen_id, 0)) <= 0:
+		if cockpit_hud != null:
+			cockpit_hud.show_alert_banner("CARGO HOLD EMPTY — NOTHING TO JETTISON", Color("#FFD030"), 2.0)
+		return false
+
+	ustate.cargo_inventory[chosen_id] = int(ustate.cargo_inventory[chosen_id]) - 1
+	var eb: Node = get_node_or_null("/root/EventBus")
+	if eb and eb.has_signal("cargo_changed"):
+		eb.cargo_changed.emit(chosen_id, int(ustate.cargo_inventory[chosen_id]))
+
+	var world_parent: Node = get_parent()
+	if world_parent == null:
+		world_parent = self
+	var canister := SpaceCargo.new()
+	world_parent.add_child(canister)
+	var spawn_pos: Vector3 = global_position + (global_transform.basis.z * 14.0) - (global_transform.basis.y * 2.0)
+	var drift: Vector3 = global_transform.basis.z * 4.0
+	var c_type: String = "plate" if chosen_id == "alloys" else "canister"
+	canister.setup(chosen_id, 1, c_type, drift)
+	canister.global_position = spawn_pos
+
+	var md: Node = get_node_or_null("/root/MusicDirector")
+	if md and md.has_method("play_sfx"):
+		md.play_sfx("docking_chime")
+	if cockpit_hud != null:
+		cockpit_hud.show_alert_banner("JETTISONED: 1 TONNE %s" % chosen_id.to_upper().replace("_", " "), Color("#40D8FF"), 2.0)
+	return true
+
+
+func eject_escape_pod(transition_scene: bool = true) -> bool:
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	if ustate == null or not bool(ustate.equipment.get("escape_pod", false)):
+		if cockpit_hud != null:
+			cockpit_hud.show_alert_banner("NO ESCAPE POD INSTALLED", Color("#FFD030"), 2.0)
+		return false
+
+	ustate.equipment["escape_pod"] = false
+	for k in ustate.cargo_inventory.keys():
+		ustate.cargo_inventory[k] = 0
+	ustate.legal_status = 0
+	ustate.is_launching_from_station = true
+
+	var eb: Node = get_node_or_null("/root/EventBus")
+	if eb and eb.has_signal("legal_status_changed"):
+		eb.legal_status_changed.emit(0, ustate.get_legal_status_string())
+
+	var md: Node = get_node_or_null("/root/MusicDirector")
+	if md and md.has_method("play_sfx"):
+		md.play_sfx("docking_chime")
+
+	if cockpit_hud != null:
+		cockpit_hud.is_destroyed = false
+		cockpit_hud.forward_shield = 1.0
+		cockpit_hud.aft_shield = 1.0
+		cockpit_hud.energy_banks = 1.0
+		cockpit_hud.show_alert_banner("ESCAPE POD EJECTED — TRANSFERRING TO STATION", Color("#00FF58"), 2.5)
+
+	if transition_scene and is_inside_tree():
+		get_tree().call_deferred("change_scene_to_file", "res://game/station/station_ui.tscn")
+	return true
+
+
 func _explode() -> void:
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	if ustate != null and bool(ustate.equipment.get("escape_pod", false)):
+		eject_escape_pod(true)
+		return
+
 	var eb: Node = get_node_or_null("/root/EventBus")
 	if eb and eb.has_signal("player_took_damage"):
 		eb.player_took_damage.emit(0.0, 100.0)
+	if eb and eb.has_signal("player_destroyed"):
+		eb.player_destroyed.emit()
 	var md: Node = get_node_or_null("/root/MusicDirector")
 	if md and md.has_method("play_sfx"):
 		md.play_sfx("hull_hit")
 	if cockpit_hud != null:
 		cockpit_hud.show_game_over_destruction()
+	controls_locked = true
 
 
 
@@ -437,7 +593,7 @@ func _physics_process(delta: float) -> void:
 	var yaw_in: float = 0.0
 	var throttle_in: float = 0.0
 
-	if not controls_locked:
+	if not controls_locked and not ui_input_blocked:
 		pitch_in = Input.get_axis("pitch_down", "pitch_up")
 		roll_in = Input.get_axis("roll_left", "roll_right")
 		yaw_in = Input.get_axis("yaw_left", "yaw_right")
@@ -452,10 +608,17 @@ func _physics_process(delta: float) -> void:
 		_mouse_input = Vector2.ZERO
 
 	# Tick the flight simulation
+	var prev_pos: Vector3 = controller.transform.origin
 	controller.tick_flight(delta, pitch_in, roll_in, yaw_in, throttle_in)
 
 	# Apply controller transform to this node
 	global_transform = controller.transform
+
+	# Swept collision check against solid asteroids, boulders, splinters, and AI ships
+	_asteroid_collision_cooldown = maxf(0.0, _asteroid_collision_cooldown - delta)
+	_ship_collision_cooldown = maxf(0.0, _ship_collision_cooldown - delta)
+	_check_asteroid_collisions(prev_pos, controller.transform.origin)
+	_check_ship_collisions(prev_pos, controller.transform.origin)
 
 	# Smoothly align camera pivot to view orientation
 	camera_pivot.rotation.y = lerp_angle(camera_pivot.rotation.y, _target_camera_rotation_y, 14.0 * delta)
@@ -490,6 +653,158 @@ func _physics_process(delta: float) -> void:
 		cockpit_hud.laser_temp = laser_temp
 
 	speed_changed.emit(controller.speed, controller.max_speed)
+
+
+func _check_asteroid_collisions(prev_pos: Vector3, cur_pos: Vector3) -> void:
+	if controls_locked or _asteroid_collision_cooldown > 0.0:
+		return
+
+	var asteroids := get_tree().get_nodes_in_group("mineable_asteroids")
+	if asteroids.is_empty():
+		return
+
+	for node in asteroids:
+		if node == null or not is_instance_valid(node) or node.is_queued_for_deletion() or not (node is SpaceAsteroid):
+			continue
+		var ast := node as SpaceAsteroid
+		var seg: Vector3 = cur_pos - prev_pos
+		var seg_len_sq: float = seg.length_squared()
+		var closest_pt: Vector3 = cur_pos
+		if seg_len_sq > 1e-6:
+			var t: float = clampf((ast.global_position - prev_pos).dot(seg) / seg_len_sq, 0.0, 1.0)
+			closest_pt = prev_pos + seg * t
+		if closest_pt.distance_to(ast.global_position) <= ast.get_collision_radius():
+			_handle_asteroid_collision(ast, closest_pt)
+			break
+
+
+func _handle_asteroid_collision(ast: SpaceAsteroid, hit_pos: Vector3) -> void:
+	var t_cfg: Dictionary = GameData.get_tactical_combat_config()
+	var mining_cfg: Dictionary = t_cfg.get("asteroid_mining", {})
+	var col_cfg: Dictionary = mining_cfg.get("collision", {})
+	var scoop_cfg: Dictionary = t_cfg.get("fuel_scoop", {})
+
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+
+	# Canonical BBC Micro Elite Part 7-8: Splinters can be scooped if fuel scoops are fitted & speed is safe
+	if ast.is_scoopable():
+		var has_scoop: bool = bool(ustate.equipment.get("fuel_scoops", false)) if ustate != null else false
+		var max_safe_spd: float = float(scoop_cfg.get("max_safe_scoop_speed_mps", 32.0))
+		if has_scoop and controller != null and controller.speed <= max_safe_spd:
+			var commodity: String = str(col_cfg.get("splinter_scoop_commodity", "minerals"))
+			if ustate != null:
+				var current_cargo_hold: int = 0
+				for k in ustate.cargo_inventory.keys():
+					current_cargo_hold += int(ustate.cargo_inventory[k])
+				if current_cargo_hold + 1 <= ustate.cargo_capacity_tonnes:
+					ustate.cargo_inventory[commodity] = int(ustate.cargo_inventory.get(commodity, 0)) + 1
+				else:
+					ustate.credits += 15.0
+
+			var md_scoop: Node = get_node_or_null("/root/MusicDirector")
+			if md_scoop and md_scoop.has_method("play_sfx"):
+				md_scoop.play_sfx("docking_chime")
+
+			if cockpit_hud != null:
+				cockpit_hud.show_alert_banner("SCOOPED: 1 TONNE %s" % commodity.to_upper().replace("_", " "), Color("#00FF58"), 2.0)
+
+			ast.queue_free()
+			return
+
+	# Solid impact (Asteroid, Boulder, or unscooped / high-speed Splinter)
+	_asteroid_collision_cooldown = float(col_cfg.get("collision_cooldown_sec", 0.45))
+
+	var impact_normal: Vector3 = hit_pos - ast.global_position
+	if impact_normal.length_squared() < 1e-4:
+		impact_normal = global_transform.basis.z
+	impact_normal = impact_normal.normalized()
+
+	var player_spd: float = controller.speed if controller != null else 0.0
+	var player_vel: Vector3 = -global_transform.basis.z * player_spd
+	var rel_vel: Vector3 = player_vel - ast.drift_velocity
+	var closing_speed: float = maxf(maxf(0.0, -rel_vel.dot(impact_normal)), absf(player_spd) * 0.5)
+
+	# Physical repulsion & rebound outside collision envelope
+	var sep_margin: float = float(col_cfg.get("separation_margin_meters", 4.0))
+	var rebound_spd: float = float(col_cfg.get("rebound_speed_mps", -8.0))
+	var pushed_pos: Vector3 = ast.global_position + impact_normal * (ast.get_collision_radius() + sep_margin)
+	if controller != null:
+		controller.transform.origin = pushed_pos
+		controller.speed = rebound_spd
+		controller.target_speed = 0.0
+		global_transform = controller.transform
+	else:
+		global_position = pushed_pos
+
+	# Canonical OOPS damage scaled by relative closing velocity
+	var vel_ref: float = float(col_cfg.get("velocity_reference_mps", 35.0))
+	var vel_scale: float = clampf(0.5 + (closing_speed / vel_ref), 0.5, 2.0)
+	var damage: float = ast.get_collision_base_damage() * vel_scale
+	take_damage(damage, impact_normal)
+
+	if ast.is_scoopable():
+		var md_hit: Node = get_node_or_null("/root/MusicDirector")
+		if md_hit and md_hit.has_method("play_sfx"):
+			md_hit.play_sfx("hull_hit")
+		if cockpit_hud != null:
+			cockpit_hud.show_alert_banner("SPLINTER IMPACT: HULL DAMAGE", Color("#FF4040"), 2.0)
+		ast.queue_free()
+	else:
+		var rock_mult: float = float(col_cfg.get("rock_ram_damage_multiplier", 1.2))
+		var rock_dmg: float = maxf(5.0, closing_speed * rock_mult)
+		ast.take_damage(rock_dmg, -impact_normal)
+		if cockpit_hud != null:
+			cockpit_hud.show_alert_banner("WARNING: %s COLLISION!" % ast.asteroid_size.to_upper(), Color("#FF4040"), 2.0)
+
+
+func _check_ship_collisions(prev_pos: Vector3, cur_pos: Vector3) -> void:
+	if controls_locked or _ship_collision_cooldown > 0.0:
+		return
+
+	var sc_cfg: Dictionary = GameData.get_tactical_combat_config().get("ship_collision", {})
+	var ship_radius: float = float(sc_cfg.get("default_ship_radius_meters", 14.0))
+
+	var ships := get_tree().get_nodes_in_group("targetable_ships")
+	for node in ships:
+		if node == null or not is_instance_valid(node) or node.is_queued_for_deletion() or not (node is AIShip):
+			continue
+		var ai := node as AIShip
+		var seg: Vector3 = cur_pos - prev_pos
+		var seg_len_sq: float = seg.length_squared()
+		var closest_pt: Vector3 = cur_pos
+		if seg_len_sq > 1e-6:
+			var t: float = clampf((ai.global_position - prev_pos).dot(seg) / seg_len_sq, 0.0, 1.0)
+			closest_pt = prev_pos + seg * t
+		if closest_pt.distance_to(ai.global_position) <= ship_radius:
+			_handle_ship_collision(ai, closest_pt, sc_cfg, ship_radius)
+			break
+
+
+func _handle_ship_collision(ai: AIShip, hit_pos: Vector3, sc_cfg: Dictionary, ship_radius: float) -> void:
+	_ship_collision_cooldown = float(sc_cfg.get("cooldown_sec", 0.5))
+
+	var impact_normal: Vector3 = hit_pos - ai.global_position
+	if impact_normal.length_squared() < 1e-4:
+		impact_normal = global_transform.basis.z
+	impact_normal = impact_normal.normalized()
+
+	var sep_margin: float = float(sc_cfg.get("separation_margin_meters", 6.0))
+	var rebound_spd: float = float(sc_cfg.get("rebound_speed_mps", -10.0))
+	var pushed_pos: Vector3 = ai.global_position + impact_normal * (ship_radius + sep_margin)
+	if controller != null:
+		controller.transform.origin = pushed_pos
+		controller.speed = rebound_spd
+		controller.target_speed = 0.0
+		global_transform = controller.transform
+	else:
+		global_position = pushed_pos
+
+	var base_dmg: float = float(sc_cfg.get("base_damage", 38.0))
+	take_damage(base_dmg, impact_normal)
+	ai.take_damage(50.0, -impact_normal)
+
+	if cockpit_hud != null:
+		cockpit_hud.show_alert_banner("WARNING: SHIP COLLISION!", Color("#FF4040"), 2.0)
 
 
 func _check_cargo_scooping() -> void:

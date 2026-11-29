@@ -80,7 +80,7 @@ static func complete_mission(mission_id: String, state: UniverseStateNode) -> Di
 				if eb.has_signal("credits_changed"):
 					eb.credits_changed.emit(state.credits)
 				if eb.has_signal("mission_completed"):
-					eb.mission_completed.emit(mission_id)
+					eb.mission_completed.emit(mission_id, reward_cr)
 
 			return m
 	return {}
@@ -106,6 +106,6 @@ static func check_witchspace_interdiction(state: UniverseStateNode) -> bool:
 
 	# Small ambient probability (5% chance in dangerous/anarchy systems, 1% elsewhere)
 	var cur_sys: Dictionary = state.get_current_system()
-	var gov: int = int(cur_sys.get("government", 0))
+	var gov: int = int(cur_sys.get("government_index", 0))
 	var base_chance: float = 0.05 if gov == 0 else 0.01
 	return randf() < base_chance

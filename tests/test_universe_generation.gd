@@ -113,3 +113,35 @@ func test_starting_commander_state() -> void:
 
 	var current_sys := state.get_current_system()
 	assert_eq(current_sys.get("name", ""), "Lave", "Current system must be Lave")
+
+
+func test_goat_soup_canonical_descriptions() -> void:
+	var config := GameData.get_universe_config()
+	var tokens := GameData.get_name_tokens()
+	var systems := GalaxyGenerator.generate_galaxy(0, config, tokens)
+
+	assert_eq(
+		GoatSoup.generate_description(systems[7]),
+		"Lave is most famous for its vast rain forests and the Lavian tree grub.",
+		"Lave Goat Soup description must match 1984 BBC Micro text"
+	)
+	assert_eq(
+		GoatSoup.generate_description(systems[191]),
+		"Rigeti is a revolting dump.",
+		"Rigeti Goat Soup description must match 1984 BBC Micro text"
+	)
+	assert_eq(
+		GoatSoup.generate_description(systems[55]),
+		"The planet Leesti is reasonably fabled for Zero-G Cricket and Leestian Evil Juice.",
+		"Leesti Goat Soup description must match 1984 BBC Micro text"
+	)
+	assert_eq(
+		GoatSoup.generate_description(systems[129]),
+		"This planet is a tedious place.",
+		"Zaonce Goat Soup description must match 1984 BBC Micro text"
+	)
+
+	var diso_1: String = GoatSoup.generate_description(systems[147])
+	var diso_2: String = GoatSoup.generate_description(systems[147])
+	assert_false(diso_1.is_empty(), "Diso must generate a non-empty Goat Soup description")
+	assert_eq(diso_1, diso_2, "Goat Soup output must be deterministic across repeated calls")

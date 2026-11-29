@@ -34,6 +34,7 @@ var damage_flash_alpha: float = 0.0
 var energy_bomb_flash_alpha: float = 0.0
 var warp_flash_alpha: float = 0.0
 var warp_flash_color: Color = Color(0.85, 0.95, 1.0)
+var _alert_banner_timer: float = 0.0
 
 # Compass Target & Witchspace Navigation
 var is_in_witchspace: bool = false
@@ -158,6 +159,17 @@ func trigger_warp_flash(col: Color = Color(0.85, 0.95, 1.0)) -> void:
 	queue_redraw()
 
 
+func show_alert_banner(text: String, color: Color, duration: float = 2.0) -> void:
+	docking_banner = text
+	docking_banner_color = color
+	_alert_banner_timer = maxf(_alert_banner_timer, duration)
+	queue_redraw()
+
+
+func has_active_alert_banner() -> bool:
+	return _alert_banner_timer > 0.0
+
+
 func show_game_over_destruction() -> void:
 	is_destroyed = true
 	forward_shield = 0.0
@@ -167,6 +179,10 @@ func show_game_over_destruction() -> void:
 
 
 func _process(delta: float) -> void:
+	if _alert_banner_timer > 0.0:
+		_alert_banner_timer = maxf(0.0, _alert_banner_timer - delta)
+		if _alert_banner_timer <= 0.0:
+			docking_banner = ""
 	if damage_flash_alpha > 0.0:
 		damage_flash_alpha = maxf(0.0, damage_flash_alpha - 2.8 * delta)
 	if energy_bomb_flash_alpha > 0.0:
@@ -174,13 +190,35 @@ func _process(delta: float) -> void:
 	if warp_flash_alpha > 0.0:
 		warp_flash_alpha = maxf(0.0, warp_flash_alpha - 1.5 * delta)
 
-	# Gentle automatic shield recharge when ship is intact
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+
+	# Canonical BBC Micro Energy Bank -> Shield recharge
 	if not is_destroyed:
-		forward_shield = minf(1.0, forward_shield + 0.025 * delta)
-		aft_shield = minf(1.0, aft_shield + 0.025 * delta)
+		var er_cfg: Dictionary = GameData.get_tactical_combat_config().get("energy_recharge", {})
+		var base_e: float = float(er_cfg.get("base_energy_per_sec", 0.06))
+		var unit_mult: float = float(er_cfg.get("energy_unit_multiplier", 2.0))
+		var sh_rate: float = float(er_cfg.get("shield_recharge_per_sec", 0.04))
+		var sh_cost_ratio: float = float(er_cfg.get("shield_energy_cost_ratio", 0.65))
+		var min_e: float = float(er_cfg.get("min_energy_for_shields", 0.15))
+
+		var has_unit: bool = bool(ustate.equipment.get("energy_unit", false)) if ustate != null else false
+		var mult: float = unit_mult if has_unit else 1.0
+
+		energy_banks = minf(1.0, energy_banks + base_e * mult * delta)
+		if forward_shield < 1.0 and energy_banks > min_e:
+			var d_fwd: float = minf(1.0 - forward_shield, sh_rate * mult * delta)
+			var e_cost_fwd: float = d_fwd * sh_cost_ratio
+			if energy_banks - e_cost_fwd >= 0.0:
+				forward_shield += d_fwd
+				energy_banks = maxf(0.0, energy_banks - e_cost_fwd)
+		if aft_shield < 1.0 and energy_banks > min_e:
+			var d_aft: float = minf(1.0 - aft_shield, sh_rate * mult * delta)
+			var e_cost_aft: float = d_aft * sh_cost_ratio
+			if energy_banks - e_cost_aft >= 0.0:
+				aft_shield += d_aft
+				energy_banks = maxf(0.0, energy_banks - e_cost_aft)
 
 	# Update live missile count from universe state
-	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
 	if ustate != null:
 		missile_count = int(ustate.equipment.get("missiles", 0))
 
@@ -248,12 +286,12 @@ func _draw() -> void:
 
 	if is_destroyed:
 		var font := ThemeDB.fallback_font
-		var box_rect := Rect2(w * 0.18, h * 0.32, w * 0.64, 110.0)
+		var box_rect := Rect2(w * 0.18, h * 0.30, w * 0.64, 128.0)
 		draw_rect(box_rect, Color(0.06, 0.04, 0.05, 0.96), true)
 		draw_rect(box_rect, Color("#FF4040"), false, 2.0)
-		draw_string(font, Vector2(w * 0.5, h * 0.32 + 38.0), "COMMANDER SHIP DESTROYED", HORIZONTAL_ALIGNMENT_CENTER, -1, 18, Color("#FF4040"))
-		draw_string(font, Vector2(w * 0.5, h * 0.32 + 68.0), "EMERGENCY ESCAPE POD DEPLOYED", HORIZONTAL_ALIGNMENT_CENTER, -1, 13, Color("#FFD030"))
-		draw_string(font, Vector2(w * 0.5, h * 0.32 + 92.0), "PRESS [R] OR RELOAD CAREER IN MENU", HORIZONTAL_ALIGNMENT_CENTER, -1, 11, Color("#C0CAD8"))
+		draw_string(font, Vector2(w * 0.5, h * 0.30 + 38.0), "COMMANDER KILLED — SHIP DESTROYED", HORIZONTAL_ALIGNMENT_CENTER, -1, 18, Color("#FF4040"))
+		draw_string(font, Vector2(w * 0.5, h * 0.30 + 70.0), "[R] RELOAD LAST SAVE / RESTART AT LAVE", HORIZONTAL_ALIGNMENT_CENTER, -1, 13, Color("#00FF58"))
+		draw_string(font, Vector2(w * 0.5, h * 0.30 + 98.0), "[ESC] RETURN TO TITLE SHELL", HORIZONTAL_ALIGNMENT_CENTER, -1, 12, Color("#C0CAD8"))
 
 
 ## Draws ship-specific canopy framing struts (trapezoid, armored slit, greenhouse, panoramic, hexagonal)

@@ -32,6 +32,22 @@ static func can_buy_equipment(item_id: String, system_tech_level: int, state: Un
 			return {"ok": false, "reason": "Insufficient credits to fill tank (costs %.1f Cr, have %.1f Cr)." % [cost, state.credits]}
 		return {"ok": true, "cost": cost}
 
+	if price_type == "weapon_mount":
+		var valid_mounts: Array[String] = ["front", "rear", "left", "right"]
+		if mount not in valid_mounts:
+			return {"ok": false, "reason": "Invalid weapon mount '%s'." % mount}
+		var current_laser: String = str(state.equipment.get(mount + "_laser", "none"))
+		if current_laser == item_id:
+			return {"ok": false, "reason": "%s already fitted to %s mount." % [item.get("name", ""), mount]}
+		var trade_in: float = 0.0
+		if current_laser != "none" and not current_laser.is_empty():
+			var old_item: Dictionary = GameData.get_equipment(current_laser)
+			trade_in = float(old_item.get("price_credits", 0.0))
+		var net_cost: float = price - trade_in
+		if state.credits < net_cost:
+			return {"ok": false, "reason": "Insufficient credits (net cost %.1f Cr after %.1f Cr trade-in, have %.1f Cr)." % [net_cost, trade_in, state.credits]}
+		return {"ok": true, "cost": net_cost, "trade_in": trade_in}
+
 	if state.credits < price:
 		return {"ok": false, "reason": "Insufficient credits (costs %.1f Cr, have %.1f Cr)." % [price, state.credits]}
 
@@ -44,15 +60,6 @@ static func can_buy_equipment(item_id: String, system_tech_level: int, state: Un
 	if item_id == "large_cargo_bay":
 		if bool(state.equipment.get("large_cargo_bay", false)):
 			return {"ok": false, "reason": "Large Cargo Bay already fitted."}
-		return {"ok": true, "cost": price}
-
-	if price_type == "weapon_mount":
-		var valid_mounts: Array[String] = ["front", "rear", "left", "right"]
-		if mount not in valid_mounts:
-			return {"ok": false, "reason": "Invalid weapon mount '%s'." % mount}
-		var current_laser: String = str(state.equipment.get(mount + "_laser", "none"))
-		if current_laser == item_id:
-			return {"ok": false, "reason": "%s already fitted to %s mount." % [item.get("name", ""), mount]}
 		return {"ok": true, "cost": price}
 
 	# Other upgrades (single possession)

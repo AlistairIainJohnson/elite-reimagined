@@ -1,64 +1,215 @@
 class_name SpaceSun
 extends Node3D
 
-## 3D High-Luminance Incandescent Sun with Solar Corona & Heat Gradient for Elite Reimagined.
+## 3D Procedural Glowing Star with Boiling Photosphere, Limb Darkening, Sunspots,
+## Camera-Facing Volumetric Radial Corona & Starlight Spikes, and Retro Wireframe Mode.
 ## Enables deep-space solar fuel scooping with Fuel Scoops, and drives the Cabin Temp (CT) gauge.
+
+const SURFACE_SHADER_PATH := "res://game/shaders/sun_surface.gdshader"
+const CORONA_SHADER_PATH := "res://game/shaders/sun_corona.gdshader"
 
 @export var radius: float = 1600.0
 @export var player_target: Node3D = null
 @export var cockpit_hud: CockpitHUD = null
 
+var active_spectral_class: String = "G_yellow"
+var star_seed: float = 7.0
+var wireframe_mode: bool = false
+var star_light_color: Color = Color("#FFF8E6")
+
 var _sun_mesh: MeshInstance3D
 var _corona_mesh: MeshInstance3D
+var _wireframe_mesh: MeshInstance3D
+var _surface_mat: ShaderMaterial
+var _corona_mat: ShaderMaterial
+
 var _cfg: Dictionary = {}
+var _render_cfg: Dictionary = {}
+var _rot_speed: float = 0.015
 var _chime_cooldown: float = 0.0
 
 
 func _ready() -> void:
 	add_to_group("celestial_bodies")
 	_cfg = GameData.get_solar_system_config().get("sun", {})
+	_render_cfg = _cfg.get("rendering", {})
 	radius = float(_cfg.get("radius_meters", 1600.0))
+	_rot_speed = float(_render_cfg.get("surface_rotation_speed", 0.015))
 	_setup_visuals()
+
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	if ustate != null:
+		wireframe_mode = ustate.classic_wireframe_mode
+		configure_for_system(ustate.get_current_system())
+	else:
+		configure_for_system({})
+
+	var eb: Node = get_node_or_null("/root/EventBus")
+	if eb != null and eb.has_signal("wireframe_mode_toggled"):
+		if not eb.wireframe_mode_toggled.is_connected(_on_wireframe_mode_toggled):
+			eb.wireframe_mode_toggled.connect(_on_wireframe_mode_toggled)
+
+	_update_render_mode()
 
 
 func _setup_visuals() -> void:
-	# 1. Main Sun Emissive Sphere
+	var segs: int = int(_render_cfg.get("surface_radial_segments", 64))
+	var rings: int = int(_render_cfg.get("surface_rings", 32))
+	var corona_scale: float = float(_render_cfg.get("corona_scale", 3.4))
+	var corona_intensity: float = float(_render_cfg.get("corona_intensity", 1.15))
+	var turb_speed: float = float(_render_cfg.get("turbulence_speed", 0.14))
+	var gran_scale: float = float(_render_cfg.get("granulation_scale", 6.5))
+	var hdr_energy: float = float(_render_cfg.get("hdr_peak_energy", 2.4))
+
+	# 1. Procedural Boiling Photosphere Sphere
 	_sun_mesh = MeshInstance3D.new()
+	_sun_mesh.name = "PhotosphereMesh"
 	var sphere := SphereMesh.new()
 	sphere.radius = radius
 	sphere.height = radius * 2.0
-	sphere.radial_segments = 32
-	sphere.rings = 16
+	sphere.radial_segments = segs
+	sphere.rings = rings
 	_sun_mesh.mesh = sphere
 
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = Color(1.0, 0.95, 0.75)
-	mat.emission_enabled = true
-	mat.emission = Color(1.0, 0.85, 0.40)
-	mat.emission_energy_multiplier = 10.0
-	_sun_mesh.material_override = mat
+	var surf_shader := load(SURFACE_SHADER_PATH) as Shader
+	if surf_shader != null:
+		_surface_mat = ShaderMaterial.new()
+		_surface_mat.shader = surf_shader
+		_surface_mat.set_shader_parameter("granulation_scale", gran_scale)
+		_surface_mat.set_shader_parameter("turbulence_speed", turb_speed)
+		_surface_mat.set_shader_parameter("hdr_peak_energy", hdr_energy)
+		_sun_mesh.material_override = _surface_mat
 	add_child(_sun_mesh)
 
-	# 2. Outer Corona Glow Sphere
+	# 2. Seamless Camera-Facing Volumetric Radial Corona Quad
 	_corona_mesh = MeshInstance3D.new()
-	var corona_sphere := SphereMesh.new()
-	corona_sphere.radius = radius * 1.35
-	corona_sphere.height = radius * 2.7
-	corona_sphere.radial_segments = 24
-	corona_sphere.rings = 12
-	_corona_mesh.mesh = corona_sphere
+	_corona_mesh.name = "CoronaMesh"
+	var quad := QuadMesh.new()
+	quad.size = Vector2(radius * corona_scale * 2.0, radius * corona_scale * 2.0)
+	_corona_mesh.mesh = quad
 
-	var corona_mat := StandardMaterial3D.new()
-	corona_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	corona_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	corona_mat.albedo_color = Color(1.0, 0.65, 0.15, 0.28)
-	_corona_mesh.material_override = corona_mat
+	var corona_shader := load(CORONA_SHADER_PATH) as Shader
+	if corona_shader != null:
+		_corona_mat = ShaderMaterial.new()
+		_corona_mat.shader = corona_shader
+		_corona_mat.render_priority = 2
+		_corona_mat.set_shader_parameter("sun_radius", radius)
+		_corona_mat.set_shader_parameter("corona_scale", corona_scale)
+		_corona_mat.set_shader_parameter("corona_intensity", corona_intensity)
+		_corona_mat.set_shader_parameter("turbulence_speed", turb_speed)
+		_corona_mesh.material_override = _corona_mat
 	add_child(_corona_mesh)
+
+	# 3. Retro 1984 Golden Vector Wireframe Sphere
+	_wireframe_mesh = MeshInstance3D.new()
+	_wireframe_mesh.name = "WireframeMesh"
+	_wireframe_mesh.mesh = _build_wireframe_sphere(radius, 16, 10)
+	var wf_mat := StandardMaterial3D.new()
+	wf_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	wf_mat.albedo_color = Color("#FFD030")
+	_wireframe_mesh.material_override = wf_mat
+	_wireframe_mesh.visible = false
+	add_child(_wireframe_mesh)
+
+
+func _build_wireframe_sphere(r: float, lon_segs: int, lat_segs: int) -> ArrayMesh:
+	var verts := PackedVector3Array()
+	for lat_i in range(1, lat_segs):
+		var theta: float = (float(lat_i) / float(lat_segs)) * PI
+		var y: float = cos(theta) * r
+		var ring_r: float = sin(theta) * r
+		for lon_i in range(lon_segs):
+			var a0: float = (float(lon_i) / float(lon_segs)) * TAU
+			var a1: float = (float(lon_i + 1) / float(lon_segs)) * TAU
+			verts.append(Vector3(cos(a0) * ring_r, y, sin(a0) * ring_r))
+			verts.append(Vector3(cos(a1) * ring_r, y, sin(a1) * ring_r))
+
+	for lon_i in range(0, lon_segs, 2):
+		var phi: float = (float(lon_i) / float(lon_segs)) * TAU
+		var cx: float = cos(phi)
+		var sz: float = sin(phi)
+		for lat_i in range(lat_segs):
+			var t0: float = (float(lat_i) / float(lat_segs)) * PI
+			var t1: float = (float(lat_i + 1) / float(lat_segs)) * PI
+			verts.append(Vector3(cx * sin(t0) * r, cos(t0) * r, sz * sin(t0) * r))
+			verts.append(Vector3(cx * sin(t1) * r, cos(t1) * r, sz * sin(t1) * r))
+
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, arrays)
+	return mesh
+
+
+func configure_for_system(sys_data: Dictionary) -> void:
+	var seeds: Array = sys_data.get("seeds", [44344, 5276, 5405])
+	var s0: int = int(seeds[0]) if seeds.size() > 0 else 44344
+	var s1: int = int(seeds[1]) if seeds.size() > 1 else 5276
+	var s2: int = int(seeds[2]) if seeds.size() > 2 else 5405
+	star_seed = float((s0 & 0xFF) * 0.91 + (s1 & 0xFF) * 0.43 + (s2 & 0xFF) * 0.67 + 1.0)
+
+	var galaxy_idx: int = int(sys_data.get("galaxy", 0))
+	var sys_idx: int = int(sys_data.get("index", 7))
+	var spectral_order: Array = _cfg.get("spectral_order", ["G_yellow"])
+	var spectral_classes: Dictionary = _cfg.get("spectral_classes", {})
+
+	if galaxy_idx == 0 and sys_idx == 7:
+		active_spectral_class = "G_yellow"
+	elif not spectral_order.is_empty():
+		var class_idx: int = ((s0 ^ s1 ^ (s2 >> 4)) & 0xFF) % spectral_order.size()
+		active_spectral_class = str(spectral_order[class_idx])
+	else:
+		active_spectral_class = "G_yellow"
+
+	var sc: Dictionary = spectral_classes.get(active_spectral_class, spectral_classes.get("G_yellow", {}))
+	var col_core := Color(str(sc.get("color_core", "#FFFDF2")))
+	var col_mid := Color(str(sc.get("color_mid", "#FFBC36")))
+	var col_dark := Color(str(sc.get("color_dark", "#B83406")))
+	var col_corona := Color(str(sc.get("color_corona", "#FF9624")))
+	star_light_color = Color(str(sc.get("light_color", "#FFF8E6")))
+
+	if _surface_mat != null:
+		_surface_mat.set_shader_parameter("color_core", col_core)
+		_surface_mat.set_shader_parameter("color_mid", col_mid)
+		_surface_mat.set_shader_parameter("color_dark", col_dark)
+		_surface_mat.set_shader_parameter("star_seed", star_seed)
+		_surface_mat.set_shader_parameter("granulation_scale", float(_render_cfg.get("granulation_scale", 6.5)))
+		_surface_mat.set_shader_parameter("turbulence_speed", float(_render_cfg.get("turbulence_speed", 0.14)))
+		_surface_mat.set_shader_parameter("hdr_peak_energy", float(_render_cfg.get("hdr_peak_energy", 2.4)))
+
+	if _corona_mat != null:
+		_corona_mat.set_shader_parameter("color_core", col_core)
+		_corona_mat.set_shader_parameter("color_corona", col_corona)
+		_corona_mat.set_shader_parameter("sun_radius", radius)
+		_corona_mat.set_shader_parameter("corona_scale", float(_render_cfg.get("corona_scale", 3.4)))
+		_corona_mat.set_shader_parameter("corona_intensity", float(_render_cfg.get("corona_intensity", 1.15)))
+		_corona_mat.set_shader_parameter("turbulence_speed", float(_render_cfg.get("turbulence_speed", 0.14)))
+		_corona_mat.set_shader_parameter("star_seed", star_seed)
+
+	_update_render_mode()
+
+
+func _on_wireframe_mode_toggled(enabled: bool) -> void:
+	wireframe_mode = enabled
+	_update_render_mode()
+
+
+func _update_render_mode() -> void:
+	if _sun_mesh != null:
+		_sun_mesh.visible = not wireframe_mode
+	if _corona_mesh != null:
+		_corona_mesh.visible = not wireframe_mode
+	if _wireframe_mesh != null:
+		_wireframe_mesh.visible = wireframe_mode
 
 
 func _process(delta: float) -> void:
-	rotate_y(0.015 * delta)
+	if _sun_mesh != null:
+		_sun_mesh.rotate_y(_rot_speed * delta)
+	if _wireframe_mesh != null:
+		_wireframe_mesh.rotate_y(_rot_speed * delta)
 
 	if player_target == null or not is_instance_valid(player_target):
 		return

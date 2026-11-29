@@ -85,5 +85,5 @@ theme_override_font_sizes/font_size = 11
 text = "FLIGHT CONTROLS:
   W/S: Pitch | A/D: Roll | Q/E: Yaw
   Space / Slash (/): Throttle Up / Down
-  1, 2, 3, 4: Front / Rear / Left / Right
-  M: Mode Toggle | Mouse: Flight Steering"
+  1, 2, 3, 4: Views | N / 5 / 6: Star Charts
+  M: Mode | H: Hyperspace | J: In-Sys Jump"

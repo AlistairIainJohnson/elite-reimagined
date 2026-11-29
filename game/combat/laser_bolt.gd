@@ -8,6 +8,7 @@ extends Node3D
 @export var lifetime: float = 1.2
 @export var laser_color: Color = Color(1.0, 0.25, 0.25) # Default red pulse
 @export var damage: float = 25.0
+@export var can_mine_asteroids: bool = false
 
 var direction: Vector3 = Vector3.FORWARD
 var shooter: Node3D = null
@@ -16,15 +17,18 @@ var _mesh_instance: MeshInstance3D
 
 
 func _ready() -> void:
+	add_to_group("laser_bolts")
 	_create_bolt_mesh()
 
 
-func setup(p_origin: Vector3, p_direction: Vector3, p_color: Color, p_speed: float = 750.0, p_shooter: Node3D = null) -> void:
+func setup(p_origin: Vector3, p_direction: Vector3, p_color: Color, p_speed: float = 750.0, p_shooter: Node3D = null, p_damage: float = 25.0, p_can_mine: bool = false) -> void:
 	global_position = p_origin
 	direction = p_direction.normalized()
 	laser_color = p_color
 	speed = p_speed
 	shooter = p_shooter
+	damage = p_damage
+	can_mine_asteroids = p_can_mine
 
 	# Orient along flight direction
 	if direction.length_squared() > 0.001:
@@ -68,6 +72,16 @@ func _process(delta: float) -> void:
 		var to_tgt: Vector3 = n3d.global_position - global_position
 		# Check if target is close to path
 		if to_tgt.length() <= 16.0 or (to_tgt.length() <= move_step.length() + 10.0 and to_tgt.dot(direction) > 0.0):
+			if n3d is SpaceAsteroid and (n3d as SpaceAsteroid).asteroid_size == "asteroid" and not can_mine_asteroids:
+				if is_instance_valid(shooter) and shooter is PlayerShip:
+					var ps := shooter as PlayerShip
+					if ps.cockpit_hud != null:
+						ps.cockpit_hud.show_alert_banner("MINING LASER OR MISSILE REQUIRED TO CRACK ASTEROID", Color("#FFD030"), 2.0)
+				var md_deflect: Node = get_node_or_null("/root/MusicDirector")
+				if md_deflect and md_deflect.has_method("play_sfx"):
+					md_deflect.play_sfx("shield_impact")
+				queue_free()
+				return
 			if n3d.has_method("take_damage"):
 				n3d.take_damage(damage, direction)
 			var md: Node = get_node_or_null("/root/MusicDirector")
@@ -75,6 +89,20 @@ func _process(delta: float) -> void:
 				md.play_sfx("shield_impact")
 			queue_free()
 			return
+
+	# Check hits against space stations (triggers hostile station state & police scramble)
+	if is_instance_valid(shooter) and shooter is PlayerShip:
+		for st in get_tree().get_nodes_in_group("space_stations"):
+			if st != null and is_instance_valid(st) and (st is Node3D):
+				if global_position.distance_to((st as Node3D).global_position) <= 55.0:
+					for sdc in get_tree().get_nodes_in_group("station_docking_controllers"):
+						if sdc != null and sdc.has_method("set_station_hostile"):
+							sdc.set_station_hostile(true)
+					var md_st: Node = get_node_or_null("/root/MusicDirector")
+					if md_st and md_st.has_method("play_sfx"):
+						md_st.play_sfx("alert_klaxon")
+					queue_free()
+					return
 
 	global_position = new_pos
 	_elapsed += delta

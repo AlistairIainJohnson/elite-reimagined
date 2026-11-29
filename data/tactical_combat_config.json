@@ -23,8 +23,23 @@
   "asteroid_mining": {
     "asteroid_hp": 45.0,
     "boulder_hp": 22.0,
+    "splinter_hp": 10.0,
     "shatter_fragment_count": 3,
-    "mineral_commodities": ["minerals", "alloys"]
+    "mineral_commodities": ["minerals", "alloys"],
+    "collision": {
+      "asteroid_radius_meters": 26.0,
+      "boulder_radius_meters": 13.5,
+      "splinter_radius_meters": 12.0,
+      "asteroid_base_damage": 42.0,
+      "boulder_base_damage": 34.0,
+      "splinter_base_damage": 16.0,
+      "velocity_reference_mps": 35.0,
+      "rock_ram_damage_multiplier": 1.2,
+      "separation_margin_meters": 4.0,
+      "rebound_speed_mps": -8.0,
+      "collision_cooldown_sec": 0.45,
+      "splinter_scoop_commodity": "minerals"
+    }
   },
   "wreck_drops": {
     "trader": ["food", "textiles", "liquor_wines", "luxuries"],
@@ -33,5 +48,84 @@
     "cop": ["alloys"],
     "thargoid": ["luxuries", "alloys"],
     "thargon": ["alloys"]
+  },
+  "weapons": {
+    "pulse_laser": {
+      "damage": 15.0,
+      "heat_per_shot": 0.12,
+      "cooldown_sec": 0.25,
+      "bolt_speed": 800.0,
+      "color": "#FF4040",
+      "can_mine_asteroids": false
+    },
+    "beam_laser": {
+      "damage": 25.0,
+      "heat_per_shot": 0.17,
+      "cooldown_sec": 0.12,
+      "bolt_speed": 950.0,
+      "color": "#33D9FF",
+      "can_mine_asteroids": false
+    },
+    "mining_laser": {
+      "damage": 32.0,
+      "heat_per_shot": 0.22,
+      "cooldown_sec": 0.45,
+      "bolt_speed": 750.0,
+      "color": "#FFB31A",
+      "can_mine_asteroids": true
+    },
+    "military_laser": {
+      "damage": 42.0,
+      "heat_per_shot": 0.20,
+      "cooldown_sec": 0.14,
+      "bolt_speed": 1050.0,
+      "color": "#F21AF2",
+      "can_mine_asteroids": false
+    }
+  },
+  "energy_recharge": {
+    "base_energy_per_sec": 0.06,
+    "energy_unit_multiplier": 2.0,
+    "shield_recharge_per_sec": 0.04,
+    "shield_energy_cost_ratio": 0.65,
+    "min_energy_for_shields": 0.15
+  },
+  "ship_collision": {
+    "default_ship_radius_meters": 14.0,
+    "base_damage": 38.0,
+    "rebound_speed_mps": -10.0,
+    "separation_margin_meters": 6.0,
+    "cooldown_sec": 0.5
+  },
+  "ai_tactics": {
+    "missile_fire_range_min": 180.0,
+    "missile_fire_range_max": 900.0,
+    "missile_cooldown_sec": 9.0,
+    "ai_ecm_chance": 0.45,
+    "escape_pod_hull_threshold": 0.25,
+    "escape_pod_chance": 0.35
+  },
+  "traffic_profiles": {
+    "safe": {
+      "police_count": 2,
+      "trader_ships": ["transporter", "shuttle", "boa"],
+      "pirate_ships": ["sidewinder", "adder"],
+      "pirate_count": 0,
+      "hunter_ships": ["krait"]
+    },
+    "medium": {
+      "police_count": 1,
+      "trader_ships": ["transporter", "python", "anaconda"],
+      "pirate_ships": ["sidewinder", "adder", "mamba", "gecko", "krait"],
+      "pirate_count": 2,
+      "hunter_ships": ["krait", "fer_de_lance"]
+    },
+    "dangerous": {
+      "police_count": 1,
+      "trader_ships": ["transporter", "python"],
+      "pirate_ships": ["sidewinder", "adder", "mamba", "gecko", "cobra_mk_3_p", "python_p", "fer_de_lance"],
+      "pirate_count": 4,
+      "hunter_ships": ["fer_de_lance", "krait"]
+    }
   }
 }

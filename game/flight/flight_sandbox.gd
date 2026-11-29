@@ -14,7 +14,10 @@ extends Node3D
 
 var docking_controller: StationDockingController
 var traffic_manager: TrafficManager
+var nav_chart: InflightNavChart = null
 var nav_buoy: Node3D = null
+var _nav_buoy_pbr: Node3D = null
+var _nav_buoy_wireframe: MeshInstance3D = null
 var sun: SpaceSun = null
 var planet: SpacePlanet = null
 
@@ -31,6 +34,7 @@ var hyperspace_tunnel: HyperspaceTunnel = null
 
 var is_in_witchspace: bool = false
 var _thargoid_ships: Array[AIShip] = []
+var active_mission_target: AIShip = null
 var _witchspace_sky_orig_ambient: Color = Color(0.18, 0.22, 0.28, 1.0)
 var _witchspace_sky_orig_energy: float = 0.2
 var _wireframe_banner_timer: float = 0.0
@@ -67,7 +71,11 @@ func _ready() -> void:
 			player.rotation_degrees = Vector3(22.0, -38.0, 0.0)
 
 	# Wire Docking Controller and AI Traffic Manager
+	var ustate_init: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	var init_sys: Dictionary = ustate_init.get_current_system() if ustate_init != null else {}
 	if coriolis != null and player != null:
+		coriolis.add_to_group("space_stations")
+		var st_name: String = _configure_station_for_system(init_sys)
 		docking_controller = StationDockingController.new()
 		docking_controller.name = "StationDockingController"
 		add_child(docking_controller)
@@ -75,6 +83,7 @@ func _ready() -> void:
 
 		traffic_manager = TrafficManager.new()
 		traffic_manager.name = "TrafficManager"
+		traffic_manager.station_display_name = st_name
 		add_child(traffic_manager)
 		traffic_manager.setup(coriolis, cockpit_hud, player)
 
@@ -86,6 +95,16 @@ func _ready() -> void:
 
 	# Spawn Celestial Bodies (Sun, Planet) & Initialize Space Compass Targets
 	_spawn_celestial_bodies()
+	_check_and_spawn_mission_encounter()
+
+	if OS.get_environment("ELITE_FLIGHT_VIEW") == "planet" and player != null and planet != null:
+		var look_dir: Vector3 = (planet.global_position - player.global_position).normalized()
+		player.controller.transform.basis = Basis.looking_at(look_dir, Vector3.UP).orthonormalized()
+		player.global_transform = player.controller.transform
+	elif OS.get_environment("ELITE_FLIGHT_VIEW") == "sun" and player != null and sun != null:
+		var look_sun: Vector3 = (sun.global_position - player.global_position).normalized()
+		player.controller.transform.basis = Basis.looking_at(look_sun, Vector3.UP).orthonormalized()
+		player.global_transform = player.controller.transform
 
 	# Initialize 3D Hyperspace Warp Conduit Tunnel
 	hyperspace_tunnel = HyperspaceTunnel.new()
@@ -104,6 +123,31 @@ func _ready() -> void:
 	var md: Node = get_node_or_null("/root/MusicDirector")
 	if md and md.has_method("switch_state"):
 		md.switch_state("cruise", false)
+
+	var env_node: WorldEnvironment = get_node_or_null("WorldEnvironment")
+	if env_node != null and env_node.environment != null:
+		env_node.environment = env_node.environment.duplicate()
+
+	var eb: Node = get_node_or_null("/root/EventBus")
+	if eb:
+		if eb.has_signal("ship_destroyed") and not eb.ship_destroyed.is_connected(_on_ship_destroyed):
+			eb.ship_destroyed.connect(_on_ship_destroyed)
+		if eb.has_signal("rank_promoted") and not eb.rank_promoted.is_connected(_on_rank_promoted):
+			eb.rank_promoted.connect(_on_rank_promoted)
+		if eb.has_signal("wireframe_mode_toggled") and not eb.wireframe_mode_toggled.is_connected(_apply_starscape_visibility):
+			eb.wireframe_mode_toggled.connect(_apply_starscape_visibility)
+
+	_apply_starscape_visibility(ustate.classic_wireframe_mode if ustate != null else false)
+
+	nav_chart = InflightNavChart.new()
+	nav_chart.name = "InflightNavChart"
+	add_child(nav_chart)
+	nav_chart.visibility_toggled.connect(_on_nav_chart_visibility_toggled)
+	nav_chart.target_system_changed.connect(_on_nav_target_selected)
+	nav_chart.hyperspace_requested.connect(_trigger_hyperspace_jump)
+
+	if OS.get_environment("ELITE_FLIGHT_NAV_CHART") == "1":
+		nav_chart.open_chart(0)
 
 	if OS.get_environment("ELITE_FORCE_WIREFRAME") == "1":
 		_toggle_wireframe_mode()
@@ -168,7 +212,11 @@ func _spawn_nav_buoy() -> void:
 	nav_buoy.position = Vector3(380.0, 110.0, -650.0)
 	add_child(nav_buoy)
 
-	# Nav Buoy PBR Cylinder with flashing beacons
+	# 1. Modern PBR Visuals (Amber cylinder + glowing cyan crown)
+	_nav_buoy_pbr = Node3D.new()
+	_nav_buoy_pbr.name = "PBRVisual"
+	nav_buoy.add_child(_nav_buoy_pbr)
+
 	var mi := MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
 	cyl.top_radius = 2.0
@@ -182,7 +230,7 @@ func _spawn_nav_buoy() -> void:
 	mat.metallic = 0.85
 	mat.roughness = 0.30
 	mi.material_override = mat
-	nav_buoy.add_child(mi)
+	_nav_buoy_pbr.add_child(mi)
 
 	# Beacon light crown
 	var crown := MeshInstance3D.new()
@@ -197,10 +245,87 @@ func _spawn_nav_buoy() -> void:
 	crown_mat.emission_energy_multiplier = 6.0
 	crown.material_override = crown_mat
 	crown.position = Vector3(0.0, 4.2, 0.0)
-	nav_buoy.add_child(crown)
+	_nav_buoy_pbr.add_child(crown)
+
+	# 2. Retro 1984 Wireframe Visual
+	_nav_buoy_wireframe = MeshInstance3D.new()
+	_nav_buoy_wireframe.name = "WireframeVisual"
+	_nav_buoy_wireframe.mesh = _build_nav_buoy_wireframe_mesh()
+	var wf_mat := StandardMaterial3D.new()
+	wf_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	wf_mat.albedo_color = Color("#00FFCC")
+	_nav_buoy_wireframe.material_override = wf_mat
+	_nav_buoy_wireframe.visible = false
+	nav_buoy.add_child(_nav_buoy_wireframe)
+
+
+func _build_nav_buoy_wireframe_mesh() -> ArrayMesh:
+	var verts := PackedVector3Array()
+	var top_r: float = 2.0
+	var bot_r: float = 2.4
+	var half_h: float = 3.5
+	var segs: int = 8
+
+	# Octagonal body frustum (top ring, bottom ring, vertical ribs)
+	for i in range(segs):
+		var a0: float = (float(i) / float(segs)) * TAU
+		var a1: float = (float(i + 1) / float(segs)) * TAU
+		var c0: float = cos(a0)
+		var s0: float = sin(a0)
+		var c1: float = cos(a1)
+		var s1: float = sin(a1)
+		verts.append(Vector3(c0 * top_r, half_h, s0 * top_r))
+		verts.append(Vector3(c1 * top_r, half_h, s1 * top_r))
+		verts.append(Vector3(c0 * bot_r, -half_h, s0 * bot_r))
+		verts.append(Vector3(c1 * bot_r, -half_h, s1 * bot_r))
+		verts.append(Vector3(c0 * top_r, half_h, s0 * top_r))
+		verts.append(Vector3(c0 * bot_r, -half_h, s0 * bot_r))
+
+	# Octahedral beacon crown at (0, 4.2, 0)
+	var center := Vector3(0.0, 4.2, 0.0)
+	var r_c: float = 1.0
+	var top_pt: Vector3 = center + Vector3(0.0, r_c, 0.0)
+	var bot_pt: Vector3 = center + Vector3(0.0, -r_c, 0.0)
+	var eq: Array[Vector3] = [
+		center + Vector3(r_c, 0.0, 0.0),
+		center + Vector3(0.0, 0.0, r_c),
+		center + Vector3(-r_c, 0.0, 0.0),
+		center + Vector3(0.0, 0.0, -r_c)
+	]
+	for i in range(4):
+		var cur_v: Vector3 = eq[i]
+		var next_v: Vector3 = eq[(i + 1) % 4]
+		verts.append(cur_v)
+		verts.append(next_v)
+		verts.append(cur_v)
+		verts.append(top_pt)
+		verts.append(cur_v)
+		verts.append(bot_pt)
+
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, arrays)
+	return mesh
+
+
+func _configure_station_for_system(sys_data: Dictionary) -> String:
+	var jcfg: Dictionary = GameData.get_solar_system_config().get("in_system_jump", {})
+	var dodo_tl: int = int(jcfg.get("dodo_min_tech_level", 9))
+	var tl: int = int(sys_data.get("tech_level", 4))
+	var use_dodo: bool = (tl >= dodo_tl)
+	var target_id: String = "dodo" if use_dodo else "coriolis"
+	if coriolis != null and is_instance_valid(coriolis):
+		coriolis.load_ship(target_id)
+	return "DODECAHEDRON STATION" if use_dodo else "CORIOLIS STATION"
 
 
 func _spawn_asteroid_field() -> void:
+	var old_field: Node = get_node_or_null("AsteroidField")
+	if old_field != null:
+		old_field.queue_free()
+
 	var asteroid_cluster := Node3D.new()
 	asteroid_cluster.name = "AsteroidField"
 	add_child(asteroid_cluster)
@@ -222,6 +347,20 @@ func _spawn_asteroid_field() -> void:
 		var size_id: String = "asteroid" if i % 2 == 0 else "boulder"
 		ast.setup(size_id, pt, Vector3(randf_range(-0.4, 0.4), randf_range(-0.3, 0.3), randf_range(-0.4, 0.4)))
 
+	# Deterministic Rock Hermit outpost in asteroid field (anarchy/frontier or seed match)
+	var ustate_rh: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	var cur_sys_rh: Dictionary = ustate_rh.get_current_system() if ustate_rh != null else {}
+	var seeds_rh: Array = cur_sys_rh.get("seeds", [0])
+	var s0_rh: int = int(seeds_rh[0]) if seeds_rh.size() > 0 else 0
+	var gov_rh: int = int(cur_sys_rh.get("government_index", 3))
+	if gov_rh <= 1 or ((s0_rh & 0x03) == 0):
+		var hermit := ShipVisual.new()
+		hermit.name = "RockHermitOutpost"
+		hermit.add_to_group("rock_hermits")
+		asteroid_cluster.add_child(hermit)
+		hermit.load_ship("rock_hermit")
+		hermit.position = Vector3(-680.0, 40.0, -720.0)
+
 
 
 func _spawn_celestial_bodies() -> void:
@@ -237,7 +376,7 @@ func _spawn_celestial_bodies() -> void:
 	sun.cockpit_hud = cockpit_hud
 	add_child(sun)
 
-	# 2. Planet Lave
+	# 2. Planet (linked to System Sun for realistic day/night terminator)
 	var planet_cfg: Dictionary = cfg.get("planet", {})
 	planet = SpacePlanet.new()
 	planet.name = "SpacePlanet"
@@ -245,21 +384,187 @@ func _spawn_celestial_bodies() -> void:
 	planet.position = Vector3(float(planet_p[0]), float(planet_p[1]), float(planet_p[2]))
 	planet.player_target = player
 	planet.cockpit_hud = cockpit_hud
+	planet.sun_node = sun
 	add_child(planet)
 
 	# Update HUD Compass Targets with actual node references
+	var ustate_cur: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	var sys_name: String = "LAVE"
+	var station_lbl: String = "CORIOLIS STATION"
+	if ustate_cur != null:
+		var cur_sys: Dictionary = ustate_cur.get_current_system()
+		sys_name = str(cur_sys.get("name", "LAVE")).to_upper()
+		station_lbl = _configure_station_for_system(cur_sys)
+		_sync_sun_lighting(cur_sys)
+	else:
+		_sync_sun_lighting({})
 	if cockpit_hud != null:
 		cockpit_hud.compass_targets = [
-			{"name": "CORIOLIS STATION", "pos": coriolis.global_position if coriolis else Vector3(0, 40, -950), "id": "station", "tag": "STN"},
-			{"name": "PLANET LAVE", "pos": planet.global_position, "id": "planet", "tag": "PLN"},
+			{"name": station_lbl, "pos": coriolis.global_position if coriolis else Vector3(0, 40, -950), "id": "station", "tag": "STN"},
+			{"name": "PLANET %s" % sys_name, "pos": planet.global_position, "id": "planet", "tag": "PLN"},
 			{"name": "SYSTEM SUN", "pos": sun.global_position, "id": "sun", "tag": "SUN"},
 			{"name": "WITCHSPACE BUOY", "pos": nav_buoy.global_position if nav_buoy else Vector3(380, 110, -650), "id": "buoy", "tag": "BUY"}
 		]
 
 
+func _sync_sun_lighting(sys_data: Dictionary) -> void:
+	if sun == null or not is_instance_valid(sun):
+		return
+	sun.configure_for_system(sys_data)
+	var sun_light := get_node_or_null("SunLight") as DirectionalLight3D
+	if sun_light != null:
+		sun_light.light_color = sun.star_light_color
+		var to_origin: Vector3 = -sun.global_position
+		if to_origin.length_squared() > 0.01:
+			var dir: Vector3 = to_origin.normalized()
+			var up_ref := Vector3.UP if absf(dir.dot(Vector3.UP)) < 0.95 else Vector3.RIGHT
+			sun_light.global_transform.basis = Basis.looking_at(dir, up_ref).orthonormalized()
+
+
+func _check_and_spawn_mission_encounter() -> AIShip:
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	if ustate == null or player == null:
+		return null
+	var cur_sys: Dictionary = ustate.get_current_system()
+	var active_m: Dictionary = MissionManager.should_spawn_mission_target(str(cur_sys.get("name", "")), ustate)
+	if active_m.is_empty():
+		return null
+	if str(active_m.get("target_system_hint", "")).to_upper() == "WITCHSPACE":
+		return null
+	if active_mission_target != null and is_instance_valid(active_mission_target):
+		return active_mission_target
+
+	var target_ship_id: String = str(active_m.get("target_ship_id", "constrictor"))
+	var target_ship := AIShip.new()
+	target_ship.name = "MissionTarget_%s" % target_ship_id.capitalize()
+	target_ship.ship_id = target_ship_id
+	target_ship.ship_role = "pirate"
+	var bp: ShipBlueprint = ShipCatalog.get_ship(target_ship_id)
+	target_ship.hull_strength = float(bp.max_energy) if bp != null else 255.0
+	target_ship.cruise_speed = 46.0
+	target_ship.scanner_color = Color("#FF20FF")
+	add_child(target_ship)
+	var fwd: Vector3 = -player.global_transform.basis.z
+	target_ship.global_position = player.global_position + fwd * 450.0 + Vector3(80.0, 25.0, 0.0)
+	target_ship.engage_target(player)
+	active_mission_target = target_ship
+	if cockpit_hud != null and is_instance_valid(cockpit_hud):
+		cockpit_hud.show_alert_banner("MISSION TARGET DETECTED: %s" % target_ship_id.to_upper(), Color("#FF40FF"), 4.0)
+	return target_ship
+
+
+func _on_ship_destroyed(destroyed_ship_id: String, bounty_cr: float) -> void:
+	if cockpit_hud != null and is_instance_valid(cockpit_hud):
+		var s_label: String = destroyed_ship_id.replace("_", " ").to_upper()
+		if bounty_cr > 0.0:
+			cockpit_hud.show_alert_banner("%s DESTROYED: +%.1f CR BOUNTY" % [s_label, bounty_cr], Color("#00FF58"), 2.5)
+		else:
+			cockpit_hud.show_alert_banner("%s DESTROYED" % s_label, Color("#FFD030"), 2.0)
+
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	if ustate != null:
+		var active_m: Dictionary = MissionManager.get_active_mission(ustate)
+		if not active_m.is_empty():
+			var m_hint: String = str(active_m.get("target_system_hint", "")).to_upper()
+			var m_ship: String = str(active_m.get("target_ship_id", ""))
+			if m_hint != "WITCHSPACE" and m_ship == destroyed_ship_id:
+				var completed_m: Dictionary = MissionManager.complete_mission(str(active_m["id"]), ustate)
+				active_mission_target = null
+				if not completed_m.is_empty() and cockpit_hud != null and is_instance_valid(cockpit_hud):
+					var m_title: String = str(completed_m.get("title", "MISSION")).to_upper()
+					var reward_cr: float = float(completed_m.get("reward_credits", 0.0))
+					cockpit_hud.show_alert_banner("MISSION COMPLETE: %s (+%.0f CR)" % [m_title, reward_cr], Color("#FFD030"), 5.0)
+
+
+func _on_rank_promoted(new_rank: String) -> void:
+	if cockpit_hud != null and is_instance_valid(cockpit_hud):
+		cockpit_hud.show_alert_banner("RIGHT ON, COMMANDER! RANK: %s" % new_rank.to_upper(), Color("#00E5FF"), 4.0)
+
+
+func _on_nav_chart_visibility_toggled(is_open: bool) -> void:
+	if player != null and is_instance_valid(player):
+		player.ui_input_blocked = is_open
+	if is_open:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _on_nav_target_selected(sys_data: Dictionary) -> void:
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	if ustate == null or cockpit_hud == null:
+		return
+	var cur_sys: Dictionary = ustate.get_current_system()
+	var dist_ly: float = GalaxyGenerator.calculate_distance_ly(
+		cur_sys.get("coordinates", Vector2i.ZERO),
+		sys_data.get("coordinates", Vector2i.ZERO)
+	)
+	var tgt_name: String = str(sys_data.get("name", "UNKNOWN")).to_upper()
+	var banner_col: Color = Color("#00FF58") if dist_ly <= ustate.fuel_light_years else Color("#FFD030")
+	cockpit_hud.show_alert_banner("HYPERSPACE TARGET: %s (%.1f LY)" % [tgt_name, dist_ly], banner_col, 2.5)
+	var md: Node = get_node_or_null("/root/MusicDirector")
+	if md and md.has_method("play_sfx"):
+		md.play_sfx("docking_chime")
+
+
 func _unhandled_input(event: InputEvent) -> void:
-	# Hyperspace Jump Key ('J')
-	if event.is_action_pressed("hyperspace_jump") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_J):
+	if cockpit_hud != null and cockpit_hud.is_destroyed:
+		if event is InputEventKey and event.pressed and not event.echo:
+			if event.physical_keycode == KEY_R:
+				var ustate_r: UniverseStateNode = get_node_or_null("/root/UniverseState")
+				if ustate_r != null:
+					if SaveManager.has_save("autosave"):
+						SaveManager.load_game("autosave", ustate_r)
+					else:
+						ustate_r.reset_to_default_commander()
+					ustate_r.is_launching_from_station = true
+				get_tree().change_scene_to_file("res://game/station/station_ui.tscn")
+				return
+			elif event.physical_keycode == KEY_ESCAPE:
+				get_tree().change_scene_to_file("res://game/ui/title_shell.tscn")
+				return
+
+	# In-Flight Navigation Charts ('5' / 'N' / F6 = Short-Range, '6' / F7 = Galactic)
+	if nav_chart != null and nav_chart.is_open():
+		if event is InputEventKey and event.pressed and not event.echo:
+			if event.physical_keycode == KEY_ESCAPE:
+				nav_chart.close_chart()
+				get_viewport().set_input_as_handled()
+				return
+			if not nav_chart.is_search_focused():
+				if event.physical_keycode in [KEY_5, KEY_F6, KEY_N]:
+					nav_chart.toggle_chart(0)
+					return
+				elif event.physical_keycode in [KEY_6, KEY_F7]:
+					nav_chart.toggle_chart(1)
+					return
+				elif event.physical_keycode in [KEY_1, KEY_2, KEY_3, KEY_4] and player != null:
+					nav_chart.close_chart()
+					var views := [
+						FlightController.CockpitView.FRONT,
+						FlightController.CockpitView.REAR,
+						FlightController.CockpitView.LEFT,
+						FlightController.CockpitView.RIGHT
+					]
+					player.set_view(views[event.physical_keycode - KEY_1])
+					return
+				elif event.physical_keycode == KEY_H:
+					nav_chart.close_chart()
+					_trigger_hyperspace_jump()
+					return
+		return
+	elif event is InputEventKey and event.pressed and not event.echo and nav_chart != null:
+		if event.physical_keycode in [KEY_5, KEY_F6, KEY_N]:
+			nav_chart.open_chart(0)
+			return
+		elif event.physical_keycode in [KEY_6, KEY_F7]:
+			nav_chart.open_chart(1)
+			return
+
+	# In-System Jump Drive ('J' key — blocked by mass-lock)
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_J:
+		trigger_in_system_jump()
+
+	# Hyperspace Jump Key ('H' / hyperspace_jump)
+	elif event.is_action_pressed("hyperspace_jump") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_H):
 		_trigger_hyperspace_jump()
 
 	# Space Compass Mode Cycle Key ('\' or 'U')
@@ -275,6 +580,99 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_K:
 		_trigger_witchspace_ambush()
 
+	# Galactic Hyperdrive Jump ('G')
+	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_G:
+		_trigger_galactic_jump()
+
+
+func _trigger_galactic_jump() -> void:
+	if hyperspace_state != HyperspaceState.IDLE or launch_sequence_active or is_in_witchspace:
+		return
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	if ustate == null:
+		return
+	if not ustate.execute_galactic_jump():
+		if cockpit_hud != null:
+			cockpit_hud.show_alert_banner("NO GALACTIC HYPERDRIVE INSTALLED", Color("#FFD030"), 2.0)
+		return
+
+	var dest_sys: Dictionary = ustate.get_current_system()
+	var dest_name: String = str(dest_sys.get("name", "TIBEDIED")).to_upper()
+	var st_lbl: String = _configure_station_for_system(dest_sys)
+	if docking_controller != null:
+		docking_controller.set_station_hostile(false)
+	if traffic_manager != null:
+		traffic_manager.station_display_name = st_lbl
+		traffic_manager.respawn_for_system(dest_sys)
+	_spawn_asteroid_field()
+	if planet != null:
+		planet.configure_for_system(dest_sys)
+	_sync_sun_lighting(dest_sys)
+	if nav_chart != null and nav_chart.is_open():
+		nav_chart.refresh()
+	if cockpit_hud != null:
+		cockpit_hud.trigger_warp_flash(Color(0.95, 0.85, 1.0))
+		if cockpit_hud.compass_targets.size() > 1:
+			cockpit_hud.compass_targets[0]["name"] = st_lbl
+			cockpit_hud.compass_targets[1]["name"] = "PLANET %s" % dest_name
+		cockpit_hud.show_alert_banner("GALACTIC HYPERDRIVE: ENTERED GALAXY %d (%s)" % [ustate.current_galaxy, dest_name], Color("#00E5FF"), 4.0)
+	var md: Node = get_node_or_null("/root/MusicDirector")
+	if md and md.has_method("play_sfx"):
+		md.play_sfx("hyperspace_exit")
+
+
+func trigger_in_system_jump() -> Dictionary:
+	if hyperspace_state != HyperspaceState.IDLE or launch_sequence_active or is_in_witchspace or player == null:
+		return {"ok": false, "blocker": "UNAVAILABLE"}
+
+	var jcfg: Dictionary = GameData.get_solar_system_config().get("in_system_jump", {})
+	var jump_dist: float = float(jcfg.get("jump_distance_meters", 1200.0))
+	var ship_ml: float = float(jcfg.get("ship_mass_lock_meters", 1200.0))
+	var station_ml: float = float(jcfg.get("station_mass_lock_meters", 1800.0))
+	var sun_buf: float = float(jcfg.get("sun_mass_lock_buffer_meters", 2500.0))
+	var planet_buf: float = float(jcfg.get("planet_mass_lock_buffer_meters", 1200.0))
+
+	var p_pos: Vector3 = player.global_position
+	var blocker: String = ""
+
+	for node in get_tree().get_nodes_in_group("targetable_ships"):
+		if node is AIShip and is_instance_valid(node) and not node.is_queued_for_deletion():
+			if p_pos.distance_to((node as AIShip).global_position) <= ship_ml:
+				blocker = (node as AIShip).name.replace("_", " ").to_upper()
+				break
+
+	if blocker.is_empty() and coriolis != null and is_instance_valid(coriolis):
+		if p_pos.distance_to(coriolis.global_position) <= station_ml:
+			blocker = "SPACE STATION"
+
+	if blocker.is_empty() and sun != null and is_instance_valid(sun):
+		if p_pos.distance_to(sun.global_position) - sun.radius <= sun_buf:
+			blocker = "SYSTEM SUN"
+
+	if blocker.is_empty() and planet != null and is_instance_valid(planet):
+		if p_pos.distance_to(planet.global_position) - planet.radius <= planet_buf:
+			blocker = "PLANET"
+
+	if not blocker.is_empty():
+		if cockpit_hud != null:
+			cockpit_hud.show_alert_banner("JUMP DRIVE MASS-LOCKED: %s NEARBY" % blocker, Color("#FFD030"), 2.0)
+		return {"ok": false, "blocker": blocker}
+
+	var fwd: Vector3 = -player.global_transform.basis.z
+	if player.controller != null:
+		player.controller.transform.origin += fwd * jump_dist
+		player.global_transform = player.controller.transform
+	else:
+		player.global_position += fwd * jump_dist
+
+	if cockpit_hud != null:
+		cockpit_hud.trigger_warp_flash(Color(0.75, 0.92, 1.0))
+		cockpit_hud.show_alert_banner("IN-SYSTEM JUMP: +%.1f KM" % (jump_dist / 1000.0), Color("#40D8FF"), 2.0)
+	var md_j: Node = get_node_or_null("/root/MusicDirector")
+	if md_j and md_j.has_method("play_sfx"):
+		md_j.play_sfx("docking_chime")
+	return {"ok": true, "blocker": ""}
+
 
 func _trigger_hyperspace_jump() -> void:
 	if hyperspace_state != HyperspaceState.IDLE or launch_sequence_active or is_in_witchspace:
@@ -288,11 +686,13 @@ func _trigger_hyperspace_jump() -> void:
 	var tgt_sys: Dictionary = ustate.get_system_by_index(ustate.target_system_index)
 	hyperspace_target_name = tgt_sys.get("name", "DISO")
 
-	hyperspace_dist = 4.1
-	if cur_sys.has("x") and tgt_sys.has("x"):
-		var dx: float = float(tgt_sys["x"]) - float(cur_sys["x"])
-		var dy: float = float(tgt_sys["y"]) - float(cur_sys["y"])
-		hyperspace_dist = sqrt(dx * dx + dy * dy) * 0.4
+	var cur_coords: Vector2i = cur_sys.get("coordinates", Vector2i.ZERO)
+	var tgt_coords: Vector2i = tgt_sys.get("coordinates", Vector2i.ZERO)
+	hyperspace_dist = GalaxyGenerator.calculate_distance_ly(cur_coords, tgt_coords)
+	if hyperspace_dist <= 0.05:
+		if cockpit_hud != null:
+			cockpit_hud.show_alert_banner("SELECT A DIFFERENT TARGET SYSTEM ON GALACTIC CHART", Color("#FFD030"), 2.5)
+		return
 
 	if ustate.fuel_light_years < hyperspace_dist:
 		if cockpit_hud != null:
@@ -300,10 +700,10 @@ func _trigger_hyperspace_jump() -> void:
 			cockpit_hud.docking_banner_color = Color("#FF4040")
 		return
 
-	# Roll for Witchspace Misjump
+	# Roll for Witchspace Misjump or Mission 2 Interdiction
 	var wcfg: Dictionary = GameData.get_solar_system_config().get("witchspace", {})
 	var misjump_chance: float = float(wcfg.get("misjump_chance", 0.05))
-	hyperspace_will_misjump = (randf() < misjump_chance) or (OS.get_environment("ELITE_FORCE_WITCHSPACE") == "1")
+	hyperspace_will_misjump = MissionManager.check_witchspace_interdiction(ustate) or (randf() < misjump_chance) or (OS.get_environment("ELITE_FORCE_WITCHSPACE") == "1")
 
 	# Phase A: CHARGING (Warp Spool-up & Resonant Sound)
 	var trans_cfg: Dictionary = GameData.get_solar_system_config().get("transition", {})
@@ -337,6 +737,21 @@ func _toggle_wireframe_mode() -> void:
 			cockpit_hud.docking_banner = "RENDER MODE: MODERN FACETED PBR"
 			cockpit_hud.docking_banner_color = Color("#40D8FF")
 		_wireframe_banner_timer = 2.5
+
+
+func _apply_starscape_visibility(wireframe_enabled: bool) -> void:
+	if _nav_buoy_pbr != null and is_instance_valid(_nav_buoy_pbr):
+		_nav_buoy_pbr.visible = not wireframe_enabled
+	if _nav_buoy_wireframe != null and is_instance_valid(_nav_buoy_wireframe):
+		_nav_buoy_wireframe.visible = wireframe_enabled
+	var env_node: WorldEnvironment = get_node_or_null("WorldEnvironment")
+	if env_node == null or env_node.environment == null:
+		return
+	if wireframe_enabled:
+		env_node.environment.background_mode = Environment.BG_COLOR
+		env_node.environment.background_color = Color(0.0, 0.0, 0.0, 1.0)
+	else:
+		env_node.environment.background_mode = Environment.BG_SKY
 
 
 func _process(delta: float) -> void:
@@ -490,6 +905,25 @@ func _process(delta: float) -> void:
 				if ustate != null:
 					ustate.fuel_light_years = maxf(0.0, ustate.fuel_light_years - hyperspace_dist)
 					ustate.current_system_index = ustate.target_system_index
+					ustate.decay_legal_status()
+					var dest_sys: Dictionary = ustate.get_current_system()
+					var dest_st_lbl: String = _configure_station_for_system(dest_sys)
+					if docking_controller != null:
+						docking_controller.set_station_hostile(false)
+					if traffic_manager != null:
+						traffic_manager.station_display_name = dest_st_lbl
+						traffic_manager.respawn_for_system(dest_sys)
+					_spawn_asteroid_field()
+					if planet != null:
+						planet.configure_for_system(dest_sys)
+					_sync_sun_lighting(dest_sys)
+					if cockpit_hud != null and cockpit_hud.compass_targets.size() > 1:
+						cockpit_hud.compass_targets[0]["name"] = dest_st_lbl
+						cockpit_hud.compass_targets[1]["name"] = "PLANET %s" % str(dest_sys.get("name", hyperspace_target_name)).to_upper()
+					active_mission_target = null
+					_check_and_spawn_mission_encounter()
+					if nav_chart != null and nav_chart.is_open():
+						nav_chart.refresh()
 
 				if cockpit_hud != null:
 					var fuel_rem: float = ustate.fuel_light_years if ustate != null else 0.0
@@ -510,7 +944,7 @@ func _process(delta: float) -> void:
 	if not launch_sequence_active and hyperspace_state == HyperspaceState.IDLE and not is_in_witchspace and _launch_clearance_timer <= 0.0:
 		if _wireframe_banner_timer > 0.0:
 			_wireframe_banner_timer -= delta
-		elif docking_controller != null and cockpit_hud != null:
+		elif docking_controller != null and cockpit_hud != null and not cockpit_hud.has_active_alert_banner():
 			cockpit_hud.docking_banner = docking_controller.status_banner
 			cockpit_hud.docking_banner_color = docking_controller.status_color
 
@@ -647,4 +1081,13 @@ func _exit_witchspace() -> void:
 	if md and md.has_method("switch_state"):
 		md.switch_state("cruise", false)
 	_launch_clearance_timer = 4.0
+
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	if ustate != null:
+		var active_m: Dictionary = MissionManager.get_active_mission(ustate)
+		if not active_m.is_empty() and str(active_m.get("target_system_hint", "")).to_upper() == "WITCHSPACE":
+			var completed_m: Dictionary = MissionManager.complete_mission(str(active_m["id"]), ustate)
+			if not completed_m.is_empty() and cockpit_hud != null and is_instance_valid(cockpit_hud):
+				var reward_cr: float = float(completed_m.get("reward_credits", 0.0))
+				cockpit_hud.show_alert_banner("MISSION COMPLETE: THARGOID PLANS RECOVERED (+%.0f CR & NAVAL ENERGY UNIT)" % reward_cr, Color("#FFD030"), 5.0)
 

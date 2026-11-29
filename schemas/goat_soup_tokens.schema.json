@@ -1,0 +1,49 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "GoatSoupTokensConfig",
+  "type": "object",
+  "required": [
+    "root_token",
+    "mtin",
+    "rand_pairs",
+    "tokens"
+  ],
+  "properties": {
+    "root_token": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "mtin": {
+      "type": "array",
+      "minItems": 38,
+      "maxItems": 38,
+      "items": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 255
+      }
+    },
+    "rand_pairs": {
+      "type": "array",
+      "minItems": 32,
+      "maxItems": 32,
+      "items": {
+        "type": "string",
+        "minLength": 2,
+        "maxLength": 2
+      }
+    },
+    "tokens": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

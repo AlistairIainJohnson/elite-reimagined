@@ -15,6 +15,11 @@ var current_fuel_ly: float = 7.0
 # Chart view scale
 const RANGE_LY: float = 8.0  # Show up to 8.0 LY on radar
 
+
+func _ready() -> void:
+	clip_contents = true
+
+
 func setup(current: Dictionary, target: Dictionary, systems: Array, current_fuel: float) -> void:
 	current_system = current
 	target_system = target
@@ -48,7 +53,7 @@ func find_nearest_system_to_screen(screen_pos: Vector2) -> Dictionary:
 
 		var dx: float = float(coords.x - cur_coords.x)
 		var dy: float = float(coords.y - cur_coords.y) * 0.5  # Halved Y axis
-		var sys_screen: Vector2 = center + Vector2(dx * 2.5 * px_per_ly / 1.0, dy * 2.5 * px_per_ly / 1.0)
+		var sys_screen: Vector2 = center + Vector2(dx * 0.4 * px_per_ly, dy * 0.4 * px_per_ly)
 
 		var d: float = screen_pos.distance_to(sys_screen)
 		if d < best_dist_px:
@@ -82,7 +87,7 @@ func _draw() -> void:
 
 	# Labels for rings
 	draw_string(ThemeDB.fallback_font, center + Vector2(6, -fuel_r + 14), "Fuel: %.1f LY" % current_fuel_ly, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.18, 0.85, 1.0, 0.9))
-	draw_string(ThemeDB.fallback_font, center + Vector2(6, -(7.0 * px_per_ly) + 14), "7.0 LY Max", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.2, 1.0, 0.4, 0.9))
+	draw_string(ThemeDB.fallback_font, center + Vector2(6, -(7.0 * px_per_ly) - 4), "7.0 LY Max", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.2, 1.0, 0.4, 0.9))
 
 	var cur_coords: Vector2i = current_system.get("coordinates", Vector2i.ZERO)
 	var target_name: String = str(target_system.get("name", ""))
@@ -96,7 +101,7 @@ func _draw() -> void:
 
 		var dx: float = float(coords.x - cur_coords.x)
 		var dy: float = float(coords.y - cur_coords.y) * 0.5
-		var sys_screen: Vector2 = center + Vector2(dx * 2.5 * px_per_ly / 1.0, dy * 2.5 * px_per_ly / 1.0)
+		var sys_screen: Vector2 = center + Vector2(dx * 0.4 * px_per_ly, dy * 0.4 * px_per_ly)
 
 		var name_str: String = str(sys.get("name", ""))
 		var is_cur: bool = (name_str == str(current_system.get("name", "")))

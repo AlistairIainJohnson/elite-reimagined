@@ -12,7 +12,12 @@ extends Node3D
 var current_speed: float = 35.0
 var flight_direction: Vector3 = Vector3.FORWARD
 var target_node: Node3D = null
+var shooter: Node3D = null
+var is_hostile: bool = false
+var wireframe_mode: bool = false
 var _elapsed: float = 0.0
+var _ecm_checked: bool = false
+var _ship_visual: ShipVisual = null
 var _flame_mesh: MeshInstance3D
 
 
@@ -20,6 +25,21 @@ func _ready() -> void:
 	add_to_group("guided_missiles")
 	current_speed = initial_speed
 	_setup_visuals()
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	wireframe_mode = ustate.classic_wireframe_mode if ustate != null else false
+	var eb: Node = get_node_or_null("/root/EventBus")
+	if eb != null and eb.has_signal("wireframe_mode_toggled"):
+		if not eb.wireframe_mode_toggled.is_connected(_on_wireframe_mode_toggled):
+			eb.wireframe_mode_toggled.connect(_on_wireframe_mode_toggled)
+	_on_wireframe_mode_toggled(wireframe_mode)
+
+
+func _on_wireframe_mode_toggled(enabled: bool) -> void:
+	wireframe_mode = enabled
+	if _ship_visual != null and is_instance_valid(_ship_visual):
+		_ship_visual.set_wireframe_mode(enabled)
+	if _flame_mesh != null and is_instance_valid(_flame_mesh):
+		_flame_mesh.visible = not enabled
 
 
 func detonate_ecm() -> void:
@@ -33,31 +53,28 @@ func take_damage(_amount: float, _from_dir: Vector3 = Vector3.ZERO) -> void:
 	detonate_ecm()
 
 
-func setup(p_origin: Vector3, p_direction: Vector3, p_initial_speed: float, p_target: Node3D = null) -> void:
+func setup(p_origin: Vector3, p_direction: Vector3, p_initial_speed: float, p_target: Node3D = null, p_shooter: Node3D = null, p_hostile: bool = false) -> void:
 	global_position = p_origin
 	flight_direction = p_direction.normalized()
 	current_speed = maxf(p_initial_speed + 15.0, initial_speed)
 	target_node = p_target
+	shooter = p_shooter
+	is_hostile = p_hostile
 
 	if flight_direction.length_squared() > 0.001:
 		look_at(global_position + flight_direction, Vector3.UP)
 
 
 func _setup_visuals() -> void:
-	# 1. Load canonical 3D missile GLB
-	var glb_path := "res://assets/ships/missile.glb"
-	if ResourceLoader.exists(glb_path):
-		var scn := load(glb_path) as PackedScene
-		if scn:
-			var model := scn.instantiate() as Node3D
-			model.scale = Vector3(0.28, 0.28, 0.28)
-			model.rotation_degrees = Vector3(0.0, 180.0, 0.0) # Orient forward
-			for child in model.get_children():
-				if child is MeshInstance3D and child.name.to_lower().contains("wireframe"):
-					child.visible = false
-			add_child(model)
+	# 1. Load canonical 3D missile ShipVisual (PBR + Wireframe support)
+	_ship_visual = ShipVisual.new()
+	_ship_visual.name = "MissileVisual"
+	_ship_visual.ship_id = "missile"
+	_ship_visual.scale = Vector3(0.28, 0.28, 0.28)
+	_ship_visual.rotation_degrees = Vector3(0.0, 180.0, 0.0) # Orient forward
+	add_child(_ship_visual)
 
-	# 2. Glowing rocket thruster flame disc
+	# 2. Glowing rocket thruster flame disc (PBR mode only)
 	_flame_mesh = MeshInstance3D.new()
 	var cyl := CylinderMesh.new()
 	cyl.top_radius = 0.02
@@ -90,10 +107,17 @@ func _process(delta: float) -> void:
 		if flight_direction.length_squared() > 0.001:
 			look_at(global_position + flight_direction, Vector3.UP)
 
+		# Enemy ECM check when closing within 350m of an ECM-equipped AI target
+		var dist_to_tgt: float = global_position.distance_to(target_node.global_position)
+		if not _ecm_checked and dist_to_tgt <= 350.0 and target_node.has_method("try_ecm_countermeasure"):
+			_ecm_checked = true
+			if bool(target_node.try_ecm_countermeasure(self)):
+				return
+
 		# Proximity detonation
-		if global_position.distance_to(target_node.global_position) <= 12.0:
+		if dist_to_tgt <= 12.0:
 			if target_node.has_method("take_damage"):
-				target_node.take_damage(120.0)
+				target_node.take_damage(120.0, flight_direction)
 			var md: Node = get_node_or_null("/root/MusicDirector")
 			if md and md.has_method("play_sfx"):
 				md.play_sfx("hull_hit")

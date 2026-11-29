@@ -212,3 +212,85 @@ func test_autopilot_slot_orientation_determinant() -> void:
 	sdc._smooth_align_corridor_and_slot(station.position, slot_xf, 0.1, 3.2)
 	var det: float = player.controller.transform.basis.determinant()
 	assert_almost_eq(det, 1.0, 0.001, "Target basis must have determinant +1.0 (valid rotation, no reflection)")
+
+
+func test_station_collision_applies_player_damage() -> void:
+	var station := Node3D.new()
+	add_child_autofree(station)
+
+	var player := PlayerShip.new()
+	add_child_autofree(player)
+	var hud := CockpitHUD.new()
+	add_child_autofree(hud)
+	player.cockpit_hud = hud
+
+	var sdc := StationDockingController.new()
+	add_child_autofree(sdc)
+	sdc.setup(station, player)
+
+	# Low-speed scrape (< 25 m/s) damages shields without killing player
+	player.controller.speed = 12.0
+	var shield_before: float = hud.forward_shield
+	sdc._handle_collision("LOW SPEED SCRAPE")
+	assert_lt(hud.forward_shield, shield_before, "Station scrape must damage shields")
+	assert_false(hud.is_destroyed, "Low-speed scrape must not destroy player")
+
+	# High-speed crash (>= 25 m/s) triggers fatal destruction
+	sdc._cooldown_timer = 0.0
+	player.controller.speed = 40.0
+	sdc._handle_collision("HIGH SPEED CRASH")
+	assert_true(hud.is_destroyed, "High-speed station collision must destroy player ship")
+
+
+func test_hostile_station_blocks_docking() -> void:
+	var station := Node3D.new()
+	station.name = "CoriolisStation"
+	add_child_autofree(station)
+
+	var player := PlayerShip.new()
+	add_child_autofree(player)
+	var hud := CockpitHUD.new()
+	add_child_autofree(hud)
+	player.cockpit_hud = hud
+
+	var sdc := StationDockingController.new()
+	add_child_autofree(sdc)
+	sdc.setup(station, player)
+
+	# Align player directly in docking slot at safe speed
+	player.controller.speed = 8.0
+	player.controller.transform.origin = Vector3(0.0, 0.0, -2.0)
+	player.global_transform = player.controller.transform
+	sdc.corridor_distance = 1.0
+	sdc.lateral_offset = 0.0
+	sdc.is_aligned = true
+	sdc.is_in_safe_zone = true
+	sdc.is_in_corridor = true
+
+	sdc.set_station_hostile(true)
+	assert_true(sdc.station_hostile, "Station must mark hostile")
+	sdc._check_docking_entry()
+	assert_false(sdc._docking_complete, "Hostile station must deny docking completion even when aligned in slot")
+
+
+func test_jettison_cargo_spawns_canister_and_decrements_hold() -> void:
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	assert_not_null(ustate, "UniverseState autoload must exist")
+	var saved_food: int = int(ustate.cargo_inventory.get("food", 0))
+	ustate.cargo_inventory["food"] = 2
+
+	var container := Node3D.new()
+	add_child_autofree(container)
+	var player := PlayerShip.new()
+	container.add_child(player)
+
+	var before_children: int = container.get_child_count()
+	var did_jettison: bool = player.jettison_cargo("food")
+	assert_true(did_jettison, "Jettisoning held commodity must succeed")
+	assert_eq(int(ustate.cargo_inventory.get("food", 0)), 1, "Jettisoning must decrement cargo_inventory by 1 tonne")
+	assert_eq(container.get_child_count(), before_children + 1, "Jettisoning must spawn a SpaceCargo canister in world")
+
+	if saved_food == 0:
+		ustate.cargo_inventory.erase("food")
+	else:
+		ustate.cargo_inventory["food"] = saved_food

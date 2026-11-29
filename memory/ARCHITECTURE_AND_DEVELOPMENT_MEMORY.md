@@ -440,6 +440,25 @@ graph TD
   - Full Tier 1b JSON schema and all 34 GLB asset topological checks passed 100%.
   - Metal Forward+ visual QA verified on Apple Silicon (`_verify/flight_hyperspace_tunnel.png`, `_verify/flight_wireframe_retro.png`, `_verify/ship_viewer_retro_wireframe.png`).
 
+### 5.13 Classic 1984 Parity Milestone (Combat, Equipment, Navigation, Goat Soup & Missions)
+- **Physical Asteroids & Procedural 3D Planets**:
+  - Added swept collision handling for asteroids, boulders, and splinters with shield-to-energy overflow (`OOPS` canonical rule) and non-mining laser deflection against intact asteroids (`game/combat/laser_bolt.gd`, `game/flight/player_ship.gd`).
+  - Upgraded `SpacePlanet` with multi-layer procedural surface/cloud/atmosphere/ring shaders and retro wireframe toggle (`game/space/space_planet.gd`, `game/shaders/planet_*.gdshader`).
+- **Section 1 — Core Combat, Kills & Progression**:
+  - Externalized differentiated laser stats (`pulse_laser`, `beam_laser`, `military_laser`, `mining_laser`), AI tactical constants, energy bank recharge rules, and kill rules (`data/tactical_combat_config.json`, `data/gameplay_rules.json`).
+  - Wired `UniverseStateNode.record_kill()`, canonical bounty payout (`/ 10.0`), rank promotions, legal penalties, AI missile firing / ECM / escape pods (`AIShip`), swept ship collisions, `[T]`/`[X]` missile arming/unarming, `energy_unit`-doubled bank/shield recharge, and post-destruction `[R]`/`[ESC]` flow.
+- **Section 2 — Purchasable Equipment Runtime Behavior**:
+  - Gated `StationDockingController` autopilot on `docking_computer`, implemented `PlayerShip.eject_escape_pod()` (`[P]`), `UniverseStateNode.execute_galactic_jump()` (`[G]` in flight & station chart button), and laser trade-in credit refunds in `EquipmentManager`.
+- **Section 3 — Navigation, Star-System Spawning & World Rules**:
+  - Added `[J]` in-system jump (`FlightSandbox.trigger_in_system_jump()`) with ship/station/sun/planet mass-lock checks, rebound `[H]` for hyperspace jump (`project.godot`), computed coordinate distances via `GalaxyGenerator.calculate_distance_ly()`, updated station model selection (`coriolis` vs `dodo` at `tech_level >= 9`), seeded deterministic `rock_hermit` outposts, system-government `traffic_profiles` (`safe`/`medium`/`dangerous`), hostile station docking lockout, and `[B]` cargo jettison.
+- **Section 4 — Economy, Legal Status, Goat Soup & Special Missions**:
+  - Added persistent `station_market_stock` depletion/replenishment in `UniverseStateNode` & `TradeManager`, fixed `"Cargo Hold"` HUD wording, added `decay_legal_status()` (`>> 1` per hyperspace jump) and `TradeManager.audit_contraband()`.
+  - Extracted canonical 1984 BBC Micro `TKN1`/`MTIN`/`TKN2`/`QQ16` tables (`data/goat_soup_tokens.json`, `schemas/goat_soup_tokens.schema.json`) and implemented bit-exact `.DORND` engine in `core/universe/goat_soup.gd` (`GoatSoup.generate_description`), wired into `StationUINode`.
+  - Fixed `MissionManager.check_witchspace_interdiction` (`government_index`) & 2-arg `mission_completed` signal, and wired Mission 1 (Constrictor spawn & bounty) and Mission 2 (Witchspace interdiction & Naval Energy Unit award) into `FlightSandbox`.
+- **Automated Verification**:
+  - Full `./scripts/verify.sh` passed cleanly: Tier 1 (`--import` + `--check-only` on all `.gd` files), Tier 1b (JSON schema checks + Python validation), and Tier 2 (`82/82` GUT tests passed, `792` assertions, 0 failures).
+
+
 
 
 

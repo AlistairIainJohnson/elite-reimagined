@@ -27,19 +27,46 @@ func _ready() -> void:
 		rotation_axis = Vector3.UP
 	tumble_speed = randf_range(0.1, 0.4)
 
+	_apply_size_stats()
+
+
+func _apply_size_stats() -> void:
 	var cfg: Dictionary = GameData.get_tactical_combat_config().get("asteroid_mining", {})
 	if asteroid_size == "asteroid":
 		hp = float(cfg.get("asteroid_hp", 45.0))
 	elif asteroid_size == "boulder":
 		hp = float(cfg.get("boulder_hp", 22.0))
 	else:
-		hp = 10.0
+		hp = float(cfg.get("splinter_hp", 10.0))
+
+
+func get_collision_radius() -> float:
+	var col_cfg: Dictionary = GameData.get_tactical_combat_config().get("asteroid_mining", {}).get("collision", {})
+	if asteroid_size == "asteroid":
+		return float(col_cfg.get("asteroid_radius_meters", 26.0))
+	elif asteroid_size == "boulder":
+		return float(col_cfg.get("boulder_radius_meters", 13.5))
+	return float(col_cfg.get("splinter_radius_meters", 12.0))
+
+
+func get_collision_base_damage() -> float:
+	var col_cfg: Dictionary = GameData.get_tactical_combat_config().get("asteroid_mining", {}).get("collision", {})
+	if asteroid_size == "asteroid":
+		return float(col_cfg.get("asteroid_base_damage", 42.0))
+	elif asteroid_size == "boulder":
+		return float(col_cfg.get("boulder_base_damage", 34.0))
+	return float(col_cfg.get("splinter_base_damage", 16.0))
+
+
+func is_scoopable() -> bool:
+	return asteroid_size == "splinter"
 
 
 func setup(p_size: String, p_pos: Vector3, p_drift: Vector3 = Vector3.ZERO) -> void:
 	asteroid_size = p_size
 	global_position = p_pos
 	drift_velocity = p_drift
+	_apply_size_stats()
 	if visual != null:
 		visual.load_ship(asteroid_size)
 

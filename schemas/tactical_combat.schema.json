@@ -55,15 +55,48 @@
     },
     "asteroid_mining": {
       "type": "object",
-      "required": ["asteroid_hp", "boulder_hp", "shatter_fragment_count", "mineral_commodities"],
+      "required": ["asteroid_hp", "boulder_hp", "splinter_hp", "shatter_fragment_count", "mineral_commodities", "collision"],
       "properties": {
         "asteroid_hp": { "type": "number", "minimum": 5.0 },
         "boulder_hp": { "type": "number", "minimum": 5.0 },
+        "splinter_hp": { "type": "number", "minimum": 1.0 },
         "shatter_fragment_count": { "type": "integer", "minimum": 1 },
         "mineral_commodities": {
           "type": "array",
           "items": { "type": "string" },
           "minItems": 1
+        },
+        "collision": {
+          "type": "object",
+          "required": [
+            "asteroid_radius_meters",
+            "boulder_radius_meters",
+            "splinter_radius_meters",
+            "asteroid_base_damage",
+            "boulder_base_damage",
+            "splinter_base_damage",
+            "velocity_reference_mps",
+            "rock_ram_damage_multiplier",
+            "separation_margin_meters",
+            "rebound_speed_mps",
+            "collision_cooldown_sec",
+            "splinter_scoop_commodity"
+          ],
+          "properties": {
+            "asteroid_radius_meters": { "type": "number", "minimum": 1.0 },
+            "boulder_radius_meters": { "type": "number", "minimum": 1.0 },
+            "splinter_radius_meters": { "type": "number", "minimum": 1.0 },
+            "asteroid_base_damage": { "type": "number", "minimum": 1.0 },
+            "boulder_base_damage": { "type": "number", "minimum": 1.0 },
+            "splinter_base_damage": { "type": "number", "minimum": 1.0 },
+            "velocity_reference_mps": { "type": "number", "minimum": 1.0 },
+            "rock_ram_damage_multiplier": { "type": "number", "minimum": 0.0 },
+            "separation_margin_meters": { "type": "number", "minimum": 0.5 },
+            "rebound_speed_mps": { "type": "number" },
+            "collision_cooldown_sec": { "type": "number", "minimum": 0.05 },
+            "splinter_scoop_commodity": { "type": "string" }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": false
@@ -75,9 +108,81 @@
         "trader": { "type": "array", "items": { "type": "string" } },
         "hunter": { "type": "array", "items": { "type": "string" } },
         "pirate": { "type": "array", "items": { "type": "string" } },
-        "cop": { "type": "array", "items": { "type": "string" } }
+        "cop": { "type": "array", "items": { "type": "string" } },
+        "thargoid": { "type": "array", "items": { "type": "string" } },
+        "thargon": { "type": "array", "items": { "type": "string" } }
       },
       "additionalProperties": false
+    },
+    "weapons": {
+      "type": "object",
+      "required": ["pulse_laser", "beam_laser", "mining_laser", "military_laser"],
+      "additionalProperties": {
+        "type": "object",
+        "required": ["damage", "heat_per_shot", "cooldown_sec", "bolt_speed", "color", "can_mine_asteroids"],
+        "properties": {
+          "damage": { "type": "number", "minimum": 1.0 },
+          "heat_per_shot": { "type": "number", "minimum": 0.01 },
+          "cooldown_sec": { "type": "number", "minimum": 0.01 },
+          "bolt_speed": { "type": "number", "minimum": 100.0 },
+          "color": { "type": "string" },
+          "can_mine_asteroids": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      }
+    },
+    "energy_recharge": {
+      "type": "object",
+      "required": ["base_energy_per_sec", "energy_unit_multiplier", "shield_recharge_per_sec", "shield_energy_cost_ratio", "min_energy_for_shields"],
+      "properties": {
+        "base_energy_per_sec": { "type": "number", "minimum": 0.001 },
+        "energy_unit_multiplier": { "type": "number", "minimum": 1.0 },
+        "shield_recharge_per_sec": { "type": "number", "minimum": 0.001 },
+        "shield_energy_cost_ratio": { "type": "number", "minimum": 0.0 },
+        "min_energy_for_shields": { "type": "number", "minimum": 0.0, "maximum": 0.9 }
+      },
+      "additionalProperties": false
+    },
+    "ship_collision": {
+      "type": "object",
+      "required": ["default_ship_radius_meters", "base_damage", "rebound_speed_mps", "separation_margin_meters", "cooldown_sec"],
+      "properties": {
+        "default_ship_radius_meters": { "type": "number", "minimum": 1.0 },
+        "base_damage": { "type": "number", "minimum": 1.0 },
+        "rebound_speed_mps": { "type": "number" },
+        "separation_margin_meters": { "type": "number", "minimum": 0.5 },
+        "cooldown_sec": { "type": "number", "minimum": 0.05 }
+      },
+      "additionalProperties": false
+    },
+    "ai_tactics": {
+      "type": "object",
+      "required": ["missile_fire_range_min", "missile_fire_range_max", "missile_cooldown_sec", "ai_ecm_chance", "escape_pod_hull_threshold", "escape_pod_chance"],
+      "properties": {
+        "missile_fire_range_min": { "type": "number", "minimum": 10.0 },
+        "missile_fire_range_max": { "type": "number", "minimum": 100.0 },
+        "missile_cooldown_sec": { "type": "number", "minimum": 0.5 },
+        "ai_ecm_chance": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "escape_pod_hull_threshold": { "type": "number", "minimum": 0.05, "maximum": 0.95 },
+        "escape_pod_chance": { "type": "number", "minimum": 0.0, "maximum": 1.0 }
+      },
+      "additionalProperties": false
+    },
+    "traffic_profiles": {
+      "type": "object",
+      "required": ["safe", "medium", "dangerous"],
+      "additionalProperties": {
+        "type": "object",
+        "required": ["police_count", "trader_ships", "pirate_ships", "pirate_count", "hunter_ships"],
+        "properties": {
+          "police_count": { "type": "integer", "minimum": 0 },
+          "trader_ships": { "type": "array", "items": { "type": "string" } },
+          "pirate_ships": { "type": "array", "items": { "type": "string" } },
+          "pirate_count": { "type": "integer", "minimum": 0 },
+          "hunter_ships": { "type": "array", "items": { "type": "string" } }
+        },
+        "additionalProperties": false
+      }
     }
   },
   "additionalProperties": false

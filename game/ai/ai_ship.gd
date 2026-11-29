@@ -31,9 +31,16 @@ var break_off_dir: Vector3 = Vector3.UP
 var break_off_timer: float = 0.0
 var pursuit_duration: float = 0.0
 
+var missiles_remaining: int = 0
+var missile_cooldown: float = 4.0
+var has_ecm: bool = false
+var has_ejected_pod: bool = false
+var max_hull_strength: float = 80.0
+
 
 func _ready() -> void:
 	add_to_group("targetable_ships")
+	max_hull_strength = hull_strength
 	_setup_visual()
 
 
@@ -42,6 +49,10 @@ func _setup_visual() -> void:
 	visual.name = "ShipVisual"
 	add_child(visual)
 	visual.load_ship(ship_id)
+	var bp: ShipBlueprint = ShipCatalog.get_ship(ship_id)
+	if bp != null:
+		missiles_remaining = mini(bp.missiles, 2) if ship_role in ["pirate", "hunter", "cop", "constrictor", "thargoid"] else 0
+	has_ecm = ship_id in ["viper", "python", "python_p", "anaconda", "fer_de_lance", "constrictor", "thargoid"]
 
 
 func setup_orbit(center: Vector3, radius: float, start_angle: float, speed_rad: float, role: String, col: Color) -> void:
@@ -126,6 +137,69 @@ func _process_combat_intercept(delta: float) -> void:
 		fire_cooldown = randf_range(1.1, 1.7)
 		_fire_laser_bolt()
 
+	# AI Missile Launch (within tactical missile range bracket)
+	var ai_cfg: Dictionary = GameData.get_tactical_combat_config().get("ai_tactics", {})
+	var m_min: float = float(ai_cfg.get("missile_fire_range_min", 180.0))
+	var m_max: float = float(ai_cfg.get("missile_fire_range_max", 900.0))
+	missile_cooldown = maxf(0.0, missile_cooldown - delta)
+	if not is_breaking_off and missiles_remaining > 0 and missile_cooldown <= 0.0 and dist >= m_min and dist <= m_max and cur_fwd.dot(to_tgt_dir) > 0.70:
+		missile_cooldown = float(ai_cfg.get("missile_cooldown_sec", 9.0))
+		fire_ai_missile()
+
+
+func fire_ai_missile() -> GuidedMissile:
+	if missiles_remaining <= 0 or target_node == null or not is_instance_valid(target_node):
+		return null
+	missiles_remaining -= 1
+	var world_parent: Node = get_parent()
+	if world_parent == null:
+		world_parent = self
+	var missile := GuidedMissile.new()
+	world_parent.add_child(missile)
+	var spawn_pos: Vector3 = global_position - transform.basis.z * 4.0 - transform.basis.y * 1.0
+	missile.setup(spawn_pos, -transform.basis.z, cruise_speed, target_node, self, true)
+	var md: Node = get_node_or_null("/root/MusicDirector")
+	if md and md.has_method("play_sfx"):
+		md.play_sfx("alert_klaxon")
+	if target_node is PlayerShip:
+		var ps := target_node as PlayerShip
+		if ps.cockpit_hud != null:
+			ps.cockpit_hud.show_alert_banner("INCOMING MISSILE! ENGAGE ECM [E]", Color("#FF4040"), 2.5)
+	return missile
+
+
+func try_ecm_countermeasure(missile: GuidedMissile, force_trigger: bool = false) -> bool:
+	if not has_ecm or missile == null or not is_instance_valid(missile):
+		return false
+	var ai_cfg: Dictionary = GameData.get_tactical_combat_config().get("ai_tactics", {})
+	var chance: float = float(ai_cfg.get("ai_ecm_chance", 0.45))
+	if not force_trigger and randf() >= chance:
+		return false
+	missile.detonate_ecm()
+	var md: Node = get_node_or_null("/root/MusicDirector")
+	if md and md.has_method("play_sfx"):
+		md.play_sfx("alert_klaxon")
+	if missile.shooter != null and missile.shooter is PlayerShip:
+		var ps := missile.shooter as PlayerShip
+		if ps.cockpit_hud != null:
+			ps.cockpit_hud.show_alert_banner("TARGET ACTIVATED E.C.M. — MISSILE DESTROYED!", Color("#FFD030"), 2.0)
+	return true
+
+
+func eject_escape_pod() -> SpaceCargo:
+	if has_ejected_pod:
+		return null
+	has_ejected_pod = true
+	var world_parent: Node = get_parent()
+	if world_parent == null:
+		world_parent = self
+	var pod := SpaceCargo.new()
+	world_parent.add_child(pod)
+	var drift := Vector3(randf_range(-4.0, 4.0), randf_range(2.0, 5.0), randf_range(-4.0, 4.0))
+	pod.setup("slaves", 1, "escape_pod", drift)
+	pod.global_position = global_position + Vector3(0.0, 2.5, 0.0)
+	return pod
+
 
 func _fire_laser_bolt() -> void:
 	var world_parent: Node = get_parent()
@@ -149,15 +223,31 @@ func take_damage(amount: float, _from_dir: Vector3 = Vector3.ZERO) -> void:
 	if hull_strength <= 0.0:
 		_explode()
 	else:
+		var ai_cfg: Dictionary = GameData.get_tactical_combat_config().get("ai_tactics", {})
+		var pod_thresh: float = float(ai_cfg.get("escape_pod_hull_threshold", 0.25))
+		var pod_chance: float = float(ai_cfg.get("escape_pod_chance", 0.35))
+		if not has_ejected_pod and hull_strength <= max_hull_strength * pod_thresh:
+			var bp: ShipBlueprint = ShipCatalog.get_ship(ship_id)
+			var can_eject: bool = bp != null and bool(bp.newb_flags.get("escape_pod", false))
+			if can_eject and randf() < pod_chance:
+				eject_escape_pod()
 		var md: Node = get_node_or_null("/root/MusicDirector")
 		if md and md.has_method("play_sfx"):
 			md.play_sfx("hull_hit")
 
 
 func _explode() -> void:
+	var bp: ShipBlueprint = ShipCatalog.get_ship(ship_id)
+	var actual_bounty: float = float(bp.bounty) / 10.0 if bp != null else 0.0
+
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	if ustate != null:
+		var kill_info: Dictionary = ustate.record_kill(ship_id, ship_role, actual_bounty)
+		actual_bounty = float(kill_info.get("bounty", actual_bounty))
+
 	var eb: Node = get_node_or_null("/root/EventBus")
 	if eb and eb.has_signal("ship_destroyed"):
-		eb.ship_destroyed.emit(ship_id, 100.0)
+		eb.ship_destroyed.emit(ship_id, actual_bounty)
 	var md: Node = get_node_or_null("/root/MusicDirector")
 	if md and md.has_method("play_sfx"):
 		md.play_sfx("hull_hit")

@@ -16,6 +16,7 @@ var fuel_light_years: float = 7.0
 var max_fuel_light_years: float = 7.0
 var cargo_capacity_tonnes: int = 20
 var cargo_inventory: Dictionary = {}  # commodity_id -> count
+var station_market_stock: Dictionary = {}  # commodity_id -> remaining units in current station market
 var legal_status: int = 0  # 0 = Clean, 1..49 = Offender, 50+ = Fugitive
 var kill_count: int = 0
 var equipment: Dictionary = {}
@@ -46,8 +47,25 @@ func reset_to_default_commander() -> void:
 
 	# Initialize empty cargo
 	cargo_inventory.clear()
+	station_market_stock.clear()
 	for comm in GameData.get_commodities():
 		cargo_inventory[comm["id"]] = 0
+
+
+func init_station_market(system_economy: int, market_rnd: int) -> void:
+	station_market_stock.clear()
+	for comm in GameData.get_commodities():
+		var comm_id: String = str(comm.get("id", ""))
+		if comm_id != "":
+			station_market_stock[comm_id] = MarketEngine.calculate_quantity(comm, system_economy, market_rnd)
+
+
+func decay_legal_status() -> void:
+	if legal_status > 0:
+		legal_status = legal_status >> 1
+		var eb: Node = get_node_or_null("/root/EventBus")
+		if eb and eb.has_signal("legal_status_changed"):
+			eb.legal_status_changed.emit(legal_status, get_legal_status_string())
 
 func refresh_galaxy_data() -> void:
 	current_galaxy_systems = GalaxyGenerator.generate_galaxy(
@@ -77,3 +95,66 @@ func get_legal_status_string() -> String:
 		if legal_status >= int(s["min_legal"]) and legal_status <= int(s["max_legal"]):
 			return str(s["status"])
 	return "Fugitive"
+
+
+func record_kill(_ship_id: String, ship_role: String, bounty_credits: float) -> Dictionary:
+	var old_rank: String = get_combat_rank()
+	kill_count += 1
+	var new_rank: String = get_combat_rank()
+	var promoted: bool = (new_rank != old_rank)
+
+	var eb: Node = get_node_or_null("/root/EventBus")
+	if promoted and eb and eb.has_signal("rank_promoted"):
+		eb.rank_promoted.emit(new_rank)
+
+	var rules: Dictionary = GameData.get_gameplay_rules().get("kill_rules", {})
+	var legal_penalty: int = 0
+	var paid_bounty: float = 0.0
+
+	if ship_role == "cop":
+		legal_penalty = int(rules.get("police_kill_legal_penalty", 64))
+	elif ship_role == "trader" or ship_role == "innocent":
+		legal_penalty = int(rules.get("innocent_kill_legal_penalty", 32))
+	else:
+		paid_bounty = maxf(0.0, bounty_credits)
+
+	if legal_penalty > 0:
+		legal_status = mini(255, legal_status + legal_penalty)
+		if eb and eb.has_signal("legal_status_changed"):
+			eb.legal_status_changed.emit(legal_status, get_legal_status_string())
+
+	if paid_bounty > 0.0:
+		credits += paid_bounty
+		if eb and eb.has_signal("credits_changed"):
+			eb.credits_changed.emit(credits)
+
+	return {
+		"bounty": paid_bounty,
+		"promoted": promoted,
+		"new_rank": new_rank,
+		"legal_penalty": legal_penalty
+	}
+
+
+func execute_galactic_jump() -> bool:
+	var drives: int = int(equipment.get("galactic_hyperdrive", 0))
+	if drives <= 0:
+		return false
+
+	equipment["galactic_hyperdrive"] = drives - 1
+	current_galaxy = (current_galaxy + 1) % 8
+	refresh_galaxy_data()
+	current_system_index = 0
+	target_system_index = 1 if current_galaxy_systems.size() > 1 else 0
+	var decay: int = int(GameData.get_gameplay_rules().get("kill_rules", {}).get("legal_decay_per_jump", 1))
+	legal_status = maxi(0, legal_status - decay)
+
+	var eb: Node = get_node_or_null("/root/EventBus")
+	if eb:
+		if eb.has_signal("galactic_jumped"):
+			eb.galactic_jumped.emit(current_galaxy)
+		if eb.has_signal("system_changed"):
+			eb.system_changed.emit(current_galaxy, current_system_index)
+		if eb.has_signal("legal_status_changed"):
+			eb.legal_status_changed.emit(legal_status, get_legal_status_string())
+	return true

@@ -12,6 +12,7 @@ extends Node
 @export var player: Node3D
 
 var ai_ships: Array[AIShip] = []
+var station_display_name: String = "CORIOLIS STATION"
 var _safe_zone_violation_active: bool = false
 var _speeding_timer: float = 0.0
 var _speed_warning_active: bool = false
@@ -239,32 +240,78 @@ func _scramble_police_interceptor() -> void:
 func _spawn_initial_traffic() -> void:
 	if station_node == null:
 		return
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	if ustate != null:
+		respawn_for_system(ustate.get_current_system())
+	else:
+		respawn_for_system({"government_index": 3, "seeds": [23114, 584, 46931]})
+
+
+func respawn_for_system(sys_data: Dictionary) -> void:
+	if station_node == null:
+		return
+
+	for old_ship in ai_ships:
+		if old_ship != null and is_instance_valid(old_ship):
+			old_ship.queue_free()
+	ai_ships.clear()
 
 	var center: Vector3 = station_node.global_position
+	var gov: int = int(sys_data.get("government_index", 3))
+	var profile_key: String = "medium"
+	if gov >= 5:
+		profile_key = "safe"
+	elif gov <= 1:
+		profile_key = "dangerous"
 
-	# 1. Police Patrol Viper (System Authority, tight inner patrol orbit, green contact)
-	var viper: AIShip = AIShip.new()
-	viper.name = "Patrol_Viper"
-	viper.ship_id = "viper"
-	add_child(viper)
-	viper.setup_orbit(center, 420.0, 0.0, 0.08, "cop", Color("#00FF58"))
-	ai_ships.append(viper)
+	var profiles: Dictionary = GameData.get_tactical_combat_config().get("traffic_profiles", {})
+	var profile: Dictionary = profiles.get(profile_key, {})
 
-	# 2. Civilian Trader Transporter (Lakon Spaceways, wide slow orbit, yellow contact)
-	var hauler: AIShip = AIShip.new()
-	hauler.name = "Trader_Transporter"
-	hauler.ship_id = "transporter"
-	add_child(hauler)
-	hauler.setup_orbit(center, 780.0, 2.1, 0.04, "trader", Color("#FFD030"))
-	ai_ships.append(hauler)
+	var police_count: int = int(profile.get("police_count", 1))
+	for i in range(police_count):
+		var viper := AIShip.new()
+		viper.name = "Patrol_Viper_%d" % (i + 1)
+		viper.ship_id = "viper"
+		add_child(viper)
+		viper.setup_orbit(center, 420.0 + float(i) * 80.0, float(i) * 2.4, 0.08, "cop", Color("#00FF58"))
+		ai_ships.append(viper)
 
-	# 3. Independent Hunter / Mercenary Krait (Mid-range patrol, amber contact)
-	var krait: AIShip = AIShip.new()
-	krait.name = "Hunter_Krait"
-	krait.ship_id = "krait"
-	add_child(krait)
-	krait.setup_orbit(center, 600.0, 4.3, -0.05, "hunter", Color("#FF9020"))
-	ai_ships.append(krait)
+	var trader_pool: Array = profile.get("trader_ships", ["transporter"])
+	if not trader_pool.is_empty():
+		var t_id: String = str(trader_pool[0])
+		var hauler := AIShip.new()
+		hauler.name = "Trader_%s" % t_id.capitalize()
+		hauler.ship_id = t_id
+		add_child(hauler)
+		hauler.setup_orbit(center, 780.0, 2.1, 0.04, "trader", Color("#FFD030"))
+		ai_ships.append(hauler)
+
+	var hunter_pool: Array = profile.get("hunter_ships", ["krait"])
+	if not hunter_pool.is_empty():
+		var h_id: String = str(hunter_pool[0])
+		var hunter := AIShip.new()
+		hunter.name = "Hunter_%s" % h_id.capitalize()
+		hunter.ship_id = h_id
+		add_child(hunter)
+		hunter.setup_orbit(center, 600.0, 4.3, -0.05, "hunter", Color("#FF9020"))
+		ai_ships.append(hunter)
+
+	var pirate_count: int = int(profile.get("pirate_count", 0))
+	var pirate_pool: Array = profile.get("pirate_ships", ["sidewinder", "adder"])
+	if not pirate_pool.is_empty():
+		for p_i in range(pirate_count):
+			var p_id: String = str(pirate_pool[p_i % pirate_pool.size()])
+			var pirate := AIShip.new()
+			pirate.name = "Pirate_%s_%d" % [p_id.capitalize(), p_i + 1]
+			pirate.ship_id = p_id
+			pirate.ship_role = "pirate"
+			var bp: ShipBlueprint = ShipCatalog.get_ship(p_id)
+			pirate.hull_strength = float(bp.max_energy) if bp != null else 70.0
+			add_child(pirate)
+			pirate.setup_orbit(center, 950.0 + float(p_i) * 140.0, 1.0 + float(p_i) * 1.4, -0.06, "pirate", Color("#FF4040"))
+			if gov <= 1 and player != null and is_instance_valid(player):
+				pirate.engage_target(player)
+			ai_ships.append(pirate)
 
 
 func _process(delta: float) -> void:
@@ -289,9 +336,19 @@ func _process(delta: float) -> void:
 		contacts.append({
 			"pos": station_node.global_position,
 			"color": Color("#40D8FF"),
-			"name": "CORIOLIS STATION",
+			"name": station_display_name,
 			"type": "STATION"
 		})
+
+	# Rock Hermit outposts on scanner
+	for rh in get_tree().get_nodes_in_group("rock_hermits"):
+		if rh != null and is_instance_valid(rh) and (rh is Node3D):
+			contacts.append({
+				"pos": (rh as Node3D).global_position,
+				"color": Color("#B088FF"),
+				"name": "ROCK HERMIT",
+				"type": "OUTPOST"
+			})
 
 	# AI Ship contacts
 	var has_hostiles: bool = false

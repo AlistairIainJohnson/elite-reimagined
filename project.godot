@@ -89,7 +89,7 @@ ecm_cycle={
 }
 hyperspace_jump={
 "deadzone": 0.2,
-"events": [Object(InputEventKey,"keycode":0,"physical_keycode":74,"unicode":106)]
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":72,"unicode":104)]
 }
 cycle_compass={
 "deadzone": 0.2,

@@ -35,10 +35,30 @@ func _ready() -> void:
 		target_ship.add_child(visual)
 		visual.load_ship("krait")
 
+	var env_node: WorldEnvironment = get_node_or_null("WorldEnvironment")
+	if env_node != null and env_node.environment != null:
+		env_node.environment = env_node.environment.duplicate()
+
 	var eb: Node = get_node_or_null("/root/EventBus")
 	if eb:
 		eb.player_fired_laser.connect(_on_laser_fired)
 		eb.missile_fired.connect(_on_missile_fired)
+		if eb.has_signal("wireframe_mode_toggled") and not eb.wireframe_mode_toggled.is_connected(_apply_starscape_visibility):
+			eb.wireframe_mode_toggled.connect(_apply_starscape_visibility)
+
+	var ustate_wf: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	_apply_starscape_visibility(ustate_wf.classic_wireframe_mode if ustate_wf != null else false)
+
+
+func _apply_starscape_visibility(wireframe_enabled: bool) -> void:
+	var env_node: WorldEnvironment = get_node_or_null("WorldEnvironment")
+	if env_node == null or env_node.environment == null:
+		return
+	if wireframe_enabled:
+		env_node.environment.background_mode = Environment.BG_COLOR
+		env_node.environment.background_color = Color(0.0, 0.0, 0.0, 1.0)
+	else:
+		env_node.environment.background_mode = Environment.BG_SKY
 
 
 func _process(delta: float) -> void:
@@ -91,3 +111,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_ESCAPE:
 			get_tree().change_scene_to_file("res://game/ui/title_shell.tscn")
+		elif event.physical_keycode == KEY_V or event.physical_keycode == KEY_O or (InputMap.has_action("toggle_wireframe") and event.is_action_pressed("toggle_wireframe")):
+			var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+			if ustate != null:
+				ustate.classic_wireframe_mode = not ustate.classic_wireframe_mode
+				var eb: Node = get_node_or_null("/root/EventBus")
+				if eb != null and eb.has_signal("wireframe_mode_toggled"):
+					eb.wireframe_mode_toggled.emit(ustate.classic_wireframe_mode)

@@ -159,12 +159,40 @@ func test_equipment_manager_outfitting() -> void:
 	assert_false(mil_check.get("ok", false), "Military laser should be restricted in TL 4 system")
 
 	# Beam Laser requires TL 4, Lave is TL 4 -> allowed
+	# Pulse Laser (400 Cr) is already on front mount -> trade-in reduces net cost from 1000 to 600 Cr
 	var beam_check := EquipmentManager.can_buy_equipment("beam_laser", lave_tl, state, "front")
 	assert_true(beam_check.get("ok", false), "Beam laser should be available at TL 4")
+	assert_almost_eq(float(beam_check.get("trade_in", 0.0)), 400.0, 0.01, "Trade-in for pulse_laser should be 400 Cr")
+	assert_almost_eq(float(beam_check.get("cost", 0.0)), 600.0, 0.01, "Net cost of Beam Laser replacing Pulse Laser should be 600 Cr")
 
+	var cr_before_beam: float = state.credits
 	var beam_ok := EquipmentManager.buy_equipment("beam_laser", lave_tl, state, "front")
 	assert_true(beam_ok, "Equipping beam laser to front mount should succeed")
 	assert_eq(state.equipment.get("front_laser", ""), "beam_laser", "Front laser should now be beam_laser")
+	assert_almost_eq(state.credits, cr_before_beam - 600.0, 0.01, "Credits must deduct net 600 Cr after trade-in")
+
+	# Downgrading Beam Laser (1000 Cr) -> Pulse Laser (400 Cr) refunds +600 Cr
+	var cr_before_down: float = state.credits
+	var down_ok := EquipmentManager.buy_equipment("pulse_laser", lave_tl, state, "front")
+	assert_true(down_ok, "Downgrading laser mount should succeed")
+	assert_almost_eq(state.credits, cr_before_down + 600.0, 0.01, "Downgrading laser must refund difference")
+
+
+func test_galactic_hyperdrive_jump_execution() -> void:
+	assert_false(state.execute_galactic_jump(), "Galactic jump must fail when no drive is fitted")
+	state.equipment["galactic_hyperdrive"] = 1
+	state.current_galaxy = 0
+	var ok := state.execute_galactic_jump()
+	assert_true(ok, "Galactic jump must succeed with drive installed")
+	assert_eq(int(state.equipment.get("galactic_hyperdrive", 0)), 0, "Galactic hyperdrive must be consumed")
+	assert_eq(state.current_galaxy, 1, "Galaxy must advance 0 -> 1")
+	assert_eq(state.current_system_index, 0, "Arrival system in new galaxy must be index 0")
+
+	# Wrap 7 -> 0
+	state.equipment["galactic_hyperdrive"] = 1
+	state.current_galaxy = 7
+	assert_true(state.execute_galactic_jump())
+	assert_eq(state.current_galaxy, 0, "8th galactic jump must wrap back to Galaxy 0")
 
 func test_save_manager_roundtrip() -> void:
 	state.commander_name = "Corbett"
@@ -208,3 +236,36 @@ func test_save_manager_roundtrip() -> void:
 	assert_eq(state.legal_status, 15, "Restored legal status must be 15")
 	assert_eq(state.kill_count, 45, "Restored kill count must be 45")
 	assert_eq(state.equipment.get("front_laser", ""), "beam_laser", "Restored front laser must be beam_laser")
+
+
+func test_market_stock_depletion_and_replenishment() -> void:
+	state.credits = 5000.0
+	state.cargo_capacity_tonnes = 35
+	var econ: int = 5  # Rich Agricultural (Lave)
+	var rnd: int = 42
+	state.init_station_market(econ, rnd)
+
+	var init_avail: int = TradeManager.get_available_quantity("food", econ, rnd, state)
+	assert_gt(init_avail, 3, "Initial station food stock should be > 3")
+
+	assert_true(TradeManager.buy("food", 2, econ, rnd, state), "Buying 2 tonnes food must succeed")
+	assert_eq(TradeManager.get_available_quantity("food", econ, rnd, state), init_avail - 2, "Station stock must deplete by bought amount")
+
+	assert_true(TradeManager.sell("food", 1, econ, rnd, state), "Selling 1 tonne food must succeed")
+	assert_eq(TradeManager.get_available_quantity("food", econ, rnd, state), init_avail - 1, "Station stock must replenish by sold amount")
+
+	var too_much := TradeManager.can_buy("food", init_avail + 5, econ, rnd, state)
+	assert_false(bool(too_much.get("ok", true)), "Buying more than depleted station stock must fail")
+
+
+func test_legal_status_decay_and_contraband_audit() -> void:
+	state.legal_status = 50
+	state.decay_legal_status()
+	assert_eq(state.legal_status, 25, "Hyperspace jump must halve legal status (50 -> 25)")
+	state.decay_legal_status()
+	assert_eq(state.legal_status, 12, "Second jump must halve integer legal status (25 -> 12)")
+
+	state.cargo_inventory["narcotics"] = 3
+	var penalty: int = TradeManager.audit_contraband(state)
+	assert_eq(penalty, 12, "3t narcotics must incur 12 legal status points")
+	assert_eq(state.legal_status, 24, "Contraband audit must add penalty to legal_status")

@@ -145,6 +145,29 @@ elite-reimagined/
 
 ---
 
+## Prerequisites & Setup
+
+### Required
+- **[Godot Engine 4.7.2 Standard](https://godotengine.org/)**: Runs the project (`Forward+`, Jolt 3D) and executes headless parse checks and GUT tests.
+- **[uv](https://docs.astral.sh/uv/)**: Automatically provisions Python `>=3.13` and installs the locked tooling dependencies declared in [`tools/pyproject.toml`](tools/pyproject.toml) and [`tools/uv.lock`](tools/uv.lock).
+
+### Optional (Asset Rebuilds & Exports Only)
+- **[Blender](https://www.blender.org/)** (`bpy`): Only required to regenerate the 34 ship `.glb` models with `tools/ship_pipeline/build_ship_glbs.py` (pre-built `.glb` assets are already committed in `assets/ships/`).
+- **[FluidSynth](https://www.fluidsynth.org/)** + GeneralUser GS SoundFont (`tools/audio_pipeline/.soundfonts/orchestra.sf2`): Only required to re-render the orchestral WAV stems via `tools/audio_pipeline/generate_audio_assets.py` (pre-rendered stems are already committed in `assets/audio/`).
+- **Godot 4.7.2 Export Templates**: Only required to export the `Web` or `Windows Desktop` presets in [`export_presets.cfg`](export_presets.cfg).
+
+### macOS Setup (Homebrew)
+
+```bash
+# Install declared system & CLI prerequisites from Brewfile
+brew bundle
+
+# Sync the locked Python 3.13+ tooling environment
+uv sync --directory tools
+```
+
+---
+
 ## Verification & Automated Testing
 
 The project includes a tiered verification protocol ensuring regression prevention and adherence to engine guardrails:

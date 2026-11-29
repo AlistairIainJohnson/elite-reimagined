@@ -3,6 +3,16 @@ extends RefCounted
 
 ## Handles commodity purchasing and selling validation, hold capacity, and legal checks.
 
+## Returns available quantity for commodity_id, using persistent station stock if initialized.
+static func get_available_quantity(commodity_id: String, system_economy: int, market_rnd: int, state: UniverseStateNode) -> int:
+	if state != null and state.station_market_stock.has(commodity_id):
+		return int(state.station_market_stock[commodity_id])
+	var comm: Dictionary = GameData.get_commodity(commodity_id)
+	if comm.is_empty():
+		return 0
+	return MarketEngine.calculate_quantity(comm, system_economy, market_rnd)
+
+
 ## Checks whether the commander can buy the specified amount of a commodity.
 static func can_buy(commodity_id: String, amount: int, system_economy: int, market_rnd: int, state: UniverseStateNode) -> Dictionary:
 	if amount <= 0:
@@ -12,7 +22,7 @@ static func can_buy(commodity_id: String, amount: int, system_economy: int, mark
 	if comm.is_empty():
 		return {"ok": false, "reason": "Commodity '%s' does not exist."}
 
-	var available: int = MarketEngine.calculate_quantity(comm, system_economy, market_rnd)
+	var available: int = get_available_quantity(commodity_id, system_economy, market_rnd, state)
 	if amount > available:
 		return {"ok": false, "reason": "Station has only %d %s available." % [available, comm.get("unit", "t")]}
 
@@ -41,6 +51,8 @@ static func buy(commodity_id: String, amount: int, system_economy: int, market_r
 	state.credits -= total_cost
 	var current_held: int = int(state.cargo_inventory.get(commodity_id, 0))
 	state.cargo_inventory[commodity_id] = current_held + amount
+	if state.station_market_stock.has(commodity_id):
+		state.station_market_stock[commodity_id] = maxi(0, int(state.station_market_stock[commodity_id]) - amount)
 
 	# Contraband penalties
 	var comm: Dictionary = GameData.get_commodity(commodity_id)
@@ -86,6 +98,8 @@ static func sell(commodity_id: String, amount: int, system_economy: int, market_
 	state.credits += revenue
 	var current_held: int = int(state.cargo_inventory.get(commodity_id, 0))
 	state.cargo_inventory[commodity_id] = current_held - amount
+	if state.station_market_stock.has(commodity_id):
+		state.station_market_stock[commodity_id] = mini(63, int(state.station_market_stock[commodity_id]) + amount)
 
 	var eb: Node = state.get_node_or_null("/root/EventBus")
 	if eb:
@@ -93,6 +107,30 @@ static func sell(commodity_id: String, amount: int, system_economy: int, market_
 		eb.cargo_changed.emit(commodity_id, state.cargo_inventory[commodity_id])
 
 	return true
+
+
+## Audits hold for contraband (illegal cargo) on dock/launch and adds legal status penalties.
+static func audit_contraband(state: UniverseStateNode) -> int:
+	if state == null:
+		return 0
+	var rules: Dictionary = GameData.get_gameplay_rules()
+	var penalties: Dictionary = rules.get("contraband_penalties", {})
+	var penalty_per_t: int = int(penalties.get("legal_status_penalty_per_tonne", 4))
+	var total_penalty: int = 0
+	for comm_id in state.cargo_inventory.keys():
+		var qty: int = int(state.cargo_inventory[comm_id])
+		if qty <= 0:
+			continue
+		var comm: Dictionary = GameData.get_commodity(str(comm_id))
+		if comm.get("illegal", false):
+			total_penalty += qty * penalty_per_t
+
+	if total_penalty > 0:
+		state.legal_status = mini(255, state.legal_status + total_penalty)
+		var eb: Node = state.get_node_or_null("/root/EventBus")
+		if eb and eb.has_signal("legal_status_changed"):
+			eb.legal_status_changed.emit(state.legal_status, state.get_legal_status_string())
+	return total_penalty
 
 ## Calculates the current cargo tonnage stored in tonnes.
 static func get_current_tonnage(state: UniverseStateNode) -> int:

@@ -28,6 +28,7 @@ func set_warp_boost(enabled: bool) -> void:
 
 
 func _ready() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_setup_particles()
 
 
@@ -39,6 +40,7 @@ func setup_tracking(player: Node3D, controller: FlightController) -> void:
 func _setup_particles() -> void:
 	_multimesh_instance = MultiMeshInstance3D.new()
 	_multimesh_instance.name = "StardustMultiMesh"
+	_multimesh_instance.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(_multimesh_instance)
 
 	var mm: MultiMesh = MultiMesh.new()

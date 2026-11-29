@@ -55,11 +55,19 @@ var status_color: Color = Color(0.5, 0.5, 0.5)
 # Autopilot State
 var autopilot_active: bool = false
 var autopilot_state: AutopilotState = AutopilotState.OFF
+var station_hostile: bool = false
 var _docking_complete: bool = false
 var _cooldown_timer: float = 0.0
 
 
+func set_station_hostile(hostile: bool) -> void:
+	station_hostile = hostile
+	if station_hostile and autopilot_active:
+		autopilot_failed("STATION HOSTILE — DOCKING CLEARANCE REVOKED")
+
+
 func _ready() -> void:
+	add_to_group("station_docking_controllers")
 	_load_config()
 
 
@@ -94,6 +102,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func toggle_autopilot() -> void:
 	if _docking_complete:
+		return
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	if ustate != null and not bool(ustate.equipment.get("docking_computer", false)):
+		autopilot_failed("NO DOCKING COMPUTER INSTALLED")
+		if player_node != null and player_node.cockpit_hud != null:
+			player_node.cockpit_hud.show_alert_banner("NO DOCKING COMPUTER INSTALLED", Color("#FFD030"), 2.0)
 		return
 	if not is_in_safe_zone:
 		autopilot_failed("OUT OF SAFE ZONE")
@@ -190,7 +204,10 @@ func _evaluate_docking_alignment() -> void:
 	is_aligned = (angle_offset_deg <= max_angle_tol) and (roll_offset_deg <= max_roll_tol) and (lateral_offset <= slot_width * 0.55) and speed_ok
 
 	# Determine HUD Status Banner text & color
-	if autopilot_active:
+	if station_hostile and is_in_safe_zone:
+		status_banner = "STATION HOSTILE: DOCKING CLEARANCE REVOKED"
+		status_color = Color("#FF4040")
+	elif autopilot_active:
 		status_banner = "AUTOPILOT: %s" % _get_autopilot_state_name()
 		status_color = Color("#40D8FF")
 	elif not is_in_safe_zone:
@@ -330,6 +347,9 @@ func _check_docking_entry() -> void:
 
 	# 1. Successful Docking or Misaligned Entry through the Slot Aperture
 	if corridor_distance <= 4.0 and corridor_distance >= -tunnel_depth:
+		if station_hostile:
+			_handle_collision("DOCKING DENIED: STATION HOSTILE")
+			return
 		if autopilot_active:
 			_complete_docking()
 			return
@@ -383,9 +403,19 @@ func _handle_collision(reason: String) -> void:
 	if autopilot_active:
 		autopilot_failed("COLLISION: " + reason)
 
+	var pre_speed: float = 0.0
 	if player_node.controller != null:
+		pre_speed = absf(player_node.controller.speed)
 		player_node.controller.speed = -10.0 # Rebound backwards
+		player_node.controller.target_speed = 0.0
 		player_node.controller.transform.origin += player_node.global_transform.basis.z * 15.0
+
+	var kill_rules: Dictionary = GameData.get_gameplay_rules().get("kill_rules", {})
+	var fatal_spd: float = float(kill_rules.get("station_collision_fatal_speed_mps", 25.0))
+	var base_dmg: float = float(kill_rules.get("station_collision_base_damage", 35.0))
+	var dmg: float = 250.0 if pre_speed >= fatal_spd else base_dmg
+	if player_node != null and player_node.has_method("take_damage"):
+		player_node.take_damage(dmg, player_node.global_transform.basis.z)
 
 	var eb: Node = get_node_or_null("/root/EventBus")
 	if eb:

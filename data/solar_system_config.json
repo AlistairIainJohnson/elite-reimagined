@@ -7,7 +7,61 @@
     "scoop_min_heat": 0.45,
     "scoop_max_heat": 0.92,
     "fuel_scoop_rate_ly_per_sec": 0.50,
-    "overheat_damage_per_sec": 28.0
+    "overheat_damage_per_sec": 28.0,
+    "rendering": {
+      "surface_radial_segments": 64,
+      "surface_rings": 32,
+      "surface_rotation_speed": 0.015,
+      "corona_scale": 3.4,
+      "corona_intensity": 1.15,
+      "turbulence_speed": 0.14,
+      "granulation_scale": 6.5,
+      "hdr_peak_energy": 2.4
+    },
+    "spectral_order": [
+      "G_yellow",
+      "K_orange",
+      "F_white",
+      "A_blue_white",
+      "M_red"
+    ],
+    "spectral_classes": {
+      "G_yellow": {
+        "color_core": "#FFFDF2",
+        "color_mid": "#FFBC36",
+        "color_dark": "#B83406",
+        "color_corona": "#FF9624",
+        "light_color": "#FFF8E6"
+      },
+      "K_orange": {
+        "color_core": "#FFF1CE",
+        "color_mid": "#FF8A22",
+        "color_dark": "#8F1E04",
+        "color_corona": "#FF6814",
+        "light_color": "#FFE4BE"
+      },
+      "F_white": {
+        "color_core": "#FFFFFF",
+        "color_mid": "#FFEBA8",
+        "color_dark": "#C97E24",
+        "color_corona": "#FFD47A",
+        "light_color": "#FFFDF4"
+      },
+      "A_blue_white": {
+        "color_core": "#F4FBFF",
+        "color_mid": "#8FD0FF",
+        "color_dark": "#2E64C8",
+        "color_corona": "#5EB4FF",
+        "light_color": "#E4F2FF"
+      },
+      "M_red": {
+        "color_core": "#FFE2B4",
+        "color_mid": "#FF5218",
+        "color_dark": "#6E0C02",
+        "color_corona": "#E8340E",
+        "light_color": "#FFD0B8"
+      }
+    }
   },
   "planet": {
     "radius_meters": 3200.0,
@@ -15,7 +69,126 @@
     "atmosphere_height_meters": 450.0,
     "color_ocean": "#0C2440",
     "color_land": "#225528",
-    "color_atmosphere": "#40A8FF"
+    "color_atmosphere": "#40A8FF",
+    "rendering": {
+      "surface_radial_segments": 96,
+      "surface_rings": 48,
+      "cloud_height_ratio": 1.022,
+      "cloud_rotation_speed": 0.013,
+      "surface_rotation_speed": 0.008,
+      "atmosphere_intensity": 0.85,
+      "atmosphere_rim_power": 3.4,
+      "ring_inner_ratio": 1.38,
+      "ring_outer_ratio": 2.05
+    },
+    "economy_biome_map": [
+      "industrial_smog",
+      "industrial_smog",
+      "arid_mineral",
+      "ice_tundra",
+      "oceanic_frontier",
+      "terrestrial_rich",
+      "temperate_agri",
+      "ice_tundra"
+    ],
+    "biomes": {
+      "terrestrial_rich": {
+        "color_deep_ocean": "#071E3D",
+        "color_shallow_ocean": "#145374",
+        "color_land": "#2B6A37",
+        "color_highland": "#7D7844",
+        "color_mountain": "#5B544B",
+        "color_ice": "#CFDCE6",
+        "color_atmosphere": "#42A8FF",
+        "color_sunset": "#E07838",
+        "color_clouds": "#DCE4EC",
+        "color_ring": "#8F8577",
+        "sea_level": 0.48,
+        "cloud_coverage": 0.46,
+        "ice_cap_size": 0.22,
+        "city_lights_scale": 1.0
+      },
+      "temperate_agri": {
+        "color_deep_ocean": "#092542",
+        "color_shallow_ocean": "#1B6B7A",
+        "color_land": "#38783A",
+        "color_highland": "#8C824A",
+        "color_mountain": "#665E52",
+        "color_ice": "#D2DEE8",
+        "color_atmosphere": "#4FB8F8",
+        "color_sunset": "#E6823E",
+        "color_clouds": "#DFE6ED",
+        "color_ring": "#9A8F80",
+        "sea_level": 0.52,
+        "cloud_coverage": 0.50,
+        "ice_cap_size": 0.20,
+        "city_lights_scale": 0.85
+      },
+      "industrial_smog": {
+        "color_deep_ocean": "#121E26",
+        "color_shallow_ocean": "#253A44",
+        "color_land": "#49473D",
+        "color_highland": "#6B5B46",
+        "color_mountain": "#4A433D",
+        "color_ice": "#9BA5AC",
+        "color_atmosphere": "#8F8268",
+        "color_sunset": "#D9662C",
+        "color_clouds": "#9BA19B",
+        "color_ring": "#736B63",
+        "sea_level": 0.42,
+        "cloud_coverage": 0.62,
+        "ice_cap_size": 0.14,
+        "city_lights_scale": 1.45
+      },
+      "arid_mineral": {
+        "color_deep_ocean": "#122B36",
+        "color_shallow_ocean": "#2A5761",
+        "color_land": "#9C643C",
+        "color_highland": "#B58555",
+        "color_mountain": "#6E4732",
+        "color_ice": "#C7CDD1",
+        "color_atmosphere": "#E09C58",
+        "color_sunset": "#EB5F30",
+        "color_clouds": "#D4C6B4",
+        "color_ring": "#AD8A6A",
+        "sea_level": 0.24,
+        "cloud_coverage": 0.22,
+        "ice_cap_size": 0.10,
+        "city_lights_scale": 0.65
+      },
+      "oceanic_frontier": {
+        "color_deep_ocean": "#061C3B",
+        "color_shallow_ocean": "#146685",
+        "color_land": "#286144",
+        "color_highland": "#637552",
+        "color_mountain": "#57585A",
+        "color_ice": "#D0DFEA",
+        "color_atmosphere": "#3EC2FF",
+        "color_sunset": "#DE7F47",
+        "color_clouds": "#DFEAEE",
+        "color_ring": "#7E94A6",
+        "sea_level": 0.66,
+        "cloud_coverage": 0.56,
+        "ice_cap_size": 0.24,
+        "city_lights_scale": 0.60
+      },
+      "ice_tundra": {
+        "color_deep_ocean": "#0B243B",
+        "color_shallow_ocean": "#25506E",
+        "color_land": "#596D75",
+        "color_highland": "#87979E",
+        "color_mountain": "#5A626A",
+        "color_ice": "#D5E2EC",
+        "color_atmosphere": "#6CC6FF",
+        "color_sunset": "#D98A62",
+        "color_clouds": "#D5DFE8",
+        "color_ring": "#9DB2C4",
+        "sea_level": 0.45,
+        "cloud_coverage": 0.42,
+        "ice_cap_size": 0.55,
+        "city_lights_scale": 0.45
+      }
+    }
   },
   "witchspace": {
     "misjump_chance": 0.05,
@@ -34,5 +207,13 @@
     "transit_duration_sec": 4.5,
     "warp_fov": 82.0,
     "warp_stardust_multiplier": 35.0
+  },
+  "in_system_jump": {
+    "jump_distance_meters": 1200.0,
+    "ship_mass_lock_meters": 1200.0,
+    "station_mass_lock_meters": 1800.0,
+    "sun_mass_lock_buffer_meters": 2500.0,
+    "planet_mass_lock_buffer_meters": 1200.0,
+    "dodo_min_tech_level": 9
   }
 }
