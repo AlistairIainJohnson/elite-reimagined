@@ -1,0 +1,73 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Set up Godot 4.7.2
+        env:
+          GODOT_VERSION: "4.7.2-stable"
+          GODOT_TEMPLATES_DIR: "4.7.2.stable"
+        run: |
+          mkdir -p ~/.config/godot
+          mkdir -p ~/.local/share/godot/export_templates/${GODOT_TEMPLATES_DIR}
+
+          echo "==> Downloading Godot ${GODOT_VERSION} Linux binary..."
+          wget -q https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_linux.x86_64.zip || \
+          wget -q https://downloads.tuxfamily.org/godotengine/4.7.2/Godot_v${GODOT_VERSION}_linux.x86_64.zip
+          unzip -q Godot_v${GODOT_VERSION}_linux.x86_64.zip
+          sudo mv Godot_v${GODOT_VERSION}_linux.x86_64 /usr/local/bin/godot
+          sudo chmod +x /usr/local/bin/godot
+          rm -f Godot_v${GODOT_VERSION}_linux.x86_64.zip
+
+          echo "==> Downloading Godot ${GODOT_VERSION} Export Templates..."
+          wget -q https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz || \
+          wget -q https://downloads.tuxfamily.org/godotengine/4.7.2/Godot_v${GODOT_VERSION}_export_templates.tpz
+          unzip -q Godot_v${GODOT_VERSION}_export_templates.tpz
+          mv templates/* ~/.local/share/godot/export_templates/${GODOT_TEMPLATES_DIR}/
+          rm -f Godot_v${GODOT_VERSION}_export_templates.tpz
+
+          echo "==> Godot version check:"
+          godot --version
+
+      - name: Import Godot Project Assets
+        run: |
+          godot --headless --path . --import
+
+      - name: Export Web Build
+        run: |
+          mkdir -p build/web
+          godot --headless --path . --export-release "Web" build/web/index.html
+          touch build/web/.nojekyll
+
+      - name: Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
