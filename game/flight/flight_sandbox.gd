@@ -20,6 +20,7 @@ var _nav_buoy_pbr: Node3D = null
 var _nav_buoy_wireframe: MeshInstance3D = null
 var sun: SpaceSun = null
 var planet: SpacePlanet = null
+var settings_menu: SettingsMenu = null
 
 var launch_sequence_active: bool = false
 var _launch_clearance_timer: float = 0.0
@@ -138,6 +139,16 @@ func _ready() -> void:
 			eb.wireframe_mode_toggled.connect(_apply_starscape_visibility)
 
 	_apply_starscape_visibility(ustate.classic_wireframe_mode if ustate != null else false)
+
+	KeybindingsManager.ensure_initialized()
+	settings_menu = preload("res://game/ui/settings_menu.tscn").instantiate() as SettingsMenu
+	settings_menu.visible = false
+	settings_menu.closed.connect(_on_settings_menu_closed)
+	var c_canvas: Node = get_node_or_null("CockpitCanvas")
+	if c_canvas:
+		c_canvas.add_child(settings_menu)
+	else:
+		add_child(settings_menu)
 
 	nav_chart = InflightNavChart.new()
 	nav_chart.name = "InflightNavChart"
@@ -505,7 +516,16 @@ func _on_nav_target_selected(sys_data: Dictionary) -> void:
 		md.play_sfx("docking_chime")
 
 
+func _on_settings_menu_closed() -> void:
+	if player != null and (cockpit_hud == null or not cockpit_hud.is_destroyed):
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		player.controls_locked = false
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if settings_menu != null and settings_menu.visible:
+		return
+
 	if cockpit_hud != null and cockpit_hud.is_destroyed:
 		if event is InputEventKey and event.pressed and not event.echo:
 			if event.physical_keycode == KEY_R:
@@ -520,6 +540,17 @@ func _unhandled_input(event: InputEvent) -> void:
 				return
 			elif event.physical_keycode == KEY_ESCAPE:
 				get_tree().change_scene_to_file("res://game/ui/title_shell.tscn")
+				return
+
+	# In-Flight Settings Menu Toggle ('F1' or 'ESC' when nav chart closed)
+	if event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode == KEY_F1 or (event.physical_keycode == KEY_ESCAPE and (nav_chart == null or not nav_chart.is_open())):
+			if settings_menu != null:
+				settings_menu.show_menu()
+				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+				if player != null:
+					player.controls_locked = true
+				get_viewport().set_input_as_handled()
 				return
 
 	# In-Flight Navigation Charts ('5' / 'N' / F6 = Short-Range, '6' / F7 = Galactic)
@@ -559,16 +590,16 @@ func _unhandled_input(event: InputEvent) -> void:
 			nav_chart.open_chart(1)
 			return
 
-	# In-System Jump Drive ('J' key — blocked by mass-lock)
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_J:
+	# In-System Jump Drive (in_system_jump / 'J' key — blocked by mass-lock)
+	if (InputMap.has_action("in_system_jump") and event.is_action_pressed("in_system_jump")) or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_J):
 		trigger_in_system_jump()
 
 	# Hyperspace Jump Key ('H' / hyperspace_jump)
-	elif event.is_action_pressed("hyperspace_jump") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_H):
+	elif (InputMap.has_action("hyperspace_jump") and event.is_action_pressed("hyperspace_jump")) or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_H):
 		_trigger_hyperspace_jump()
 
 	# Space Compass Mode Cycle Key ('\' or 'U')
-	elif event.is_action_pressed("cycle_compass") or (event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode == KEY_BACKSLASH or event.physical_keycode == KEY_U)):
+	elif (InputMap.has_action("cycle_compass") and event.is_action_pressed("cycle_compass")) or (event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode == KEY_BACKSLASH or event.physical_keycode == KEY_U)):
 		if cockpit_hud != null:
 			cockpit_hud.cycle_compass_target()
 
@@ -581,7 +612,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_trigger_witchspace_ambush()
 
 	# Galactic Hyperdrive Jump ('G')
-	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_G:
+	elif (InputMap.has_action("galactic_jump") and event.is_action_pressed("galactic_jump")) or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_G):
 		_trigger_galactic_jump()
 
 

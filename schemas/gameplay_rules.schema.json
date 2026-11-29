@@ -34,6 +34,22 @@
         "legal_decay_per_jump": { "type": "integer", "minimum": 0 }
       },
       "additionalProperties": false
+    },
+    "easy_mode": {
+      "type": "object",
+      "required": [
+        "incoming_damage_multiplier",
+        "station_speed_limit_multiplier",
+        "docking_speed_multiplier",
+        "bonus_cash_grant"
+      ],
+      "properties": {
+        "incoming_damage_multiplier": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "station_speed_limit_multiplier": { "type": "number", "minimum": 1.0 },
+        "docking_speed_multiplier": { "type": "number", "minimum": 1.0 },
+        "bonus_cash_grant": { "type": "number", "minimum": 0.0 }
+      },
+      "additionalProperties": false
     }
   }
 }

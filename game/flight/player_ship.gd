@@ -95,7 +95,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		set_view(FlightController.CockpitView.RIGHT)
 
 	# Flight Mode Toggle ('M' key)
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_M:
+	if event.is_action_pressed("toggle_flight_mode") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_M):
 		toggle_flight_mode()
 
 	# ECM Toggle ('E' key)
@@ -103,7 +103,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		trigger_ecm()
 
 	# Energy Bomb ('TAB' key)
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_TAB:
+	if event.is_action_pressed("energy_bomb") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_TAB):
 		trigger_energy_bomb()
 
 	# Laser Firing: Left Mouse Button or 'F' key (never Spacebar which is throttle up, and never 'A' key which is steer left)
@@ -123,11 +123,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			arm_missile()
 		else:
 			fire_missile()
-	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_X:
+	elif event.is_action_pressed("missile_unarm") or (event is InputEventKey and event.pressed and not event.echo and (event.physical_keycode == KEY_X or event.physical_keycode == KEY_U)):
 		unarm_missile()
-	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_P:
+	elif event.is_action_pressed("escape_pod") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_P):
 		eject_escape_pod(true)
-	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_B:
+	elif event.is_action_pressed("jettison_cargo") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_B):
 		jettison_cargo()
 
 
@@ -434,6 +434,10 @@ func fire_missile() -> void:
 
 
 func take_damage(amount: float, from_dir: Vector3 = Vector3.ZERO) -> void:
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	if ustate != null:
+		amount *= ustate.get_incoming_damage_multiplier()
+
 	var is_front_hit: bool = true
 	if from_dir.length_squared() > 0.01:
 		var ship_fwd: Vector3 = -global_transform.basis.z

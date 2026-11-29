@@ -12,6 +12,8 @@ extends Control
 @onready var label_header_rank: Label = $Header/Margin/HBox/RankLabel
 @onready var label_header_legal: Label = $Header/Margin/HBox/LegalLabel
 
+var settings_menu: SettingsMenu = null
+
 @onready var tab_container: TabContainer = $Body/TabContainer
 @onready var status_panel: Control = $Body/TabContainer/Status
 @onready var market_panel: Control = $Body/TabContainer/Market
@@ -59,6 +61,8 @@ func _ready() -> void:
 	var eb: Node = get_node_or_null("/root/EventBus")
 	if eb:
 		eb.player_docked.emit(state.current_system_index)
+		if eb.has_signal("credits_changed"):
+			eb.credits_changed.connect(func(_val: float): refresh_header())
 
 	# Connect chart signals
 	if short_chart:
@@ -120,6 +124,12 @@ func _ready() -> void:
 
 	refresh_all()
 
+	KeybindingsManager.ensure_initialized()
+	settings_menu = preload("res://game/ui/settings_menu.tscn").instantiate() as SettingsMenu
+	settings_menu.visible = false
+	settings_menu.closed.connect(refresh_all)
+	add_child(settings_menu)
+
 func roll_market_random() -> void:
 	# 8-bit random byte generated on entering/docking in a system
 	market_rnd = randi() % 256
@@ -128,8 +138,15 @@ func roll_market_random() -> void:
 		state.init_station_market(econ_idx, market_rnd)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if settings_menu != null and settings_menu.visible:
+		return
+
 	if event is InputEventKey and event.pressed and not event.echo:
 		match event.physical_keycode:
+			KEY_F1, KEY_O:
+				if settings_menu != null:
+					settings_menu.show_menu()
+					get_viewport().set_input_as_handled()
 			KEY_1: tab_container.current_tab = 0
 			KEY_2: tab_container.current_tab = 1
 			KEY_3: tab_container.current_tab = 2
@@ -138,7 +155,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_6: tab_container.current_tab = 5
 			KEY_7: tab_container.current_tab = 6
 			KEY_H: _on_hangar_pressed()
-			KEY_ESCAPE: get_tree().change_scene_to_file("res://game/ui/title_shell.tscn")
+			KEY_ESCAPE:
+				if settings_menu != null and settings_menu.visible:
+					settings_menu.hide_menu()
+				else:
+					get_tree().change_scene_to_file("res://game/ui/title_shell.tscn")
 			KEY_SPACE:
 				if tab_container.current_tab != 1:  # Not while typing in market
 					_on_launch_pressed()
@@ -531,6 +552,8 @@ func _on_jump_pressed() -> void:
 	var eb: Node = get_node_or_null("/root/EventBus")
 	if eb:
 		eb.player_docked.emit(state.current_system_index)
+		if eb.has_signal("credits_changed"):
+			eb.credits_changed.connect(func(_val: float): refresh_header())
 		eb.hyperspace_jumped.emit(from_idx, state.current_system_index)
 		eb.system_changed.emit(state.current_galaxy, state.current_system_index)
 

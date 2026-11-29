@@ -68,6 +68,9 @@ func _check_speed_limit(delta: float) -> void:
 	var fp: Dictionary = rules.get("flight_physics", {})
 	var safe_radius: float = float(fp.get("safe_zone_radius_meters", 5000.0))
 	var speed_limit: float = float(fp.get("safe_zone_speed_limit_mps", 35.0))
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	if ustate != null:
+		speed_limit *= ustate.get_station_speed_multiplier()
 	var grace_sec: float = float(fp.get("speeding_grace_seconds", 5.0))
 	var deescalate_sec: float = float(fp.get("speeding_deescalate_seconds", 3.0))
 

@@ -1,0 +1,267 @@
+{
+  "categories": [
+    { "id": "flight", "name": "Flight & Maneuvering" },
+    { "id": "weapons", "name": "Weapons & Defense" },
+    { "id": "navigation", "name": "Navigation & Systems" },
+    { "id": "views", "name": "Cockpit Views & Charts" },
+    { "id": "station", "name": "Station Consoles" }
+  ],
+  "actions": [
+    {
+      "id": "pitch_up",
+      "category": "flight",
+      "label": "Pitch Up (Climb)",
+      "description": "Pitch ship nose upward",
+      "default_key": "S",
+      "alt_keys": ["Down"]
+    },
+    {
+      "id": "pitch_down",
+      "category": "flight",
+      "label": "Pitch Down (Dive)",
+      "description": "Pitch ship nose downward",
+      "default_key": "X",
+      "alt_keys": ["W", "Up"]
+    },
+    {
+      "id": "roll_left",
+      "category": "flight",
+      "label": "Roll Left (Bank Left)",
+      "description": "Roll counter-clockwise",
+      "default_key": "Comma",
+      "alt_keys": ["A", "Left"]
+    },
+    {
+      "id": "roll_right",
+      "category": "flight",
+      "label": "Roll Right (Bank Right)",
+      "description": "Roll clockwise",
+      "default_key": "Period",
+      "alt_keys": ["D", "Right"]
+    },
+    {
+      "id": "yaw_left",
+      "category": "flight",
+      "label": "Yaw Left (Rudder Left)",
+      "description": "Turn nose left horizontally",
+      "default_key": "Q",
+      "alt_keys": []
+    },
+    {
+      "id": "yaw_right",
+      "category": "flight",
+      "label": "Yaw Right (Rudder Right)",
+      "description": "Turn nose right horizontally",
+      "default_key": "E",
+      "alt_keys": []
+    },
+    {
+      "id": "throttle_up",
+      "category": "flight",
+      "label": "Throttle Up (Accelerate)",
+      "description": "Increase engine forward velocity",
+      "default_key": "Space",
+      "alt_keys": []
+    },
+    {
+      "id": "throttle_down",
+      "category": "flight",
+      "label": "Throttle Down (Decelerate)",
+      "description": "Decrease engine forward velocity",
+      "default_key": "Slash",
+      "alt_keys": []
+    },
+    {
+      "id": "toggle_flight_mode",
+      "category": "flight",
+      "label": "Toggle Flight Mode",
+      "description": "Switch between Modern Arcade-Sim and Classic 1984 flight",
+      "default_key": "M",
+      "alt_keys": []
+    },
+    {
+      "id": "fire_laser",
+      "category": "weapons",
+      "label": "Fire Laser / Weapon",
+      "description": "Discharge primary mounted laser",
+      "default_key": "F",
+      "alt_keys": []
+    },
+    {
+      "id": "missile_fire",
+      "category": "weapons",
+      "label": "Arm / Fire Missile",
+      "description": "Lock on target or launch armed guided missile",
+      "default_key": "T",
+      "alt_keys": []
+    },
+    {
+      "id": "missile_unarm",
+      "category": "weapons",
+      "label": "Unarm Missile",
+      "description": "Disarm locked missile seeker",
+      "default_key": "U",
+      "alt_keys": ["X"]
+    },
+    {
+      "id": "ecm_cycle",
+      "category": "weapons",
+      "label": "Activate ECM Pulse",
+      "description": "Emit electronic countermeasure pulse to detonate missiles",
+      "default_key": "E",
+      "alt_keys": []
+    },
+    {
+      "id": "energy_bomb",
+      "category": "weapons",
+      "label": "Deploy Energy Bomb",
+      "description": "Detonate tactical smart energy bomb",
+      "default_key": "Tab",
+      "alt_keys": []
+    },
+    {
+      "id": "escape_pod",
+      "category": "weapons",
+      "label": "Eject Escape Pod",
+      "description": "Abandon damaged vessel via emergency escape pod",
+      "default_key": "P",
+      "alt_keys": []
+    },
+    {
+      "id": "jettison_cargo",
+      "category": "weapons",
+      "label": "Jettison Cargo Canister",
+      "description": "Eject cargo from hold into space",
+      "default_key": "B",
+      "alt_keys": []
+    },
+    {
+      "id": "in_system_jump",
+      "category": "navigation",
+      "label": "In-System Jump Drive",
+      "description": "Execute 1.2km fast sublight forward jump",
+      "default_key": "J",
+      "alt_keys": []
+    },
+    {
+      "id": "hyperspace_jump",
+      "category": "navigation",
+      "label": "Hyperspace Jump Drive",
+      "description": "Initiate interstellar hyperspace transit to target system",
+      "default_key": "H",
+      "alt_keys": []
+    },
+    {
+      "id": "galactic_jump",
+      "category": "navigation",
+      "label": "Galactic Hyperdrive Jump",
+      "description": "Jump to next galaxy in 8-galaxy loop",
+      "default_key": "G",
+      "alt_keys": []
+    },
+    {
+      "id": "cycle_compass",
+      "category": "navigation",
+      "label": "Cycle Space Compass Target",
+      "description": "Cycle between Station, Planet, Sun, and Buoy",
+      "default_key": "BackSlash",
+      "alt_keys": ["U"]
+    },
+    {
+      "id": "docking_computer",
+      "category": "navigation",
+      "label": "Engage Docking Autopilot",
+      "description": "Engage station docking computer roll and flight guidance",
+      "default_key": "C",
+      "alt_keys": []
+    },
+    {
+      "id": "toggle_wireframe",
+      "category": "navigation",
+      "label": "Toggle Retro Wireframe",
+      "description": "Switch between modern PBR and 1984 wireframe mode",
+      "default_key": "V",
+      "alt_keys": ["O"]
+    },
+    {
+      "id": "view_front",
+      "category": "views",
+      "label": "Cockpit View: Forward",
+      "description": "Look forward through forward viewport",
+      "default_key": "1",
+      "alt_keys": []
+    },
+    {
+      "id": "view_rear",
+      "category": "views",
+      "label": "Cockpit View: Aft (Rear)",
+      "description": "Look aft through rear viewport",
+      "default_key": "2",
+      "alt_keys": []
+    },
+    {
+      "id": "view_left",
+      "category": "views",
+      "label": "Cockpit View: Port (Left)",
+      "description": "Look through port viewport",
+      "default_key": "3",
+      "alt_keys": []
+    },
+    {
+      "id": "view_right",
+      "category": "views",
+      "label": "Cockpit View: Starboard (Right)",
+      "description": "Look through starboard viewport",
+      "default_key": "4",
+      "alt_keys": []
+    },
+    {
+      "id": "chart_short",
+      "category": "views",
+      "label": "Short-Range Navigation Chart",
+      "description": "Open local 7.0 LY short-range navigation chart",
+      "default_key": "5",
+      "alt_keys": ["F6", "N"]
+    },
+    {
+      "id": "chart_long",
+      "category": "views",
+      "label": "Galactic Long-Range Chart",
+      "description": "Open full galactic star system chart",
+      "default_key": "6",
+      "alt_keys": ["F7"]
+    },
+    {
+      "id": "market_prices",
+      "category": "station",
+      "label": "Station: Commodity Market",
+      "description": "Open commodity market trading console",
+      "default_key": "7",
+      "alt_keys": []
+    },
+    {
+      "id": "system_data",
+      "category": "station",
+      "label": "Station: Local System Data",
+      "description": "Display system information and economy",
+      "default_key": "8",
+      "alt_keys": []
+    },
+    {
+      "id": "ship_status",
+      "category": "station",
+      "label": "Station: Commander Status",
+      "description": "Review commander ranking, credits, and inventory",
+      "default_key": "9",
+      "alt_keys": []
+    },
+    {
+      "id": "equip_ship",
+      "category": "station",
+      "label": "Station: Outfitting & Equipment",
+      "description": "Open ship upgrade and equipment outfitter",
+      "default_key": "0",
+      "alt_keys": []
+    }
+  ]
+}

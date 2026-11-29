@@ -6,7 +6,7 @@ extends Node3D
 ## settings modal with audio buses, and live dependencies/credits viewer.
 
 @onready var logo_visual: ShipVisual = $LogoAnchor/ShipVisual
-@onready var settings_modal: PanelContainer = $Canvas/SettingsModal
+@onready var settings_menu: SettingsMenu = $Canvas/SettingsMenu
 @onready var credits_modal: PanelContainer = $Canvas/CreditsModal
 @onready var credits_text_edit: RichTextLabel = $Canvas/CreditsModal/VBox/CreditsText
 
@@ -18,14 +18,6 @@ extends Node3D
 @onready var btn_settings: Button = $Canvas/MenuPanel/VBox/BtnSettings
 @onready var btn_credits: Button = $Canvas/MenuPanel/VBox/BtnCredits
 @onready var btn_quit: Button = $Canvas/MenuPanel/VBox/BtnQuit
-
-# Settings Controls
-@onready var check_classic_mode: CheckBox = $Canvas/SettingsModal/VBox/HBoxMode/CheckClassic
-@onready var check_wireframe: CheckBox = $Canvas/SettingsModal/VBox/HBoxWire/CheckWireframe
-@onready var slider_master: HSlider = $Canvas/SettingsModal/VBox/GridAudio/SliderMaster
-@onready var slider_music: HSlider = $Canvas/SettingsModal/VBox/GridAudio/SliderMusic
-@onready var slider_sfx: HSlider = $Canvas/SettingsModal/VBox/GridAudio/SliderSFX
-@onready var btn_close_settings: Button = $Canvas/SettingsModal/VBox/BtnCloseSettings
 @onready var btn_close_credits: Button = $Canvas/CreditsModal/VBox/BtnCloseCredits
 
 
@@ -83,48 +75,20 @@ func _setup_button_signals() -> void:
 	if btn_hangar:
 		btn_hangar.pressed.connect(_on_hangar_pressed)
 	if btn_settings:
-		btn_settings.pressed.connect(func(): settings_modal.visible = true)
+		btn_settings.pressed.connect(func():
+			if settings_menu != null: settings_menu.show_menu()
+		)
 	if btn_credits:
 		btn_credits.pressed.connect(func(): credits_modal.visible = true)
 	if btn_quit:
 		btn_quit.pressed.connect(func(): get_tree().quit())
 
-	if btn_close_settings:
-		btn_close_settings.pressed.connect(func(): settings_modal.visible = false)
 	if btn_close_credits:
 		btn_close_credits.pressed.connect(func(): credits_modal.visible = false)
 
 
 func _setup_settings() -> void:
-	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
-	if ustate != null:
-		if check_classic_mode:
-			check_classic_mode.button_pressed = ustate.classic_1984_mode
-			check_classic_mode.toggled.connect(func(val: bool): ustate.classic_1984_mode = val)
-		if check_wireframe:
-			check_wireframe.button_pressed = ustate.classic_wireframe_mode
-			check_wireframe.toggled.connect(func(val: bool):
-				ustate.classic_wireframe_mode = val
-				var eb: Node = get_node_or_null("/root/EventBus")
-				if eb != null and eb.has_signal("wireframe_mode_toggled"):
-					eb.wireframe_mode_toggled.emit(val)
-			)
-
-	# Audio Volume Sliders
-	_wire_bus_slider(slider_master, "Master")
-	_wire_bus_slider(slider_music, "Music")
-	_wire_bus_slider(slider_sfx, "SFX")
-
-
-func _wire_bus_slider(slider: HSlider, bus_name: String) -> void:
-	if slider == null:
-		return
-	var bus_idx := AudioServer.get_bus_index(bus_name)
-	if bus_idx >= 0:
-		slider.value = db_to_linear(AudioServer.get_bus_volume_db(bus_idx))
-		slider.value_changed.connect(func(val: float):
-			AudioServer.set_bus_volume_db(bus_idx, linear_to_db(clampf(val, 0.001, 1.0)))
-		)
+	pass
 
 
 func _load_credits() -> void:
@@ -189,19 +153,21 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_2: _on_continue_pressed()
 			KEY_3: _on_training_pressed()
 			KEY_4: _on_hangar_pressed()
-			KEY_5: settings_modal.visible = not settings_modal.visible
+			KEY_5:
+				if settings_menu != null:
+					if settings_menu.visible: settings_menu.hide_menu()
+					else: settings_menu.show_menu()
 			KEY_6: credits_modal.visible = not credits_modal.visible
 			KEY_7: get_tree().quit()
 			KEY_V, KEY_O:
 				var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
 				if ustate != null:
 					ustate.classic_wireframe_mode = not ustate.classic_wireframe_mode
-					if check_wireframe != null:
-						check_wireframe.button_pressed = ustate.classic_wireframe_mode
 					var eb: Node = get_node_or_null("/root/EventBus")
 					if eb != null and eb.has_signal("wireframe_mode_toggled"):
 						eb.wireframe_mode_toggled.emit(ustate.classic_wireframe_mode)
 			KEY_ESCAPE:
-				if settings_modal.visible or credits_modal.visible:
-					settings_modal.visible = false
+				if settings_menu != null and settings_menu.visible:
+					settings_menu.hide_menu()
+				elif credits_modal != null and credits_modal.visible:
 					credits_modal.visible = false

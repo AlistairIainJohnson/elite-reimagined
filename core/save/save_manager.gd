@@ -39,7 +39,10 @@ static func save_game(slot_id: String, state: UniverseStateNode) -> bool:
 		"settings": {
 			"classic_1984_mode": state.classic_1984_mode,
 			"classic_wireframe_mode": state.classic_wireframe_mode,
-			"expanded_equipment_enabled": state.expanded_equipment_enabled
+			"expanded_equipment_enabled": state.expanded_equipment_enabled,
+			"easy_mode_enabled": state.easy_mode_enabled,
+			"easy_damage_reduction_enabled": state.easy_damage_reduction_enabled,
+			"easy_station_speed_enabled": state.easy_station_speed_enabled
 		}
 	}
 
@@ -87,6 +90,9 @@ static func load_game(slot_id: String, state: UniverseStateNode) -> bool:
 	state.classic_1984_mode = bool(settings.get("classic_1984_mode", false))
 	state.classic_wireframe_mode = bool(settings.get("classic_wireframe_mode", false))
 	state.expanded_equipment_enabled = bool(settings.get("expanded_equipment_enabled", true))
+	state.easy_mode_enabled = bool(settings.get("easy_mode_enabled", false))
+	state.easy_damage_reduction_enabled = bool(settings.get("easy_damage_reduction_enabled", true))
+	state.easy_station_speed_enabled = bool(settings.get("easy_station_speed_enabled", true))
 
 	state.refresh_galaxy_data()
 

@@ -26,6 +26,42 @@ var classic_1984_mode: bool = false
 var classic_wireframe_mode: bool = false
 var expanded_equipment_enabled: bool = true
 
+# Easy Mode Toggles
+var easy_mode_enabled: bool = false
+var easy_damage_reduction_enabled: bool = true
+var easy_station_speed_enabled: bool = true
+
+
+func grant_easy_mode_cash() -> void:
+	var rules: Dictionary = GameData.get_easy_mode_rules()
+	var cash_grant: float = float(rules.get("bonus_cash_grant", 100000.0))
+	credits = maxf(credits, cash_grant)
+	var eb: Node = get_node_or_null("/root/EventBus")
+	if eb != null and eb.has_signal("credits_changed"):
+		eb.credits_changed.emit(credits)
+
+
+func get_incoming_damage_multiplier() -> float:
+	if easy_mode_enabled and easy_damage_reduction_enabled:
+		var rules: Dictionary = GameData.get_easy_mode_rules()
+		return float(rules.get("incoming_damage_multiplier", 0.5))
+	return 1.0
+
+
+func get_station_speed_multiplier() -> float:
+	if easy_mode_enabled and easy_station_speed_enabled:
+		var rules: Dictionary = GameData.get_easy_mode_rules()
+		return float(rules.get("station_speed_limit_multiplier", 2.0))
+	return 1.0
+
+
+func get_docking_speed_multiplier() -> float:
+	if easy_mode_enabled and easy_station_speed_enabled:
+		var rules: Dictionary = GameData.get_easy_mode_rules()
+		return float(rules.get("docking_speed_multiplier", 2.0))
+	return 1.0
+
+
 func _ready() -> void:
 	reset_to_default_commander()
 	refresh_galaxy_data()

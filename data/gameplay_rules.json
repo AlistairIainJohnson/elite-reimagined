@@ -62,5 +62,11 @@
     "station_collision_fatal_speed_mps": 25.0,
     "station_collision_base_damage": 35.0,
     "legal_decay_per_jump": 1
+  },
+  "easy_mode": {
+    "incoming_damage_multiplier": 0.5,
+    "station_speed_limit_multiplier": 2.0,
+    "docking_speed_multiplier": 2.0,
+    "bonus_cash_grant": 100000.0
   }
 }

@@ -82,6 +82,11 @@ func _load_config() -> void:
 	tunnel_depth = float(cfg.get("tunnel_depth", tunnel_depth))
 	max_docking_speed = float(cfg.get("max_docking_speed", max_docking_speed))
 	docking_caution_speed = float(cfg.get("docking_caution_speed", docking_caution_speed))
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	if ustate != null:
+		var dock_mult: float = ustate.get_docking_speed_multiplier()
+		max_docking_speed *= dock_mult
+		docking_caution_speed *= dock_mult
 	max_angle_tolerance_classic_deg = float(cfg.get("max_angle_tolerance_classic_deg", max_angle_tolerance_classic_deg))
 	max_angle_tolerance_arcade_deg = float(cfg.get("max_angle_tolerance_arcade_deg", max_angle_tolerance_arcade_deg))
 	max_roll_tolerance_classic_deg = float(cfg.get("max_roll_tolerance_classic_deg", max_roll_tolerance_classic_deg))
@@ -412,6 +417,9 @@ func _handle_collision(reason: String) -> void:
 
 	var kill_rules: Dictionary = GameData.get_gameplay_rules().get("kill_rules", {})
 	var fatal_spd: float = float(kill_rules.get("station_collision_fatal_speed_mps", 25.0))
+	var ustate_coll: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	if ustate_coll != null:
+		fatal_spd *= ustate_coll.get_station_speed_multiplier()
 	var base_dmg: float = float(kill_rules.get("station_collision_base_damage", 35.0))
 	var dmg: float = 250.0 if pre_speed >= fatal_spd else base_dmg
 	if player_node != null and player_node.has_method("take_damage"):

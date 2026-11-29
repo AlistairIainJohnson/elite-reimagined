@@ -1,8 +1,9 @@
-[gd_scene load_steps=5 format=3 uid="uid://titleshell01"]
+[gd_scene load_steps=6 format=3 uid="uid://titleshell01"]
 
 [ext_resource type="Script" path="res://game/ui/title_shell.gd" id="1_title"]
 [ext_resource type="Environment" path="res://game/space/starscape_environment.tres" id="2_env"]
 [ext_resource type="Script" path="res://game/ships/ship_visual.gd" id="3_visual"]
+[ext_resource type="PackedScene" uid="uid://settingsmenu01" path="res://game/ui/settings_menu.tscn" id="4_settings"]
 
 [node name="TitleShell" type="Node3D"]
 script = ExtResource("1_title")
@@ -107,84 +108,8 @@ layout_mode = 2
 text = "[7] QUIT SIMULATOR"
 alignment = 0
 
-[node name="SettingsModal" type="PanelContainer" parent="Canvas"]
+[node name="SettingsMenu" parent="Canvas" instance=ExtResource("4_settings")]
 visible = false
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -260.0
-offset_top = -200.0
-offset_right = 260.0
-offset_bottom = 200.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="VBox" type="VBoxContainer" parent="Canvas/SettingsModal"]
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="Title" type="Label" parent="Canvas/SettingsModal/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.25, 0.85, 1, 1)
-theme_override_font_sizes/font_size = 18
-text = "SIMULATION SETTINGS"
-
-[node name="HBoxMode" type="HBoxContainer" parent="Canvas/SettingsModal/VBox"]
-layout_mode = 2
-
-[node name="CheckClassic" type="CheckBox" parent="Canvas/SettingsModal/VBox/HBoxMode"]
-layout_mode = 2
-text = "CLASSIC 1984 MODE (PITCH/ROLL ONLY, STRICT BBC TOLERANCES)"
-
-[node name="HBoxWire" type="HBoxContainer" parent="Canvas/SettingsModal/VBox"]
-layout_mode = 2
-
-[node name="CheckWireframe" type="CheckBox" parent="Canvas/SettingsModal/VBox/HBoxWire"]
-layout_mode = 2
-text = "CLASSIC WIREFRAME RENDERER (GL_LINES)"
-
-[node name="GridAudio" type="GridContainer" parent="Canvas/SettingsModal/VBox"]
-layout_mode = 2
-columns = 2
-
-[node name="LblMaster" type="Label" parent="Canvas/SettingsModal/VBox/GridAudio"]
-layout_mode = 2
-text = "Master Volume:"
-
-[node name="SliderMaster" type="HSlider" parent="Canvas/SettingsModal/VBox/GridAudio"]
-layout_mode = 2
-size_flags_horizontal = 3
-max_value = 1.0
-step = 0.05
-value = 1.0
-
-[node name="LblMusic" type="Label" parent="Canvas/SettingsModal/VBox/GridAudio"]
-layout_mode = 2
-text = "Music Volume:"
-
-[node name="SliderMusic" type="HSlider" parent="Canvas/SettingsModal/VBox/GridAudio"]
-layout_mode = 2
-size_flags_horizontal = 3
-max_value = 1.0
-step = 0.05
-value = 1.0
-
-[node name="LblSFX" type="Label" parent="Canvas/SettingsModal/VBox/GridAudio"]
-layout_mode = 2
-text = "SFX Volume:"
-
-[node name="SliderSFX" type="HSlider" parent="Canvas/SettingsModal/VBox/GridAudio"]
-layout_mode = 2
-size_flags_horizontal = 3
-max_value = 1.0
-step = 0.05
-value = 1.0
-
-[node name="BtnCloseSettings" type="Button" parent="Canvas/SettingsModal/VBox"]
-layout_mode = 2
-text = "CLOSE SETTINGS [ESC]"
 
 [node name="CreditsModal" type="PanelContainer" parent="Canvas"]
 visible = false
