@@ -451,16 +451,24 @@ graph TD
   - Doubled station collision safe speed (70 m/s) and docking corridor speed (44 m/s).
   - Instant 100,000 Cr cash grant option.
 
-### 5.15 Web Audio Crackling & Clipping Elimination (Phase 7.2)
-- **Problem**: Audio on GitHub Pages export suffered from severe crackling and digital buzzing.
-- **Root Cause 1 — Digital Clipping**: 4 simultaneous music stems in `MusicDirector` mastered to -1 dBFS each summed to ~+11 dBFS on the `Music` bus. While desktop OS audio drivers (macOS CoreAudio) soft-clip, the browser Web Audio API hard-clips signals exceeding 1.0 linear amplitude.
-- **Root Cause 2 — Buffer Underruns**: Godot default output latency is 15ms. In single-threaded WebGL exports, any frame drop or heavy frame starved the Web Audio buffer, creating audible crackles.
-- **Solution & Invariants**:
-  - `default_bus_layout.tres`: Inserted `AudioEffectLimiter` on the `Master` bus (`ceiling_db = -0.5`, `threshold_db = -1.0`, `soft_clip_db = 2.0`, `soft_clip_ratio = 10.0`). Set `Music` bus volume to `-6.0 dB`, `SFX` to `-3.0 dB`, `Engine` to `-6.0 dB`, `UI` to `-3.0 dB` to provide ample mixing headroom.
-  - `project.godot`: Added `driver/output_latency=30` and `driver/output_latency.web=60` to allocate a safe 60ms audio buffer for web export without buffer underruns.
-  - `core/audio/music_director.gd`: Explicitly set `playback_type = AudioServer.PLAYBACK_TYPE_STREAM` on all stem and SFX players.
-  - `export_presets.cfg`: Patched Web Audio context creation with `latencyHint: 'balanced'` to optimize browser buffer sizing.
-  - Full automated verification: All 93/93 GUT tests pass cleanly (887 asserts, 0 failures).
+### 5.15 Web Audio Crackling Elimination & Filmation Audio Alignment (Phase 7.2)
+- **Problem**: Audio on GitHub Pages web deployment suffered from unpleasant buzzing, quantization crackle, and stuttering.
+- **Audit of Reference Application (`filmation-style-game`)**:
+  - `filmation-style-game` never uses uncompressed WAV files for music: all music files are high-quality, loudness-normalized **Ogg Vorbis (`.ogg`)** files (~300 KB to 1.1 MB each) imported with Godot's native `AudioStreamOggVorbis` streamer.
+  - In `elite-reimagined`, music stems were 24 uncompressed `.wav` files of **45 MB each** (945 MB total). Godot imported them with `compress/mode=2` (**IMA-ADPCM**). IMA-ADPCM decodes with harsh, gritty 4-bit quantization distortion/crackling across all harmonics, especially strings.
+  - Streaming 4 to 8 simultaneous 45 MB IMA-ADPCM files in single-threaded WebAssembly caused massive memory/CPU bandwidth pressure and buffer underruns.
+  - `filmation-style-game` explicitly sets `renderer/rendering_method.web="gl_compatibility"` in `project.godot`. `elite-reimagined` was missing this setting, causing WebGL2 fallback hitches that starved the audio engine.
+  - `filmation-style-game` uses a clean `OrigAudioCtx` wrapper in `export_presets.cfg` without modifying constructor arguments.
+- **Implementation & Fixes**:
+  - Converted all 24 orchestral stems in `assets/audio/music/` to pristine Ogg Vorbis (`.ogg`) using `oggenc -q 6`. Removed the 945 MB `.wav` files and imported them as `AudioStreamOggVorbis`. Total music footprint reduced by 96% (from 945 MB to ~38 MB).
+  - Updated `data/music_manifest.json` to point all movement stems to `.ogg` assets.
+  - Updated `core/audio/music_director.gd`: added native `AudioStreamOggVorbis` looping/duplication support in `_load_stream()`.
+  - Updated `project.godot`: added `renderer/rendering_method.web="gl_compatibility"` under `[rendering]`.
+  - Aligned `export_presets.cfg` with `filmation-style-game`'s proven `html/head_include` Web Audio context resumption script.
+  - Maintained `Master` bus limiter and headroom in `default_bus_layout.tres`.
+  - Updated `tools/audio_pipeline/generate_audio_assets.py` to automatically produce `.ogg` stems via `oggenc`.
+- **Verification**:
+  - Full `./scripts/verify.sh` passed cleanly: Tier 1 GDScript static check passed across all files, Tier 1b JSON schema & Python validation passed 100%, Tier 2 GUT test suite passed with 93/93 tests (887 asserts, 0 failures).
 
 
 

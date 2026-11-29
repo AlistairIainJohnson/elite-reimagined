@@ -39,9 +39,6 @@ var _sfx_index: int = 0
 
 
 func _ready() -> void:
-	if OS.has_feature("web"):
-		AudioServer.set("driver/output_latency", 60)
-
 	_manifest = GameData.get_music_manifest()
 	_setup_stem_banks()
 	_setup_sfx_pool()
@@ -128,6 +125,10 @@ func _load_stream(path: String, is_loop: bool = false) -> AudioStream:
 			else:
 				wav.loop_mode = AudioStreamWAV.LOOP_DISABLED
 			stream = wav
+		elif stream is AudioStreamOggVorbis:
+			var ogg: AudioStreamOggVorbis = (stream as AudioStreamOggVorbis).duplicate() as AudioStreamOggVorbis
+			ogg.loop = is_loop
+			stream = ogg
 		_stream_cache[cache_key] = stream
 		return stream
 	return null

@@ -11,6 +11,7 @@ from __future__ import annotations
 import math
 import os
 import pathlib
+import shutil
 import subprocess
 import wave
 from dataclasses import dataclass
@@ -185,7 +186,16 @@ class StemBuilder:
 
         mid_path.unlink(missing_ok=True)
         raw_wav.unlink(missing_ok=True)
-        print(f"  [Rendered] {output_wav.name} ({len(samples)/SAMPLE_RATE:.1f}s)")
+
+        # Encode pristine OGG Vorbis stem if oggenc is available
+        out_ogg = output_wav.with_suffix(".ogg")
+        oggenc = shutil.which("oggenc") or ("/opt/homebrew/bin/oggenc" if pathlib.Path("/opt/homebrew/bin/oggenc").exists() else None)
+        if oggenc:
+            subprocess.run([oggenc, "-Q", "-q", "6", "-o", str(out_ogg), str(output_wav)], check=True)
+            output_wav.unlink(missing_ok=True)
+            print(f"  [Rendered OGG] {out_ogg.name} ({len(samples)/SAMPLE_RATE:.1f}s)")
+        else:
+            print(f"  [Rendered WAV] {output_wav.name} ({len(samples)/SAMPLE_RATE:.1f}s)")
 
 
 # ==============================================================================

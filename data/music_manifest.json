@@ -39,10 +39,10 @@
       "loop": true,
       "crossfade_sec": 2.5,
       "stems": {
-        "strings": "res://assets/audio/music/docked_strings.wav",
-        "winds": "res://assets/audio/music/docked_winds.wav",
-        "brass": "res://assets/audio/music/docked_brass.wav",
-        "percussion": "res://assets/audio/music/docked_percussion.wav"
+        "strings": "res://assets/audio/music/docked_strings.ogg",
+        "winds": "res://assets/audio/music/docked_winds.ogg",
+        "brass": "res://assets/audio/music/docked_brass.ogg",
+        "percussion": "res://assets/audio/music/docked_percussion.ogg"
       },
       "threat_curves": {
         "strings": { "min_db": 0.0, "max_db": 0.0 },
@@ -62,10 +62,10 @@
       "loop": true,
       "crossfade_sec": 3.0,
       "stems": {
-        "strings": "res://assets/audio/music/cruise_strings.wav",
-        "winds": "res://assets/audio/music/cruise_winds.wav",
-        "brass": "res://assets/audio/music/cruise_brass.wav",
-        "percussion": "res://assets/audio/music/cruise_percussion.wav"
+        "strings": "res://assets/audio/music/cruise_strings.ogg",
+        "winds": "res://assets/audio/music/cruise_winds.ogg",
+        "brass": "res://assets/audio/music/cruise_brass.ogg",
+        "percussion": "res://assets/audio/music/cruise_percussion.ogg"
       },
       "threat_curves": {
         "strings": { "min_db": 0.0, "max_db": 0.0 },
@@ -85,10 +85,10 @@
       "loop": true,
       "crossfade_sec": 2.0,
       "stems": {
-        "strings": "res://assets/audio/music/approach_strings.wav",
-        "winds": "res://assets/audio/music/approach_winds.wav",
-        "brass": "res://assets/audio/music/approach_brass.wav",
-        "percussion": "res://assets/audio/music/approach_percussion.wav"
+        "strings": "res://assets/audio/music/approach_strings.ogg",
+        "winds": "res://assets/audio/music/approach_winds.ogg",
+        "brass": "res://assets/audio/music/approach_brass.ogg",
+        "percussion": "res://assets/audio/music/approach_percussion.ogg"
       },
       "threat_curves": {
         "strings": { "min_db": 0.0, "max_db": 0.0 },
@@ -108,10 +108,10 @@
       "loop": true,
       "crossfade_sec": 1.2,
       "stems": {
-        "strings": "res://assets/audio/music/combat_strings.wav",
-        "winds": "res://assets/audio/music/combat_winds.wav",
-        "brass": "res://assets/audio/music/combat_brass.wav",
-        "percussion": "res://assets/audio/music/combat_percussion.wav"
+        "strings": "res://assets/audio/music/combat_strings.ogg",
+        "winds": "res://assets/audio/music/combat_winds.ogg",
+        "brass": "res://assets/audio/music/combat_brass.ogg",
+        "percussion": "res://assets/audio/music/combat_percussion.ogg"
       },
       "threat_curves": {
         "strings": { "min_db": -3.0, "max_db": 0.0 },
@@ -131,10 +131,10 @@
       "loop": true,
       "crossfade_sec": 1.5,
       "stems": {
-        "strings": "res://assets/audio/music/thargoid_strings.wav",
-        "winds": "res://assets/audio/music/thargoid_winds.wav",
-        "brass": "res://assets/audio/music/thargoid_brass.wav",
-        "percussion": "res://assets/audio/music/thargoid_percussion.wav"
+        "strings": "res://assets/audio/music/thargoid_strings.ogg",
+        "winds": "res://assets/audio/music/thargoid_winds.ogg",
+        "brass": "res://assets/audio/music/thargoid_brass.ogg",
+        "percussion": "res://assets/audio/music/thargoid_percussion.ogg"
       },
       "threat_curves": {
         "strings": { "min_db": -2.0, "max_db": 0.0 },
@@ -154,10 +154,10 @@
       "loop": true,
       "crossfade_sec": 1.0,
       "stems": {
-        "strings": "res://assets/audio/music/hyperspace_strings.wav",
-        "winds": "res://assets/audio/music/hyperspace_winds.wav",
-        "brass": "res://assets/audio/music/hyperspace_brass.wav",
-        "percussion": "res://assets/audio/music/hyperspace_percussion.wav"
+        "strings": "res://assets/audio/music/hyperspace_strings.ogg",
+        "winds": "res://assets/audio/music/hyperspace_winds.ogg",
+        "brass": "res://assets/audio/music/hyperspace_brass.ogg",
+        "percussion": "res://assets/audio/music/hyperspace_percussion.ogg"
       },
       "threat_curves": {
         "strings": { "min_db": -2.0, "max_db": 0.0 },
