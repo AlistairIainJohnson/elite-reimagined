@@ -39,6 +39,9 @@ var _sfx_index: int = 0
 
 
 func _ready() -> void:
+	if OS.has_feature("web"):
+		AudioServer.set("driver/output_latency", 60)
+
 	_manifest = GameData.get_music_manifest()
 	_setup_stem_banks()
 	_setup_sfx_pool()
@@ -55,6 +58,7 @@ func _setup_stem_banks() -> void:
 		var pa := AudioStreamPlayer.new()
 		pa.name = "StemA_%s" % stem_id
 		pa.bus = &"Music"
+		pa.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 		add_child(pa)
 		_bank_a_players[stem_id] = pa
 
@@ -62,6 +66,7 @@ func _setup_stem_banks() -> void:
 		var pb := AudioStreamPlayer.new()
 		pb.name = "StemB_%s" % stem_id
 		pb.bus = &"Music"
+		pb.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 		add_child(pb)
 		_bank_b_players[stem_id] = pb
 
@@ -71,6 +76,7 @@ func _setup_sfx_pool() -> void:
 		var p := AudioStreamPlayer.new()
 		p.name = "SFXPlayer_%d" % i
 		p.bus = &"SFX"
+		p.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 		add_child(p)
 		_sfx_players.append(p)
 
