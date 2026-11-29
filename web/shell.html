@@ -103,34 +103,46 @@ body {
 	justify-content: center;
 	align-items: center;
 	gap: 1.2rem;
-	background-color: #1a0d08;
+	background-color: #050813;
 	cursor: pointer;
-	font-family: Georgia, 'Times New Roman', serif;
-	color: #e89b3c;
+	font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif, monospace;
+	color: #00E5FF;
 	text-align: center;
 }
 
 #start-gate h1 {
 	margin: 0;
-	font-size: 2.2rem;
-	letter-spacing: 0.08em;
+	font-size: 2.5rem;
+	letter-spacing: 0.18em;
+	color: #FFD060;
+	text-shadow: 0 0 20px rgba(255, 208, 96, 0.4);
 }
 
 #start-gate p {
 	margin: 0;
-	font-size: 1.1rem;
-	color: #e8d6b0;
+	font-size: 1.05rem;
+	letter-spacing: 0.05em;
+	color: #8BA3C7;
 }
 
 #start-gate button {
 	font-family: inherit;
-	font-size: 1.3rem;
-	padding: 0.7rem 2.2rem;
-	color: #2b1108;
-	background-color: #e89b3c;
-	border: 2px solid #ffd58a;
+	font-size: 1.15rem;
+	font-weight: 600;
+	letter-spacing: 0.12em;
+	padding: 0.75rem 2.4rem;
+	color: #050813;
+	background-color: #00E5FF;
+	border: 2px solid #80F2FF;
 	border-radius: 0.4rem;
+	box-shadow: 0 0 15px rgba(0, 229, 255, 0.35);
 	cursor: pointer;
+	transition: background-color 0.2s, transform 0.1s;
+}
+
+#start-gate button:hover {
+	background-color: #33EBFF;
+	transform: scale(1.03);
 }
 		</style>
 		$GODOT_HEAD_INCLUDE
@@ -151,9 +163,9 @@ body {
 		</div>
 
 		<div id="start-gate">
-			<h1>FILMATION 3D</h1>
-			<p>Sound requires a click to begin.</p>
-			<button id="start-gate-btn" type="button">&#9658; CLICK TO START</button>
+			<h1>ELITE REIMAGINED</h1>
+			<p>Click anywhere to engage flight computer and audio systems.</p>
+			<button id="start-gate-btn" type="button">&#9658; CLICK TO LAUNCH</button>
 		</div>
 
 		<script src="$GODOT_URL"></script>
