@@ -8,6 +8,7 @@ uniform float star_seed = 7.0;
 uniform float granulation_scale = 6.5;
 uniform float turbulence_speed = 0.14;
 uniform float hdr_peak_energy = 2.4;
+uniform bool fast_mode = false;
 
 varying vec3 v_obj_dir;
 varying vec3 v_world_pos;
@@ -67,23 +68,28 @@ void fragment() {
 	vec3 seed_off = vec3(star_seed * 3.17, star_seed * 1.93, star_seed * 5.41);
 	float t = TIME * turbulence_speed;
 
-	// Domain-warped convective boiling cells
-	vec3 warp_coord = dir * (granulation_scale * 0.55) + seed_off + vec3(t * 0.65, -t * 0.42, t * 0.51);
-	vec3 warp = vec3(
-		fbm3(warp_coord),
-		fbm3(warp_coord + vec3(5.2, 1.3, 8.7)),
-		fbm3(warp_coord + vec3(2.8, 9.1, 3.4))
-	);
-	vec3 conv_coord = dir * granulation_scale + (warp - vec3(0.5)) * 2.2 + seed_off + vec3(0.0, t * 0.35, -t * 0.25);
-	float granules = fbm3(conv_coord);
+	float filaments;
+	if (fast_mode) {
+		filaments = noise3d(dir * granulation_scale + seed_off + vec3(t * 0.35));
+	} else {
+		// Domain-warped convective boiling cells
+		vec3 warp_coord = dir * (granulation_scale * 0.55) + seed_off + vec3(t * 0.65, -t * 0.42, t * 0.51);
+		vec3 warp = vec3(
+			fbm3(warp_coord),
+			fbm3(warp_coord + vec3(5.2, 1.3, 8.7)),
+			fbm3(warp_coord + vec3(2.8, 9.1, 3.4))
+		);
+		vec3 conv_coord = dir * granulation_scale + (warp - vec3(0.5)) * 2.2 + seed_off + vec3(0.0, t * 0.35, -t * 0.25);
+		float granules = fbm3(conv_coord);
 
-	// Higher-frequency bright convective plasma filaments & fine solar granulation
-	float fine = noise3d(dir * (granulation_scale * 3.6) + warp * 2.8 + vec3(t * 0.9, t * 0.4, -t * 0.7));
-	float micro = noise3d(dir * (granulation_scale * 8.0) - warp * 1.6 + vec3(-t * 0.5, t * 0.8, 0.0));
-	float filaments = clamp(granules * 0.50 + fine * 0.34 + micro * 0.16, 0.0, 1.0);
+		// Higher-frequency bright convective plasma filaments & fine solar granulation
+		float fine = noise3d(dir * (granulation_scale * 3.6) + warp * 2.8 + vec3(t * 0.9, t * 0.4, -t * 0.7));
+		float micro = noise3d(dir * (granulation_scale * 8.0) - warp * 1.6 + vec3(-t * 0.5, t * 0.8, 0.0));
+		filaments = clamp(granules * 0.50 + fine * 0.34 + micro * 0.16, 0.0, 1.0);
+	}
 
 	// Sparse active magnetic sunspot regions
-	float spot_field = fbm3(dir * 3.4 + seed_off * 1.3 + vec3(t * 0.08));
+	float spot_field = fast_mode ? noise3d(dir * 3.4 + seed_off * 1.3) : fbm3(dir * 3.4 + seed_off * 1.3 + vec3(t * 0.08));
 	float sunspot_mask = smoothstep(0.28, 0.43, spot_field);
 
 	// Astrophysical limb darkening (center hot/bright, limb molten orange/amber)

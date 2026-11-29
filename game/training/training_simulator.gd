@@ -38,6 +38,10 @@ func _ready() -> void:
 	var env_node: WorldEnvironment = get_node_or_null("WorldEnvironment")
 	if env_node != null and env_node.environment != null:
 		env_node.environment = env_node.environment.duplicate()
+		if OS.has_feature("web"):
+			env_node.environment.glow_enabled = false
+			if env_node.environment.sky != null and env_node.environment.sky.sky_material is ShaderMaterial:
+				(env_node.environment.sky.sky_material as ShaderMaterial).set_shader_parameter("fast_mode", true)
 
 	var eb: Node = get_node_or_null("/root/EventBus")
 	if eb:

@@ -14,6 +14,7 @@ uniform vec3 nebula_tint_violet : source_color = vec3(0.09, 0.04, 0.11);
 uniform float star_density : hint_range(50.0, 500.0) = 240.0;
 uniform float star_max_brightness : hint_range(0.1, 0.65) = 0.40;
 uniform float nebula_intensity : hint_range(0.0, 0.25) = 0.08;
+uniform bool fast_mode = false;
 
 // 3D Hash function for consistent procedural pseudo-randomness without textures
 vec3 hash33(vec3 p) {
@@ -190,11 +191,13 @@ void sky() {
     // 1. Deep Space Void baseline
     vec3 col = space_void_color;
 
-    // 2. Galactic Belt / Milky Way diffuse stellar spine
-    col += calculate_galactic_belt(dir);
+    if (!fast_mode) {
+        // 2. Galactic Belt / Milky Way diffuse stellar spine
+        col += calculate_galactic_belt(dir);
 
-    // 3. Multi-layer Cosmic Emission Nebulae (clamped to <= 0.12 linear albedo)
-    col += calculate_nebulae(dir);
+        // 3. Multi-layer Cosmic Emission Nebulae (clamped to <= 0.12 linear albedo)
+        col += calculate_nebulae(dir);
+    }
 
     // 4. Distant Majestic Spiral Galaxy (Andromeda)
     col += calculate_spiral_galaxy(dir);

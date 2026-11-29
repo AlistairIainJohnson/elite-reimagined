@@ -37,10 +37,30 @@ var _stream_cache: Dictionary = {}
 var _sfx_players: Array[AudioStreamPlayer] = []
 var _sfx_index: int = 0
 
+# Web-Optimized Single Stream Playback
+var _is_web: bool = false
+var _web_player_a: AudioStreamPlayer
+var _web_player_b: AudioStreamPlayer
+var _web_active_a: bool = true
+var _web_tween: Tween
+
 
 func _ready() -> void:
+	_is_web = OS.has_feature("web")
 	_manifest = GameData.get_music_manifest()
 	_setup_stem_banks()
+	if _is_web:
+		_web_player_a = AudioStreamPlayer.new()
+		_web_player_a.name = "WebMusicA"
+		_web_player_a.bus = &"Music"
+		_web_player_a.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
+		add_child(_web_player_a)
+
+		_web_player_b = AudioStreamPlayer.new()
+		_web_player_b.name = "WebMusicB"
+		_web_player_b.bus = &"Music"
+		_web_player_b.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
+		add_child(_web_player_b)
 	_setup_sfx_pool()
 	_connect_event_bus()
 
@@ -156,6 +176,37 @@ func switch_state(new_state: String, force_instant: bool = false) -> void:
 
 	var mov_data: Dictionary = movements[normalized_state] as Dictionary
 	var crossfade_sec: float = 0.0 if force_instant else float(mov_data.get("crossfade_sec", 2.0))
+	var mov_loop: bool = bool(mov_data.get("loop", true))
+
+	if _is_web:
+		var mix_path: String = "res://assets/audio/music/%s_mix.ogg" % normalized_state
+		var stream: AudioStream = _load_stream(mix_path, mov_loop)
+		if stream != null:
+			var p_in: AudioStreamPlayer = _web_player_a if _web_active_a else _web_player_b
+			var p_out: AudioStreamPlayer = _web_player_b if _web_active_a else _web_player_a
+			_web_active_a = not _web_active_a
+
+			p_in.stream = stream
+			if _web_tween != null and _web_tween.is_valid():
+				_web_tween.kill()
+				_web_tween = null
+
+			if force_instant or crossfade_sec <= 0.0:
+				p_in.volume_db = 0.0
+				p_in.play()
+				p_out.stop()
+			else:
+				p_in.volume_db = -60.0
+				p_in.play()
+				_web_tween = create_tween()
+				_web_tween.set_parallel(true)
+				_web_tween.tween_property(p_in, "volume_db", 0.0, crossfade_sec)
+				_web_tween.tween_property(p_out, "volume_db", -60.0, crossfade_sec)
+				_web_tween.chain().tween_callback(func(): p_out.stop())
+
+		_current_state = normalized_state
+		movement_changed.emit(_current_state)
+		return
 
 	# Determine outgoing and incoming banks
 	var outgoing_bank: Dictionary = _bank_a_players if _active_bank == "A" else _bank_b_players
@@ -171,7 +222,6 @@ func switch_state(new_state: String, force_instant: bool = false) -> void:
 
 	var stem_paths: Dictionary = mov_data.get("stems", {})
 	var curves: Dictionary = mov_data.get("threat_curves", {})
-	var mov_loop: bool = bool(mov_data.get("loop", true))
 
 	# Start incoming bank with threat-calibrated volumes
 	for stem_id: String in STEM_IDS:
@@ -281,6 +331,9 @@ func get_threat_level() -> float:
 
 
 func get_stem_volume_db(stem_id: String) -> float:
+	if _is_web:
+		var p_active: AudioStreamPlayer = _web_player_b if _web_active_a else _web_player_a
+		return p_active.volume_db if p_active != null else -60.0
 	var active_bank: Dictionary = _bank_a_players if _active_bank == "A" else _bank_b_players
 	if active_bank.has(stem_id):
 		var p: AudioStreamPlayer = active_bank[stem_id]
@@ -289,6 +342,9 @@ func get_stem_volume_db(stem_id: String) -> float:
 
 
 func is_stem_playing(stem_id: String) -> bool:
+	if _is_web:
+		var p_active: AudioStreamPlayer = _web_player_b if _web_active_a else _web_player_a
+		return p_active.playing if p_active != null else false
 	var active_bank: Dictionary = _bank_a_players if _active_bank == "A" else _bank_b_players
 	if active_bank.has(stem_id):
 		var p: AudioStreamPlayer = active_bank[stem_id]

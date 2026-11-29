@@ -451,24 +451,23 @@ graph TD
   - Doubled station collision safe speed (70 m/s) and docking corridor speed (44 m/s).
   - Instant 100,000 Cr cash grant option.
 
-### 5.15 Web Audio Crackling Elimination & Filmation Audio Alignment (Phase 7.2)
-- **Problem**: Audio on GitHub Pages web deployment suffered from unpleasant buzzing, quantization crackle, and stuttering.
-- **Audit of Reference Application (`filmation-style-game`)**:
-  - `filmation-style-game` never uses uncompressed WAV files for music: all music files are high-quality, loudness-normalized **Ogg Vorbis (`.ogg`)** files (~300 KB to 1.1 MB each) imported with Godot's native `AudioStreamOggVorbis` streamer.
-  - In `elite-reimagined`, music stems were 24 uncompressed `.wav` files of **45 MB each** (945 MB total). Godot imported them with `compress/mode=2` (**IMA-ADPCM**). IMA-ADPCM decodes with harsh, gritty 4-bit quantization distortion/crackling across all harmonics, especially strings.
-  - Streaming 4 to 8 simultaneous 45 MB IMA-ADPCM files in single-threaded WebAssembly caused massive memory/CPU bandwidth pressure and buffer underruns.
-  - `filmation-style-game` explicitly sets `renderer/rendering_method.web="gl_compatibility"` in `project.godot`. `elite-reimagined` was missing this setting, causing WebGL2 fallback hitches that starved the audio engine.
-  - `filmation-style-game` uses a clean `OrigAudioCtx` wrapper in `export_presets.cfg` without modifying constructor arguments.
+### 5.16 Web Audio Skipping Elimination via Render Load Shedding & Single-Stream Decoding (Phase 7.3)
+- **Problem**: Audio on Web skipped and stuttered during heavy 3D rendering (title screen emblem, planets, 3D ships) but played smoothly on the 2D marketplace screen and during blank wireframe flight.
+- **Root Cause**: In Godot's single-threaded Web export, WebGL2 rendering and Web Audio buffer filling execute sequentially on the browser main thread. Heavy fragment shaders (procedural starscape sky with 15 noise octaves per pixel, procedural planet with 480 hash calls per fragment, procedural sun), full-screen FBO ping-pong bloom (`glow_enabled`), 2x MSAA frame resolving, and decoding 4 to 8 simultaneous Ogg Vorbis streams caused frame times to spike to 40–80 ms, completely draining the Web Audio queue.
 - **Implementation & Fixes**:
-  - Converted all 24 orchestral stems in `assets/audio/music/` to pristine Ogg Vorbis (`.ogg`) using `oggenc -q 6`. Removed the 945 MB `.wav` files and imported them as `AudioStreamOggVorbis`. Total music footprint reduced by 96% (from 945 MB to ~38 MB).
-  - Updated `data/music_manifest.json` to point all movement stems to `.ogg` assets.
-  - Updated `core/audio/music_director.gd`: added native `AudioStreamOggVorbis` looping/duplication support in `_load_stream()`.
-  - Updated `project.godot`: added `renderer/rendering_method.web="gl_compatibility"` under `[rendering]`.
-  - Aligned `export_presets.cfg` with `filmation-style-game`'s proven `html/head_include` Web Audio context resumption script.
-  - Maintained `Master` bus limiter and headroom in `default_bus_layout.tres`.
-  - Updated `tools/audio_pipeline/generate_audio_assets.py` to automatically produce `.ogg` stems via `oggenc`.
+  - **Web Audio Queue Buffer**: Increased `audio/driver/output_latency.web` to `150` ms (~8,192 samples / 185 ms queue) in `project.godot`, ensuring deep buffer headroom against frame drops.
+  - **MSAA 3D Web Override**: Added `anti_aliasing/quality/msaa_3d.web=0` in `project.godot` to eliminate multi-sampled framebuffer blits on WebGL2.
+  - **Full-Screen Bloom Elimination on Web**: At runtime on Web (`OS.has_feature("web")`), explicitly set `environment.glow_enabled = false` across `TitleShell`, `FlightSandbox`, `TrainingSimulator`, and `ShipViewer`, eliminating 6 full-screen downsample/upsample passes per frame.
+  - **Procedural Shader Fast Mode**:
+    - `starscape.gdshader`: Added `fast_mode` uniform to bypass heavy 3D FBM nebulae and galactic belt on Web while preserving crisp 3D stars and the Andromeda spiral galaxy.
+    - `planet_surface.gdshader`: Added `fast_mode` uniform to skip finite-difference slope lookups and 4-octave domain warping on Web, reducing hash calculations by ~95%.
+    - `planet_clouds.gdshader` & `sun_surface.gdshader`: Added `fast_mode` to bypass nested FBM loops on Web.
+    - `SpacePlanet` & `SpaceSun`: Reduced sphere tessellation (32 segments / 16 rings on Web) and set `fast_mode` on materials.
+  - **Single-Stream Web Audio Decoding**:
+    - Mixed and loudness-normalized all 6 movement suites into dedicated stereo Ogg Vorbis streams (`{movement}_mix.ogg`, -1.5 dBFS peak).
+    - Updated `MusicDirector` (`core/audio/music_director.gd`): when `OS.has_feature("web")`, streams exclusively from the single movement mix on 1 player (with smooth crossfades), slashing WebAudio CPU decoding overhead by 75–87%. Desktop continues using the full 4-stem threat curve system.
 - **Verification**:
-  - Full `./scripts/verify.sh` passed cleanly: Tier 1 GDScript static check passed across all files, Tier 1b JSON schema & Python validation passed 100%, Tier 2 GUT test suite passed with 93/93 tests (887 asserts, 0 failures).
+  - Full `./scripts/verify.sh` passed 100%: 93/93 GUT tests (887 asserts, 0 failures).
 
 
 

@@ -53,8 +53,9 @@ func _ready() -> void:
 
 
 func _setup_visuals() -> void:
-	var segs: int = int(_render_cfg.get("surface_radial_segments", 64))
-	var rings: int = int(_render_cfg.get("surface_rings", 32))
+	var is_web: bool = OS.has_feature("web")
+	var segs: int = 32 if is_web else int(_render_cfg.get("surface_radial_segments", 64))
+	var rings: int = 16 if is_web else int(_render_cfg.get("surface_rings", 32))
 	var corona_scale: float = float(_render_cfg.get("corona_scale", 3.4))
 	var corona_intensity: float = float(_render_cfg.get("corona_intensity", 1.15))
 	var turb_speed: float = float(_render_cfg.get("turbulence_speed", 0.14))
@@ -78,6 +79,8 @@ func _setup_visuals() -> void:
 		_surface_mat.set_shader_parameter("granulation_scale", gran_scale)
 		_surface_mat.set_shader_parameter("turbulence_speed", turb_speed)
 		_surface_mat.set_shader_parameter("hdr_peak_energy", hdr_energy)
+		if is_web:
+			_surface_mat.set_shader_parameter("fast_mode", true)
 		_sun_mesh.material_override = _surface_mat
 	add_child(_sun_mesh)
 

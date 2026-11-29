@@ -64,8 +64,9 @@ func _ready() -> void:
 
 
 func _setup_visuals() -> void:
-	var segs: int = int(_render_cfg.get("surface_radial_segments", 96))
-	var rings: int = int(_render_cfg.get("surface_rings", 48))
+	var is_web: bool = OS.has_feature("web")
+	var segs: int = 32 if is_web else int(_render_cfg.get("surface_radial_segments", 96))
+	var rings: int = 16 if is_web else int(_render_cfg.get("surface_rings", 48))
 	var cloud_ratio: float = float(_render_cfg.get("cloud_height_ratio", 1.022))
 	var atmo_height: float = float(_cfg.get("atmosphere_height_meters", 450.0))
 
@@ -83,6 +84,8 @@ func _setup_visuals() -> void:
 	if surf_shader != null:
 		_surface_mat = ShaderMaterial.new()
 		_surface_mat.shader = surf_shader
+		if is_web:
+			_surface_mat.set_shader_parameter("fast_mode", true)
 		_planet_mesh.material_override = _surface_mat
 	add_child(_planet_mesh)
 
@@ -101,6 +104,8 @@ func _setup_visuals() -> void:
 		_cloud_mat = ShaderMaterial.new()
 		_cloud_mat.shader = cloud_shader
 		_cloud_mat.render_priority = 1
+		if is_web:
+			_cloud_mat.set_shader_parameter("fast_mode", true)
 		_cloud_mesh.material_override = _cloud_mat
 	add_child(_cloud_mesh)
 

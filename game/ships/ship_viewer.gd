@@ -56,6 +56,12 @@ func _ready() -> void:
 	if env_mode == "wireframe" and visual != null:
 		visual.set_wireframe_mode(true)
 
+	var env_node: WorldEnvironment = get_node_or_null("WorldEnvironment")
+	if env_node != null and env_node.environment != null:
+		env_node.environment = env_node.environment.duplicate()
+		if OS.has_feature("web"):
+			env_node.environment.glow_enabled = false
+
 	_display_ship()
 
 

@@ -6,6 +6,7 @@ uniform float planet_seed = 7.0;
 uniform float cloud_coverage = 0.46;
 uniform vec3 color_clouds : source_color = vec3(0.863, 0.894, 0.925);
 uniform vec3 color_sunset : source_color = vec3(0.878, 0.471, 0.220);
+uniform bool fast_mode = false;
 
 varying vec3 v_local_pos;
 varying vec3 v_world_normal;
@@ -74,8 +75,13 @@ void fragment() {
 		dir.y * 1.65,
 		dir.x * sin(swirl) + dir.z * cos(swirl)
 	);
-	float warp = fbm4(band_p * 2.6 + seed_vec * 0.7);
-	float density = fbm4(band_p * vec3(3.1, 4.8, 3.1) + seed_vec * 0.7 + vec3(warp * 0.85));
+	float density;
+	if (fast_mode) {
+		density = noise3d(band_p * 2.5 + seed_vec * 0.7);
+	} else {
+		float warp = fbm4(band_p * 2.6 + seed_vec * 0.7);
+		density = fbm4(band_p * vec3(3.1, 4.8, 3.1) + seed_vec * 0.7 + vec3(warp * 0.85));
+	}
 
 	float thresh = 1.0 - cloud_coverage * 0.72;
 	float alpha = smoothstep(thresh - 0.06, thresh + 0.18, density);

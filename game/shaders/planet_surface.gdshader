@@ -8,6 +8,7 @@ uniform float ice_cap_size = 0.22;
 uniform float cloud_coverage = 0.46;
 uniform float cloud_offset = 0.0;
 uniform float city_lights_intensity = 1.0;
+uniform bool fast_mode = false;
 
 uniform vec3 color_deep_ocean : source_color = vec3(0.027, 0.118, 0.239);
 uniform vec3 color_shallow_ocean : source_color = vec3(0.078, 0.325, 0.455);
@@ -97,21 +98,29 @@ void fragment() {
 		fract(planet_seed * 0.419) * 37.0
 	);
 
-	float elev = sample_elevation(dir, seed_vec);
+	float elev;
+	vec3 world_n;
+	if (fast_mode) {
+		vec3 q = dir * 2.4 + seed_vec;
+		elev = clamp(noise3d(q) * 0.6 + noise3d(q * 2.5) * 0.4, 0.0, 1.0);
+		world_n = normalize(v_world_normal);
+	} else {
+		elev = sample_elevation(dir, seed_vec);
 
-	// Finite-difference slope for procedural terrain relief normals on land
-	float eps = 0.014;
-	vec3 up_ref = abs(dir.y) < 0.95 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
-	vec3 t1 = normalize(cross(up_ref, dir));
-	vec3 t2 = normalize(cross(dir, t1));
+		// Finite-difference slope for procedural terrain relief normals on land
+		float eps = 0.014;
+		vec3 up_ref = abs(dir.y) < 0.95 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0);
+		vec3 t1 = normalize(cross(up_ref, dir));
+		vec3 t2 = normalize(cross(dir, t1));
 
-	float e1 = sample_elevation(normalize(dir + t1 * eps), seed_vec);
-	float e2 = sample_elevation(normalize(dir + t2 * eps), seed_vec);
+		float e1 = sample_elevation(normalize(dir + t1 * eps), seed_vec);
+		float e2 = sample_elevation(normalize(dir + t2 * eps), seed_vec);
 
-	float land_mask = smoothstep(sea_level - 0.008, sea_level + 0.015, elev);
-	float bump_strength = 2.6 * land_mask;
-	vec3 local_perturbed_n = normalize(dir - (t1 * (e1 - elev) + t2 * (e2 - elev)) / eps * (bump_strength * 0.05));
-	vec3 world_n = normalize((MODEL_MATRIX * vec4(local_perturbed_n, 0.0)).xyz);
+		float land_mask_bump = smoothstep(sea_level - 0.008, sea_level + 0.015, elev);
+		float bump_strength = 2.6 * land_mask_bump;
+		vec3 local_perturbed_n = normalize(dir - (t1 * (e1 - elev) + t2 * (e2 - elev)) / eps * (bump_strength * 0.05));
+		world_n = normalize((MODEL_MATRIX * vec4(local_perturbed_n, 0.0)).xyz);
+	}
 	vec3 world_geom_n = normalize(v_world_normal);
 
 	// Surface albedo across ocean depths, coastal shelves, lowlands, highlands, peaks, and polar caps
@@ -119,15 +128,16 @@ void fragment() {
 	vec3 ocean_col = mix(color_deep_ocean, color_shallow_ocean, ocean_t);
 
 	float land_h = clamp((elev - sea_level) / max(1.0 - sea_level, 0.05), 0.0, 1.0);
-	float moisture = fbm5(dir * 4.2 + seed_vec * 2.1);
+	float moisture = fast_mode ? noise3d(dir * 4.2 + seed_vec * 2.1) : fbm5(dir * 4.2 + seed_vec * 2.1);
 	vec3 biome_land = mix(color_land, color_highland, smoothstep(0.18, 0.58, land_h + (0.5 - moisture) * 0.35));
 	biome_land = mix(biome_land, color_mountain, smoothstep(0.55, 0.86, land_h));
 
+	float land_mask = smoothstep(sea_level - 0.008, sea_level + 0.015, elev);
 	vec3 albedo = mix(ocean_col, biome_land, land_mask);
 
 	// Polar ice caps & high alpine snow
 	float lat = abs(dir.y);
-	float polar_noise = (fbm5(dir * 6.5 + seed_vec) - 0.5) * 0.14;
+	float polar_noise = (fast_mode ? (noise3d(dir * 6.5 + seed_vec) - 0.5) : (fbm5(dir * 6.5 + seed_vec) - 0.5)) * 0.14;
 	float ice_mask = smoothstep(1.0 - ice_cap_size - 0.06, 1.0 - ice_cap_size + 0.05, lat + polar_noise);
 	float snow_peaks = smoothstep(0.76, 0.92, land_h) * land_mask;
 	float combined_ice = clamp(max(ice_mask, snow_peaks), 0.0, 1.0);
