@@ -62,3 +62,11 @@ Or run individual tiers:
 
 ## GitHub Pages CI Invariant
 - In `.github/workflows/deploy.yml`, keep `actions/upload-pages-artifact` and `actions/deploy-pages` in separate `build` and `deploy` (`needs: build`) jobs so artifact metadata is always available before deployment.
+
+## 3D Model, UV & Attachment Invariants
+- **Outward Normals on Base & High-Poly Meshes**: Always run `remove_doubles` + `recalc_face_normals` on base `Hull` meshes (except flat `logo`/`plate`) before UV unwrapping, not only inside `build_high_poly_hull`.
+- **UV Projection Dispatch & Ordering**:
+  - Project/re-project UVs on `HullHigh` **after** `DetailBevel` / `DetailSubsurf` / `RockDisplace` modifiers.
+  - Use `project_station_face_uvs` (`tile_meters=76.0`) for stations (`coriolis`, `dodo`), `project_organic_rock_uvs` (continuous 3D oblique UVs) for curved/asymmetric meshes (`rock_hermit`, `asteroid`, `boulder`, `splinter`, `thargon`), and continuous linear symmetric UVs (`0.65 * dx + 0.35 * (1.0 - dz)`) for standard ships (avoid per-polygon normal-axis switching on slanted/subdivided hulls).
+- **Coplanar Details & High-Poly Profiles**: Offset interior emissive/canopy sub-faces outward (`0.06–0.08 m`) so they never z-fight or clip; keep sharp asymmetric hulls (`thargon`) on `fighter_hard_surface` rather than Catmull-Clark `alien_curved`.
+- **Hardpoint Placement (`EquipmentVisualAttacher`)**: Derive forward-mid (`-Z`) pylon positions from the active mesh's `AABB` (`HullHigh` when visible, else `Hull`), match rail count to carried/max missiles, and suppress `front_laser` barrels when `blueprint.laser_power <= 0`.
