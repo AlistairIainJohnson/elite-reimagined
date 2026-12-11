@@ -7,8 +7,8 @@
   "targetable_area": 9801,
   "gun_vertex": 0,
   "explosion_count": 12,
-  "vertex_count": 42,
-  "edge_count": 37,
+  "vertex_count": 131,
+  "edge_count": 79,
   "bounty": 0,
   "face_count": 5,
   "visibility_distance": 99,
@@ -156,9 +156,9 @@
     },
     {
       "index": 12,
-      "x": -85,
+      "x": -92,
       "y": -9,
-      "z": -30,
+      "z": -35,
       "faces": [
         0,
         2,
@@ -168,9 +168,9 @@
     },
     {
       "index": 13,
-      "x": 85,
+      "x": 92,
       "y": -9,
-      "z": -30,
+      "z": -35,
       "faces": [
         0,
         2,
@@ -180,9 +180,9 @@
     },
     {
       "index": 14,
-      "x": -70,
+      "x": -84,
       "y": 11,
-      "z": 5,
+      "z": 8,
       "faces": [
         0,
         1,
@@ -192,9 +192,9 @@
     },
     {
       "index": 15,
-      "x": -70,
+      "x": -84,
       "y": 11,
-      "z": -25,
+      "z": -31,
       "faces": [
         0,
         2,
@@ -204,9 +204,9 @@
     },
     {
       "index": 16,
-      "x": 70,
+      "x": 84,
       "y": 11,
-      "z": -25,
+      "z": -31,
       "faces": [
         0,
         2,
@@ -216,9 +216,9 @@
     },
     {
       "index": 17,
-      "x": 70,
+      "x": 84,
       "y": 11,
-      "z": 5,
+      "z": 8,
       "faces": [
         0,
         1,
@@ -258,9 +258,9 @@
     },
     {
       "index": 21,
-      "x": -28,
+      "x": -50,
       "y": 11,
-      "z": -2,
+      "z": 3,
       "faces": [
         0
       ],
@@ -268,9 +268,9 @@
     },
     {
       "index": 22,
-      "x": -49,
+      "x": -34,
       "y": 11,
-      "z": -2,
+      "z": 3,
       "faces": [
         0
       ],
@@ -278,9 +278,9 @@
     },
     {
       "index": 23,
-      "x": -49,
+      "x": -50,
       "y": 11,
-      "z": -10,
+      "z": 3,
       "faces": [
         0
       ],
@@ -288,9 +288,9 @@
     },
     {
       "index": 24,
-      "x": -49,
+      "x": -50,
       "y": 11,
-      "z": -17,
+      "z": -11,
       "faces": [
         0
       ],
@@ -298,9 +298,9 @@
     },
     {
       "index": 25,
-      "x": -28,
+      "x": -50,
       "y": 11,
-      "z": -17,
+      "z": -11,
       "faces": [
         0
       ],
@@ -308,9 +308,9 @@
     },
     {
       "index": 26,
-      "x": -28,
+      "x": -34,
       "y": 11,
-      "z": -10,
+      "z": -11,
       "faces": [
         0
       ],
@@ -318,9 +318,9 @@
     },
     {
       "index": 27,
-      "x": -24,
+      "x": -50,
       "y": 11,
-      "z": -2,
+      "z": -4,
       "faces": [
         0
       ],
@@ -328,9 +328,9 @@
     },
     {
       "index": 28,
-      "x": -24,
+      "x": -37,
       "y": 11,
-      "z": -17,
+      "z": -4,
       "faces": [
         0
       ],
@@ -338,9 +338,9 @@
     },
     {
       "index": 29,
-      "x": -3,
+      "x": -28,
       "y": 11,
-      "z": -17,
+      "z": 3,
       "faces": [
         0
       ],
@@ -348,9 +348,9 @@
     },
     {
       "index": 30,
-      "x": 0,
+      "x": -28,
       "y": 11,
-      "z": -2,
+      "z": -11,
       "faces": [
         0
       ],
@@ -358,9 +358,9 @@
     },
     {
       "index": 31,
-      "x": 0,
+      "x": -28,
       "y": 11,
-      "z": -17,
+      "z": -11,
       "faces": [
         0
       ],
@@ -368,9 +368,9 @@
     },
     {
       "index": 32,
-      "x": 4,
+      "x": -12,
       "y": 11,
-      "z": -2,
+      "z": -11,
       "faces": [
         0
       ],
@@ -378,9 +378,9 @@
     },
     {
       "index": 33,
-      "x": 25,
+      "x": -5,
       "y": 11,
-      "z": -2,
+      "z": 3,
       "faces": [
         0
       ],
@@ -388,9 +388,9 @@
     },
     {
       "index": 34,
-      "x": 14,
+      "x": 5,
       "y": 11,
-      "z": -2,
+      "z": 3,
       "faces": [
         0
       ],
@@ -398,9 +398,9 @@
     },
     {
       "index": 35,
-      "x": 14,
+      "x": 0,
       "y": 11,
-      "z": -17,
+      "z": 3,
       "faces": [
         0
       ],
@@ -408,9 +408,9 @@
     },
     {
       "index": 36,
-      "x": 49,
+      "x": 0,
       "y": 11,
-      "z": -2,
+      "z": -11,
       "faces": [
         0
       ],
@@ -418,9 +418,9 @@
     },
     {
       "index": 37,
-      "x": 28,
+      "x": -5,
       "y": 11,
-      "z": -2,
+      "z": -11,
       "faces": [
         0
       ],
@@ -428,9 +428,9 @@
     },
     {
       "index": 38,
-      "x": 28,
+      "x": 5,
       "y": 11,
-      "z": -10,
+      "z": -11,
       "faces": [
         0
       ],
@@ -438,9 +438,9 @@
     },
     {
       "index": 39,
-      "x": 28,
+      "x": 10,
       "y": 11,
-      "z": -17,
+      "z": 3,
       "faces": [
         0
       ],
@@ -448,9 +448,9 @@
     },
     {
       "index": 40,
-      "x": 49,
+      "x": 26,
       "y": 11,
-      "z": -17,
+      "z": 3,
       "faces": [
         0
       ],
@@ -458,9 +458,899 @@
     },
     {
       "index": 41,
-      "x": 49,
+      "x": 18,
       "y": 11,
-      "z": -10,
+      "z": 3,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 42,
+      "x": 18,
+      "y": 11,
+      "z": -11,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 43,
+      "x": 34,
+      "y": 11,
+      "z": 3,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 44,
+      "x": 50,
+      "y": 11,
+      "z": 3,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 45,
+      "x": 34,
+      "y": 11,
+      "z": 3,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 46,
+      "x": 34,
+      "y": 11,
+      "z": -11,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 47,
+      "x": 34,
+      "y": 11,
+      "z": -11,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 48,
+      "x": 50,
+      "y": 11,
+      "z": -11,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 49,
+      "x": 34,
+      "y": 11,
+      "z": -4,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 50,
+      "x": 47,
+      "y": 11,
+      "z": -4,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 51,
+      "x": -68,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 52,
+      "x": -68,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 53,
+      "x": -68,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 54,
+      "x": -58,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 55,
+      "x": -58,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 56,
+      "x": -58,
+      "y": 11,
+      "z": -21,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 57,
+      "x": -68,
+      "y": 11,
+      "z": -21,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 58,
+      "x": -58,
+      "y": 11,
+      "z": -21,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 59,
+      "x": -63,
+      "y": 11,
+      "z": -21,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 60,
+      "x": -58,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 61,
+      "x": -54,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 62,
+      "x": -44,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 63,
+      "x": -54,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 64,
+      "x": -54,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 65,
+      "x": -54,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 66,
+      "x": -44,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 67,
+      "x": -54,
+      "y": 11,
+      "z": -21,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 68,
+      "x": -46,
+      "y": 11,
+      "z": -21,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 69,
+      "x": -38,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 70,
+      "x": -32,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 71,
+      "x": -35,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 72,
+      "x": -35,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 73,
+      "x": -38,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 74,
+      "x": -32,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 75,
+      "x": -26,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 76,
+      "x": -26,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 77,
+      "x": -26,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 78,
+      "x": -21,
+      "y": 11,
+      "z": -21,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 79,
+      "x": -21,
+      "y": 11,
+      "z": -21,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 80,
+      "x": -16,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 81,
+      "x": -16,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 82,
+      "x": -16,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 83,
+      "x": -12,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 84,
+      "x": -7,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 85,
+      "x": -7,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 86,
+      "x": -2,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 87,
+      "x": -10,
+      "y": 11,
+      "z": -22,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 88,
+      "x": -4,
+      "y": 11,
+      "z": -22,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 89,
+      "x": 12,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 90,
+      "x": 2,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 91,
+      "x": 2,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 92,
+      "x": 2,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 93,
+      "x": 2,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 94,
+      "x": 12,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 95,
+      "x": 12,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 96,
+      "x": 12,
+      "y": 11,
+      "z": -21,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 97,
+      "x": 12,
+      "y": 11,
+      "z": -21,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 98,
+      "x": 7,
+      "y": 11,
+      "z": -21,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 99,
+      "x": 18,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 100,
+      "x": 24,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 101,
+      "x": 21,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 102,
+      "x": 21,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 103,
+      "x": 18,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 104,
+      "x": 24,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 105,
+      "x": 30,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 106,
+      "x": 30,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 107,
+      "x": 30,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 108,
+      "x": 40,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 109,
+      "x": 40,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 110,
+      "x": 40,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 111,
+      "x": 44,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 112,
+      "x": 54,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 113,
+      "x": 44,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 114,
+      "x": 44,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 115,
+      "x": 44,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 116,
+      "x": 54,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 117,
+      "x": 44,
+      "y": 11,
+      "z": -21,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 118,
+      "x": 52,
+      "y": 11,
+      "z": -21,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 119,
+      "x": 58,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 120,
+      "x": 58,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 121,
+      "x": 58,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 122,
+      "x": 65,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 123,
+      "x": 65,
+      "y": 11,
+      "z": -16,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 124,
+      "x": 68,
+      "y": 11,
+      "z": -19,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 125,
+      "x": 68,
+      "y": 11,
+      "z": -19,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 126,
+      "x": 68,
+      "y": 11,
+      "z": -23,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 127,
+      "x": 68,
+      "y": 11,
+      "z": -23,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 128,
+      "x": 65,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 129,
+      "x": 65,
+      "y": 11,
+      "z": -26,
+      "faces": [
+        0
+      ],
+      "visibility": 31
+    },
+    {
+      "index": 130,
+      "x": 58,
+      "y": 11,
+      "z": -26,
       "faces": [
         0
       ],
@@ -664,105 +1554,441 @@
       "index": 24,
       "vertex1": 21,
       "vertex2": 22,
+      "visibility": 31,
       "face1": 0,
-      "face2": 0,
-      "visibility": 30
+      "face2": 0
     },
     {
       "index": 25,
-      "vertex1": 22,
+      "vertex1": 23,
       "vertex2": 24,
+      "visibility": 31,
       "face1": 0,
-      "face2": 0,
-      "visibility": 30
+      "face2": 0
     },
     {
       "index": 26,
-      "vertex1": 24,
-      "vertex2": 25,
+      "vertex1": 25,
+      "vertex2": 26,
+      "visibility": 31,
       "face1": 0,
-      "face2": 0,
-      "visibility": 30
+      "face2": 0
     },
     {
       "index": 27,
-      "vertex1": 23,
-      "vertex2": 26,
+      "vertex1": 27,
+      "vertex2": 28,
+      "visibility": 31,
       "face1": 0,
-      "face2": 0,
-      "visibility": 30
+      "face2": 0
     },
     {
       "index": 28,
-      "vertex1": 27,
-      "vertex2": 28,
+      "vertex1": 29,
+      "vertex2": 30,
+      "visibility": 31,
       "face1": 0,
-      "face2": 0,
-      "visibility": 30
+      "face2": 0
     },
     {
       "index": 29,
-      "vertex1": 28,
-      "vertex2": 29,
+      "vertex1": 31,
+      "vertex2": 32,
+      "visibility": 31,
       "face1": 0,
-      "face2": 0,
-      "visibility": 30
+      "face2": 0
     },
     {
       "index": 30,
-      "vertex1": 30,
-      "vertex2": 31,
+      "vertex1": 33,
+      "vertex2": 34,
+      "visibility": 31,
       "face1": 0,
-      "face2": 0,
-      "visibility": 30
+      "face2": 0
     },
     {
       "index": 31,
-      "vertex1": 32,
-      "vertex2": 33,
+      "vertex1": 35,
+      "vertex2": 36,
+      "visibility": 31,
       "face1": 0,
-      "face2": 0,
-      "visibility": 30
+      "face2": 0
     },
     {
       "index": 32,
-      "vertex1": 34,
-      "vertex2": 35,
+      "vertex1": 37,
+      "vertex2": 38,
+      "visibility": 31,
       "face1": 0,
-      "face2": 0,
-      "visibility": 30
+      "face2": 0
     },
     {
       "index": 33,
-      "vertex1": 36,
-      "vertex2": 37,
+      "vertex1": 39,
+      "vertex2": 40,
+      "visibility": 31,
       "face1": 0,
-      "face2": 0,
-      "visibility": 30
+      "face2": 0
     },
     {
       "index": 34,
-      "vertex1": 37,
-      "vertex2": 39,
+      "vertex1": 41,
+      "vertex2": 42,
+      "visibility": 31,
       "face1": 0,
-      "face2": 0,
-      "visibility": 30
+      "face2": 0
     },
     {
       "index": 35,
-      "vertex1": 39,
-      "vertex2": 40,
+      "vertex1": 43,
+      "vertex2": 44,
+      "visibility": 31,
       "face1": 0,
-      "face2": 0,
-      "visibility": 30
+      "face2": 0
     },
     {
       "index": 36,
-      "vertex1": 41,
-      "vertex2": 38,
+      "vertex1": 45,
+      "vertex2": 46,
+      "visibility": 31,
       "face1": 0,
-      "face2": 0,
-      "visibility": 30
+      "face2": 0
+    },
+    {
+      "index": 37,
+      "vertex1": 47,
+      "vertex2": 48,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 38,
+      "vertex1": 49,
+      "vertex2": 50,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 39,
+      "vertex1": 51,
+      "vertex2": 52,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 40,
+      "vertex1": 53,
+      "vertex2": 54,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 41,
+      "vertex1": 55,
+      "vertex2": 56,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 42,
+      "vertex1": 57,
+      "vertex2": 58,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 43,
+      "vertex1": 59,
+      "vertex2": 60,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 44,
+      "vertex1": 61,
+      "vertex2": 62,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 45,
+      "vertex1": 63,
+      "vertex2": 64,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 46,
+      "vertex1": 65,
+      "vertex2": 66,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 47,
+      "vertex1": 67,
+      "vertex2": 68,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 48,
+      "vertex1": 69,
+      "vertex2": 70,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 49,
+      "vertex1": 71,
+      "vertex2": 72,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 50,
+      "vertex1": 73,
+      "vertex2": 74,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 51,
+      "vertex1": 75,
+      "vertex2": 76,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 52,
+      "vertex1": 77,
+      "vertex2": 78,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 53,
+      "vertex1": 79,
+      "vertex2": 80,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 54,
+      "vertex1": 81,
+      "vertex2": 82,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 55,
+      "vertex1": 83,
+      "vertex2": 84,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 56,
+      "vertex1": 85,
+      "vertex2": 86,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 57,
+      "vertex1": 87,
+      "vertex2": 88,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 58,
+      "vertex1": 89,
+      "vertex2": 90,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 59,
+      "vertex1": 91,
+      "vertex2": 92,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 60,
+      "vertex1": 93,
+      "vertex2": 94,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 61,
+      "vertex1": 95,
+      "vertex2": 96,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 62,
+      "vertex1": 97,
+      "vertex2": 98,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 63,
+      "vertex1": 99,
+      "vertex2": 100,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 64,
+      "vertex1": 101,
+      "vertex2": 102,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 65,
+      "vertex1": 103,
+      "vertex2": 104,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 66,
+      "vertex1": 105,
+      "vertex2": 106,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 67,
+      "vertex1": 107,
+      "vertex2": 108,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 68,
+      "vertex1": 109,
+      "vertex2": 110,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 69,
+      "vertex1": 111,
+      "vertex2": 112,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 70,
+      "vertex1": 113,
+      "vertex2": 114,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 71,
+      "vertex1": 115,
+      "vertex2": 116,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 72,
+      "vertex1": 117,
+      "vertex2": 118,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 73,
+      "vertex1": 119,
+      "vertex2": 120,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 74,
+      "vertex1": 121,
+      "vertex2": 122,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 75,
+      "vertex1": 123,
+      "vertex2": 124,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 76,
+      "vertex1": 125,
+      "vertex2": 126,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 77,
+      "vertex1": 127,
+      "vertex2": 128,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
+    },
+    {
+      "index": 78,
+      "vertex1": 129,
+      "vertex2": 130,
+      "visibility": 31,
+      "face1": 0,
+      "face2": 0
     }
   ],
   "faces": [

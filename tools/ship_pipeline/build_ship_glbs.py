@@ -1232,7 +1232,10 @@ def build_ship_glb(json_path: Path):
     mat_engine = create_emission_material(f"Mat_{ship_id}_Engine", theme["engine"], strength=4.0)
     mat_canopy = create_pbr_material(f"Mat_{ship_id}_Canopy", theme.get("canopy", (0.06, 0.09, 0.14, 1.0)), metallic=0.85, roughness=0.08)
     mat_lights = create_emission_material(f"Mat_{ship_id}_LandingLights", (1.0, 0.8, 0.1, 1.0), strength=4.0)
-    mat_letters = create_pbr_material(f"Mat_{ship_id}_Lettering", theme.get("lettering", (0.95, 0.85, 0.35, 1.0)), metallic=0.95, roughness=0.15)
+    if ship_id == "logo":
+        mat_letters = create_emission_material(f"Mat_{ship_id}_Lettering", (1.0, 0.86, 0.30, 1.0), strength=1.35)
+    else:
+        mat_letters = create_pbr_material(f"Mat_{ship_id}_Lettering", theme.get("lettering", (0.95, 0.85, 0.35, 1.0)), metallic=0.95, roughness=0.15)
     mat_detail = create_pbr_material(f"Mat_{ship_id}_Detail", theme["detail"], theme.get("detail_metallic", 0.40), theme.get("detail_roughness", 0.35), normal_path=tex_info.get("normal"))
     mat_wireframe = create_emission_material(f"Mat_{ship_id}_Wireframe", (0.0, 1.0, 0.4, 1.0), strength=2.0)
 
@@ -1286,12 +1289,21 @@ def build_ship_glb(json_path: Path):
         face_entries.append(([14, 15, 12, 4], 6))  # left slope
         face_entries.append(([17, 8, 13, 16], 6))  # right slope
 
-        # Raised 3D "ELITE" Letters on Plaque (edges 24..36)
-        for e_idx in range(24, min(37, len(ship["edges"]))):
+        # Raised 3D "ELITE" + "REIMAGINED" Letters on Plaque (edges 24..end)
+        for e_idx in range(24, len(ship["edges"])):
             e = ship["edges"][e_idx]
             v1_vec = Vector(verts[e["vertex1"]])
             v2_vec = Vector(verts[e["vertex2"]])
-            add_logo_letter_stroke(verts, face_entries, v1_vec, v2_vec, 5, thickness=0.22, depth=0.18)
+            is_top_line = (v1_vec.z > -3.2 and v2_vec.z > -3.2)
+            add_logo_letter_stroke(
+                verts,
+                face_entries,
+                v1_vec,
+                v2_vec,
+                5,
+                thickness=0.38 if is_top_line else 0.28,
+                depth=0.25 if is_top_line else 0.22,
+            )
 
     # 2. SPECIAL CASE: Alloy Plate (solid extruded ingot)
     elif ship_id == "plate":
