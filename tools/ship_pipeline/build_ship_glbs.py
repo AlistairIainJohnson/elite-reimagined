@@ -113,6 +113,30 @@ def build_high_poly_hull(hull_obj, ship_id: str):
         bpy.ops.object.modifier_apply(modifier=es.name)
 
     return high_obj
+
+
+def project_symmetric_hull_uvs(hull_obj) -> None:
+    """Projects continuous mirror-symmetric (u, v) coordinates around X=0 and along Y.
+    Guarantees left/right hull symmetry and seamless panel/stripe continuity across adjoining facets."""
+    mesh = hull_obj.data
+    if not mesh.vertices:
+        return
+    uv_layer = mesh.uv_layers.active
+    if uv_layer is None:
+        uv_layer = mesh.uv_layers.new(name="UVMap")
+
+    ys = [v.co.y for v in mesh.vertices]
+    zs = [v.co.z for v in mesh.vertices]
+    min_y, max_y = min(ys), max(ys)
+    y_span = max(max_y - min_y, 1e-4)
+    z_mid = 0.5 * (min(zs) + max(zs))
+
+    for poly in mesh.polygons:
+        for loop_idx in poly.loop_indices:
+            co = mesh.vertices[mesh.loops[loop_idx].vertex_index].co
+            u = math.atan2(abs(co.x), co.z - z_mid) / math.pi
+            v = (co.y - min_y) / y_span
+            uv_layer.data[loop_idx].uv = (u, v)
 TEXTURES_DIR = ROOT_DIR / "assets" / "textures" / "ships"
 ASSETS_SHIPS_DIR.mkdir(parents=True, exist_ok=True)
 TEXTURES_DIR.mkdir(parents=True, exist_ok=True)
@@ -1787,14 +1811,18 @@ def build_ship_glb(json_path: Path):
     hull_obj = bpy.data.objects.new("Hull", hull_mesh)
     bpy.context.collection.objects.link(hull_obj)
 
-    # Generate UV coordinates via Smart Project for PBR texturing
-    bpy.context.view_layer.objects.active = hull_obj
-    bpy.ops.object.select_all(action='DESELECT')
-    hull_obj.select_set(True)
-    bpy.ops.object.mode_set(mode='EDIT')
-    bpy.ops.mesh.select_all(action='SELECT')
-    bpy.ops.uv.smart_project(angle_limit=66.0, island_margin=0.02)
-    bpy.ops.object.mode_set(mode='OBJECT')
+    # Generate UV coordinates: Smart Project for cubic/dodecahedral stations & logo,
+    # Continuous Symmetric Cylindrical Unwrap for all spacecraft, rocks, and cargo.
+    if ship_id in ["coriolis", "dodo", "logo"]:
+        bpy.context.view_layer.objects.active = hull_obj
+        bpy.ops.object.select_all(action='DESELECT')
+        hull_obj.select_set(True)
+        bpy.ops.object.mode_set(mode='EDIT')
+        bpy.ops.mesh.select_all(action='SELECT')
+        bpy.ops.uv.smart_project(angle_limit=66.0, island_margin=0.02)
+        bpy.ops.object.mode_set(mode='OBJECT')
+    else:
+        project_symmetric_hull_uvs(hull_obj)
 
     # Build High-Poly variant (HullHigh) sharing Hull's materials & UVs
     build_high_poly_hull(hull_obj, ship_id)
