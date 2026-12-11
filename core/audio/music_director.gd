@@ -112,6 +112,8 @@ func _connect_event_bus() -> void:
 		eb.witchspace_entered.connect(func(): switch_state("hyperspace"))
 	if eb.has_signal("music_state_requested"):
 		eb.music_state_requested.connect(func(st: String): switch_state(st))
+	if eb.has_signal("player_destroyed"):
+		eb.player_destroyed.connect(func(): switch_state("gameover"))
 	if eb.has_signal("threat_level_changed"):
 		eb.threat_level_changed.connect(func(th: float): set_threat_level(th))
 	if eb.has_signal("player_fired_laser"):

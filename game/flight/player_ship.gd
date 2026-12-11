@@ -508,12 +508,13 @@ func take_damage(amount: float, from_dir: Vector3 = Vector3.ZERO) -> void:
 
 		cockpit_hud.trigger_damage_flash()
 
-	var md: Node = get_node_or_null("/root/MusicDirector")
-	if md and md.has_method("play_sfx"):
-		if shield_absorbed:
-			md.play_sfx("shield_impact")
-		else:
-			md.play_sfx("hull_hit")
+	if cockpit_hud == null or not cockpit_hud.is_destroyed:
+		var md: Node = get_node_or_null("/root/MusicDirector")
+		if md and md.has_method("play_sfx"):
+			if shield_absorbed:
+				md.play_sfx("shield_impact")
+			else:
+				md.play_sfx("hull_hit")
 
 
 func _drain_energy(amount: float) -> void:
@@ -604,13 +605,8 @@ func _explode() -> void:
 		return
 
 	var eb: Node = get_node_or_null("/root/EventBus")
-	if eb and eb.has_signal("player_took_damage"):
-		eb.player_took_damage.emit(0.0, 100.0)
 	if eb and eb.has_signal("player_destroyed"):
 		eb.player_destroyed.emit()
-	var md: Node = get_node_or_null("/root/MusicDirector")
-	if md and md.has_method("play_sfx"):
-		md.play_sfx("hull_hit")
 	if cockpit_hud != null:
 		cockpit_hud.show_game_over_destruction()
 	controls_locked = true

@@ -1016,7 +1016,97 @@ def render_sfx():
     write_sfx_wav(SFX_DIR / "hyperspace_exit.wav", exit_sfx, exit_sfx)
 
 
+def render_gameover():
+    print("Composing Game Over Movement (Elegy for Jameson — 16-Bar Minor Lament)...")
+    bpm = 44.0
+    bpb = 4
+    bars = 16
+
+    # Sad G-minor variation of the Docked G-major main theme (Gm -> Eb -> Cm7 -> Dsus4 -> D7 -> Gm)
+    chords_16 = [
+        ([55, 58, 62, 67], [43, 50]),  # Gm (G2, D3)
+        ([55, 58, 62, 67], [43, 50]),  # Gm
+        ([51, 55, 58, 63], [39, 46]),  # Eb maj (Eb2, Bb2)
+        ([51, 55, 58, 63], [39, 46]),  # Eb maj
+        ([48, 51, 55, 58], [36, 43]),  # Cm7 (C2, G2)
+        ([48, 51, 55, 60], [36, 43]),  # Cm
+        ([50, 55, 57, 62], [38, 45]),  # Dsus4 (D2, A2)
+        ([50, 54, 57, 60], [38, 45]),  # D7
+        ([55, 58, 62, 67], [43, 50]),  # Gm
+        ([53, 58, 62, 65], [41, 48]),  # Gm/F
+        ([51, 55, 58, 63], [39, 46]),  # Ebmaj7
+        ([48, 51, 55, 58], [36, 43]),  # Cm7
+        ([45, 48, 51, 55], [33, 40]),  # Am7b5
+        ([50, 54, 57, 60], [38, 45]),  # D7
+        ([55, 58, 62, 67], [43, 50]),  # Gm
+        ([55, 58, 62, 67], [43, 50]),  # Gm
+    ]
+
+    # 1. Strings: Slow warm strings + weeping solo cello lament
+    s_b = StemBuilder(bpm, bpb, bars)
+    s_b.setup_channel(0, GM_STRINGS_2, pan=42, volume=96, reverb=95)
+    s_b.setup_channel(1, GM_CELLO, pan=74, volume=102, reverb=92)
+    s_b.setup_channel(2, GM_CONTRABASS, pan=96, volume=86, reverb=90)
+
+    cello_lament = [
+        (0.0, 67, 3.8, 78), (4.0, 65, 2.0, 74), (6.0, 63, 1.8, 70),
+        (8.0, 62, 3.8, 74), (12.0, 58, 3.8, 68),
+        (16.0, 60, 3.8, 72), (20.0, 58, 2.0, 68), (22.0, 55, 1.8, 66),
+        (24.0, 57, 3.8, 70), (28.0, 54, 3.8, 64),
+        (32.0, 67, 3.8, 78), (36.0, 65, 3.8, 74),
+        (40.0, 63, 3.8, 72), (44.0, 60, 3.8, 68),
+        (48.0, 58, 3.8, 66), (52.0, 57, 3.8, 64),
+        (56.0, 55, 7.6, 62),
+    ]
+    for i, (upper, bass) in enumerate(chords_16):
+        beat = i * 4.0
+        s_b.add_chord(0, upper, beat, 3.95, 64)
+        s_b.add_note(2, bass[0], beat, 3.95, 68)
+    for b_start, pitch, dur, vel in cello_lament:
+        s_b.add_note(1, pitch, b_start, dur, vel)
+    s_b.render_to_wav(MUSIC_DIR / "gameover_strings.wav")
+
+    # 2. Winds: Lonely oboe / flute & sparse harp arpeggio
+    w_b = StemBuilder(bpm, bpb, bars)
+    w_b.setup_channel(0, GM_HARP, pan=30, volume=84, reverb=95)
+    w_b.setup_channel(1, GM_OBOE, pan=66, volume=92, reverb=95)
+    for bar_idx in [0, 8]:
+        b = bar_idx * 4.0
+        for step, p in enumerate(chords_16[bar_idx][0]):
+            w_b.add_note(0, p + 12, b + step * 0.65, 2.4, 58)
+    oboe_notes = [
+        (4.5, 70, 3.2, 70), (12.5, 67, 3.2, 66),
+        (20.5, 67, 3.2, 68), (28.5, 66, 3.2, 62),
+        (36.5, 70, 3.2, 70), (44.5, 67, 3.2, 64),
+        (52.5, 66, 3.2, 60), (56.5, 67, 7.0, 58),
+    ]
+    for b_start, pitch, dur, vel in oboe_notes:
+        w_b.add_note(1, pitch, b_start, dur, vel)
+    w_b.render_to_wav(MUSIC_DIR / "gameover_winds.wav")
+
+    # 3. Brass: Soft muted French Horn pedal harmonies
+    b_b = StemBuilder(bpm, bpb, bars)
+    b_b.setup_channel(0, GM_FRENCH_HORN, pan=52, volume=82, reverb=95)
+    for i, (upper, bass) in enumerate(chords_16):
+        if i % 2 == 0:
+            beat = i * 4.0
+            b_b.add_note(0, bass[1], beat, 7.6, 56)
+            b_b.add_note(0, upper[1], beat, 7.6, 52)
+    b_b.render_to_wav(MUSIC_DIR / "gameover_brass.wav")
+
+    # 4. Percussion: Distant funeral tubular bell toll on bars 0 and 8
+    p_b = StemBuilder(bpm, bpb, bars)
+    p_b.setup_channel(0, GM_TUBULAR_BELLS, pan=70, volume=74, reverb=98)
+    p_b.add_note(0, 55, 0.0, 6.0, 62)   # Low G3 bell
+    p_b.add_note(0, 55, 32.0, 6.0, 58)  # Low G3 bell at bar 8
+    p_b.render_to_wav(MUSIC_DIR / "gameover_percussion.wav")
+
+
 def main():
+    import sys
+    if "--only-gameover" in sys.argv:
+        render_gameover()
+        return
     print("=" * 65)
     print("Elite Reimagined — Symphonic Orchestral Audio Pipeline")
     print(f"SoundFont: {SF2_PATH}")

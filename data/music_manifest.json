@@ -165,6 +165,29 @@
         "brass": { "min_db": -6.0, "max_db": 0.0 },
         "percussion": { "min_db": -3.0, "max_db": 0.0 }
       }
+    },
+    "gameover": {
+      "name": "gameover",
+      "title": "Elegy for Jameson",
+      "composer": "Elite Reimagined Audio Pipeline",
+      "license": "CC0 / Original",
+      "source_url": "res://tools/audio_pipeline/generate_audio_assets.py",
+      "bpm": 44.0,
+      "beats_per_bar": 4,
+      "loop": true,
+      "crossfade_sec": 1.2,
+      "stems": {
+        "strings": "res://assets/audio/music/gameover_strings.ogg",
+        "winds": "res://assets/audio/music/gameover_winds.ogg",
+        "brass": "res://assets/audio/music/gameover_brass.ogg",
+        "percussion": "res://assets/audio/music/gameover_percussion.ogg"
+      },
+      "threat_curves": {
+        "strings": { "min_db": 0.0, "max_db": 0.0 },
+        "winds": { "min_db": -1.5, "max_db": -1.5 },
+        "brass": { "min_db": -4.0, "max_db": -4.0 },
+        "percussion": { "min_db": -6.0, "max_db": -6.0 }
+      }
     }
   },
   "sfx": {
