@@ -486,6 +486,27 @@ graph TD
 - **Verification**:
   - Full `./scripts/verify.sh --visual` passed cleanly across all tiers: Tier 1 static checks, Tier 1b schema/GLB validation, Tier 2 GUT suite (**97/97 tests, 928 asserts, 0 failures**), and Tier 3 Metal Forward+ visual captures.
 
+### 5.18 Performance Optimization Pass (Phase 9)
+- **Web Bundle & Asset Reduction (~55 MB Saved)**:
+  - Updated `export_presets.cfg` Web `exclude_filter` to omit the 24 desktop-only music stems (`*_strings.ogg`, `*_winds.ogg`, `*_brass.ogg`, `*_percussion.ogg`, ~39 MB) and unused raw `assets/textures/*` (5.6 MB), while keeping desktop presets intact.
+  - Downscaled embedded rock PNG textures in `asteroid.glb`, `boulder.glb`, and `rock_hermit.glb` from `1024×1024` to `256×256`, shrinking them from 2.8 MB each (8.4 MB total) to ~163–167 KB each (~492 KB total).
+  - Re-encoded the 6 Web `*_mix.ogg` streams at Vorbis `-q 4`, reducing total mix size from 13 MB to 9.9 MB.
+- **Runtime Resource Caching & Allocation Elimination**:
+  - `LaserBolt`: shared `static` `CylinderMesh` and color-keyed `StandardMaterial3D` cache, scale-taper fade instead of mutating shared material alpha, `length_squared()` hit detection, and zero per-frame combined target array allocation.
+  - `ShipVisual` & `EquipmentVisualAttacher`: added `static` `PackedScene`, `Mesh`, and `StandardMaterial3D` caches across ship spawns and equipment attachments.
+- **CPU Hot-Path & HUD/Scanner Throttling**:
+  - `CockpitHUD`: cached `/root/UniverseState` and `energy_recharge` config; throttled `queue_redraw()` to 30 Hz on Web (immediate on damage/warp/banner/view events).
+  - `TrafficManager`: cached safe-zone rules and throttled scanner `contacts` rebuilds to 20 Hz (15 Hz on Web) with `distance_squared_to()` faction checks.
+  - `PlayerShip`: cached `tactical_combat_config`, switched swept collision and scoop checks to `distance_squared_to()`, and throttled cargo scoop scans to ~20 Hz.
+  - `FlightSandbox`: throttled `origin_label.text` formatting to 5 Hz.
+- **GPU Offload & Web Scaling**:
+  - `VelocityStardust` + `stardust_streak.gdshader`: offloaded all 380-particle wrapping, velocity offset, streak basis, and proximity fade to the vertex shader via `INSTANCE_CUSTOM`, eliminating the per-frame GDScript loop and MultiMesh buffer uploads (capped at 200 particles on Web).
+  - `starscape_baked.gdshader` + `assets/sky/starscape_4k.png` (510 KB, `4096×2048` equirectangular PNG baked via `tools/bake_starscape.gd`): replaced per-pixel procedural 3D FBM nebulae + 3-layer hash starfield in `starscape_environment.tres` with a single texture fetch + `witchspace_mix` tinting.
+  - `planet_surface.gdshader` & `sun_corona.gdshader`: ensured `fast_mode` skips remaining `fbm5` cloud-shadow/city-light and `fbm2` streamer loops on Web (`SpaceSun` sets `fast_mode` on `_corona_mat`).
+  - `project.godot` & `FlightSandbox`: added `common/physics_ticks_per_second.web=30` and capped Web 3D resolution scale (`scaling_3d_scale = 0.75`) on HiDPI screens (`screen_get_scale() > 1.25`).
+- **Verification**:
+  - `./scripts/verify.sh --visual` passed cleanly (97/97 GUT tests, 928 asserts, 7 visual captures + `perf_flight.png`).
+
 
 
 

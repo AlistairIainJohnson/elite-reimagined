@@ -39,6 +39,7 @@ var active_mission_target: AIShip = null
 var _witchspace_sky_orig_ambient: Color = Color(0.18, 0.22, 0.28, 1.0)
 var _witchspace_sky_orig_energy: float = 0.2
 var _wireframe_banner_timer: float = 0.0
+var _origin_label_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -132,6 +133,8 @@ func _ready() -> void:
 			env_node.environment.glow_enabled = false
 			if env_node.environment.sky != null and env_node.environment.sky.sky_material is ShaderMaterial:
 				(env_node.environment.sky.sky_material as ShaderMaterial).set_shader_parameter("fast_mode", true)
+			if DisplayServer.screen_get_scale() > 1.25:
+				get_viewport().scaling_3d_scale = 0.75
 
 	var eb: Node = get_node_or_null("/root/EventBus")
 	if eb:
@@ -1002,17 +1005,20 @@ func _process(delta: float) -> void:
 	if player == null or not is_instance_valid(player):
 		return
 
-	var pos: Vector3 = player.global_position
-	var dist: float = pos.length()
-	var total_rebased: Vector3 = floating_origin.accumulated_offset
 	if origin_label:
-		origin_label.text = "LOCAL DIST: %5.1f m | REBASES: %d | UNIVERSE: (%5.0f, %5.0f, %5.0f)" % [
-			dist,
-			floating_origin.rebase_count,
-			pos.x + total_rebased.x,
-			pos.y + total_rebased.y,
-			pos.z + total_rebased.z
-		]
+		_origin_label_timer += delta
+		if _origin_label_timer >= 0.2:
+			_origin_label_timer = 0.0
+			var pos: Vector3 = player.global_position
+			var dist: float = pos.length()
+			var total_rebased: Vector3 = floating_origin.accumulated_offset
+			origin_label.text = "LOCAL DIST: %5.1f m | REBASES: %d | UNIVERSE: (%5.0f, %5.0f, %5.0f)" % [
+				dist,
+				floating_origin.rebase_count,
+				pos.x + total_rebased.x,
+				pos.y + total_rebased.y,
+				pos.z + total_rebased.z
+			]
 
 
 ## Triggers Witchspace Interdiction Ambush (Mis-jump or manual test trigger)
@@ -1086,6 +1092,7 @@ func _apply_witchspace_sky(active: bool) -> void:
 		env_node.environment.ambient_light_energy = 0.65
 		if env_node.environment.sky != null and env_node.environment.sky.sky_material is ShaderMaterial:
 			var sm: ShaderMaterial = env_node.environment.sky.sky_material
+			sm.set_shader_parameter("witchspace_mix", 1.0)
 			sm.set_shader_parameter("space_void_color", Color(0.06, 0.015, 0.09, 1.0))
 			sm.set_shader_parameter("nebula_tint_violet", Color(0.38, 0.08, 0.48, 1.0))
 			sm.set_shader_parameter("nebula_intensity", 0.45)
@@ -1094,6 +1101,7 @@ func _apply_witchspace_sky(active: bool) -> void:
 		env_node.environment.ambient_light_energy = _witchspace_sky_orig_energy
 		if env_node.environment.sky != null and env_node.environment.sky.sky_material is ShaderMaterial:
 			var sm: ShaderMaterial = env_node.environment.sky.sky_material
+			sm.set_shader_parameter("witchspace_mix", 0.0)
 			sm.set_shader_parameter("space_void_color", Color(0.008, 0.012, 0.022, 1.0))
 			sm.set_shader_parameter("nebula_tint_violet", Color(0.09, 0.04, 0.11, 1.0))
 			sm.set_shader_parameter("nebula_intensity", 0.08)

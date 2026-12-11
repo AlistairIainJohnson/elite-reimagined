@@ -41,6 +41,7 @@ var render_mode: int = UniverseStateNode.RenderMode.PBR:
 		_update_render_mode()
 
 static var _hlr_occluder_mat: StandardMaterial3D = null
+static var _scene_cache: Dictionary = {}
 
 var blueprint: ShipBlueprint = null
 var model_root: Node3D = null
@@ -95,14 +96,16 @@ func _internal_load_ship() -> bool:
 		_engine_material = null
 
 	var glb_path := blueprint.mesh_path
-	if not ResourceLoader.exists(glb_path):
-		push_error("ShipVisual: GLB asset does not exist at %s" % glb_path)
-		return false
-
-	var scene_res := load(glb_path) as PackedScene
+	var scene_res: PackedScene = _scene_cache.get(glb_path, null) as PackedScene
 	if scene_res == null:
-		push_error("ShipVisual: Failed to load PackedScene from %s" % glb_path)
-		return false
+		if not ResourceLoader.exists(glb_path):
+			push_error("ShipVisual: GLB asset does not exist at %s" % glb_path)
+			return false
+		scene_res = load(glb_path) as PackedScene
+		if scene_res == null:
+			push_error("ShipVisual: Failed to load PackedScene from %s" % glb_path)
+			return false
+		_scene_cache[glb_path] = scene_res
 
 	model_root = scene_res.instantiate() as Node3D
 	add_child(model_root)

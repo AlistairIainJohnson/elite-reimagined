@@ -49,32 +49,45 @@ func _on_missile_fired(_tgt: Node3D) -> void:
 	_check_weapons_discharge()
 
 
+var _scanner_accum: float = 0.0
+var _cached_safe_radius: float = -1.0
+var _cached_speed_limit: float = -1.0
+var _cached_grace_sec: float = 5.0
+var _cached_deescalate_sec: float = 3.0
+var _cached_ustate: UniverseStateNode = null
+
+
+func _ensure_rules_cached() -> void:
+	if _cached_safe_radius < 0.0:
+		var fp: Dictionary = GameData.get_gameplay_rules().get("flight_physics", {})
+		_cached_safe_radius = float(fp.get("safe_zone_radius_meters", 5000.0))
+		_cached_speed_limit = float(fp.get("safe_zone_speed_limit_mps", 35.0))
+		_cached_grace_sec = float(fp.get("speeding_grace_seconds", 5.0))
+		_cached_deescalate_sec = float(fp.get("speeding_deescalate_seconds", 3.0))
+	if _cached_ustate == null:
+		_cached_ustate = get_node_or_null("/root/UniverseState")
+
+
 func _check_weapons_discharge() -> void:
 	if station_node == null or player == null or not is_instance_valid(player):
 		return
-
-	var dist: float = player.global_position.distance_to(station_node.global_position)
-	var rules: Dictionary = GameData.get_gameplay_rules()
-	var safe_radius: float = float(rules.get("flight_physics", {}).get("safe_zone_radius_meters", 5000.0))
-
-	if dist <= safe_radius:
+	_ensure_rules_cached()
+	var dist_sq: float = player.global_position.distance_squared_to(station_node.global_position)
+	if dist_sq <= _cached_safe_radius * _cached_safe_radius:
 		_trigger_safe_zone_violation()
 
 
 func _check_speed_limit(delta: float) -> void:
 	if station_node == null or player == null or not is_instance_valid(player):
 		return
-
+	_ensure_rules_cached()
 	var dist: float = player.global_position.distance_to(station_node.global_position)
-	var rules: Dictionary = GameData.get_gameplay_rules()
-	var fp: Dictionary = rules.get("flight_physics", {})
-	var safe_radius: float = float(fp.get("safe_zone_radius_meters", 5000.0))
-	var speed_limit: float = float(fp.get("safe_zone_speed_limit_mps", 35.0))
-	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
-	if ustate != null:
-		speed_limit *= ustate.get_station_speed_multiplier()
-	var grace_sec: float = float(fp.get("speeding_grace_seconds", 5.0))
-	var deescalate_sec: float = float(fp.get("speeding_deescalate_seconds", 3.0))
+	var safe_radius: float = _cached_safe_radius
+	var speed_limit: float = _cached_speed_limit
+	if _cached_ustate != null:
+		speed_limit *= _cached_ustate.get_station_speed_multiplier()
+	var grace_sec: float = _cached_grace_sec
+	var deescalate_sec: float = _cached_deescalate_sec
 
 	if dist > safe_radius:
 		if _speed_warning_active:
@@ -394,6 +407,12 @@ func _process(delta: float) -> void:
 		_docking_cycle_timer = 22.0
 		_cycle_station_traffic()
 
+	var scan_interval: float = (1.0 / 15.0) if OS.has_feature("web") else 0.05
+	_scanner_accum += delta
+	if _scanner_accum < scan_interval:
+		return
+	_scanner_accum = 0.0
+
 	var contacts: Array[Dictionary] = []
 
 	# Station contact (Cyan)
@@ -461,10 +480,9 @@ func _process(delta: float) -> void:
 
 	cockpit_hud.is_hostile_near = has_hostiles
 
-	var dist_to_st: float = player.global_position.distance_to(station_node.global_position) if (player != null and station_node != null) else 0.0
-	var rules: Dictionary = GameData.get_gameplay_rules()
-	var safe_r: float = float(rules.get("flight_physics", {}).get("safe_zone_radius_meters", 5000.0))
-	cockpit_hud.is_in_safe_zone = (dist_to_st <= safe_r)
+	_ensure_rules_cached()
+	var dist_to_st_sq: float = player.global_position.distance_squared_to(station_node.global_position) if (player != null and station_node != null) else 0.0
+	cockpit_hud.is_in_safe_zone = (dist_to_st_sq <= _cached_safe_radius * _cached_safe_radius)
 
 	cockpit_hud.scanner_contacts = contacts
 
@@ -478,7 +496,7 @@ func _update_faction_combat() -> void:
 		if ship.ship_role in ["cop", "hunter"]:
 			for other in ai_ships:
 				if other != null and is_instance_valid(other) and not other.is_cloaked and other.ship_role == "pirate":
-					if ship.global_position.distance_to(other.global_position) <= 1400.0:
+					if ship.global_position.distance_squared_to(other.global_position) <= 1960000.0:
 						ship.engage_target(other)
 						break
 		elif ship.ship_role == "pirate":

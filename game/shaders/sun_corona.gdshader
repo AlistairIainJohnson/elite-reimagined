@@ -8,6 +8,7 @@ uniform float corona_scale = 3.4;
 uniform float corona_intensity = 1.15;
 uniform float turbulence_speed = 0.14;
 uniform float star_seed = 7.0;
+uniform bool fast_mode = false;
 
 float hash21(vec2 p) {
 	p = fract(p * vec2(123.34, 456.21));
@@ -71,9 +72,15 @@ void fragment() {
 	// 2. Seamless 360° radial coronal streamers flowing outward
 	vec2 dir = normalize(p_uv + vec2(1e-5, 0.0));
 	float t = TIME * turbulence_speed * 0.6;
-	float stream_coarse = fbm2(dir * 3.4 + vec2(star_seed * 2.3) - dir * (d_out * 0.8 + t * 0.45));
-	float stream_fine = fbm2(dir * 9.5 + vec2(star_seed * 5.1 + 7.4) - dir * (d_out * 1.4 + t * 0.9));
-	float streamers = pow(clamp(stream_coarse * 0.65 + stream_fine * 0.35, 0.0, 1.0), 1.35) * exp(-d_out * 2.0) * 1.2;
+	float streamers;
+	if (fast_mode) {
+		float sc = noise2d(dir * 3.4 + vec2(star_seed * 2.3) - dir * (d_out * 0.8 + t * 0.45));
+		streamers = pow(clamp(sc, 0.0, 1.0), 1.35) * exp(-d_out * 2.0) * 1.2;
+	} else {
+		float stream_coarse = fbm2(dir * 3.4 + vec2(star_seed * 2.3) - dir * (d_out * 0.8 + t * 0.45));
+		float stream_fine = fbm2(dir * 9.5 + vec2(star_seed * 5.1 + 7.4) - dir * (d_out * 1.4 + t * 0.9));
+		streamers = pow(clamp(stream_coarse * 0.65 + stream_fine * 0.35, 0.0, 1.0), 1.35) * exp(-d_out * 2.0) * 1.2;
+	}
 
 	// 3. Wide diffuse starlight scatter
 	float wide_scatter = exp(-d_out * 1.05) * 0.30;

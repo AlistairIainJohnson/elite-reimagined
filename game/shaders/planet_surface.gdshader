@@ -149,7 +149,7 @@ void fragment() {
 		dir.y,
 		dir.x * sin(cloud_offset) + dir.z * cos(cloud_offset)
 	);
-	float cloud_n = fbm5(cloud_p * vec3(3.1, 4.8, 3.1) + seed_vec * 0.7);
+	float cloud_n = fast_mode ? noise3d(cloud_p * vec3(3.1, 4.8, 3.1) + seed_vec * 0.7) : fbm5(cloud_p * vec3(3.1, 4.8, 3.1) + seed_vec * 0.7);
 	float shadow_thresh = 1.0 - cloud_coverage * 0.72;
 	float cloud_shadow = smoothstep(shadow_thresh - 0.08, shadow_thresh + 0.14, cloud_n) * 0.28;
 
@@ -177,9 +177,12 @@ void fragment() {
 	// Night-side city lights clustered on inhabited lowland continents
 	float night_mask = smoothstep(0.05, -0.22, geom_ndotl);
 	float inhabitable = land_mask * (1.0 - combined_ice) * (1.0 - smoothstep(0.35, 0.75, land_h));
-	float urban_cluster = smoothstep(0.56, 0.72, fbm5(dir * 12.0 + seed_vec * 3.1));
-	float city_dots = smoothstep(0.68, 0.88, noise3d(dir * 68.0 + seed_vec * 5.0));
-	float lights = night_mask * inhabitable * urban_cluster * city_dots * city_lights_intensity;
+	float lights = 0.0;
+	if (!fast_mode && city_lights_intensity > 0.01 && night_mask > 0.01 && inhabitable > 0.01) {
+		float urban_cluster = smoothstep(0.56, 0.72, fbm5(dir * 12.0 + seed_vec * 3.1));
+		float city_dots = smoothstep(0.68, 0.88, noise3d(dir * 68.0 + seed_vec * 5.0));
+		lights = night_mask * inhabitable * urban_cluster * city_dots * city_lights_intensity;
+	}
 	lit += vec3(1.0, 0.72, 0.34) * lights * 0.65;
 
 	// Enforce figure-ground luminance ceiling (<= 0.85 linear, never bloom)

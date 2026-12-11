@@ -107,6 +107,8 @@ func _setup_visuals() -> void:
 		_corona_mat.set_shader_parameter("corona_scale", corona_scale)
 		_corona_mat.set_shader_parameter("corona_intensity", corona_intensity)
 		_corona_mat.set_shader_parameter("turbulence_speed", turb_speed)
+		if is_web:
+			_corona_mat.set_shader_parameter("fast_mode", true)
 		_corona_mesh.material_override = _corona_mat
 	add_child(_corona_mesh)
 

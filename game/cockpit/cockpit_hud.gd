@@ -137,10 +137,14 @@ func _on_mode_changed(mode_idx: int) -> void:
 	queue_redraw()
 
 
+var _redraw_accum: float = 0.0
+var _cached_ustate: UniverseStateNode = null
+var _cached_er_cfg: Dictionary = {}
+
+
 func _on_speed_changed(cur_spd: float, p_max_spd: float) -> void:
 	speed = cur_spd
 	max_speed = p_max_spd
-	queue_redraw()
 
 
 func trigger_damage_flash() -> void:
@@ -190,11 +194,15 @@ func _process(delta: float) -> void:
 	if warp_flash_alpha > 0.0:
 		warp_flash_alpha = maxf(0.0, warp_flash_alpha - 1.5 * delta)
 
-	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	if _cached_ustate == null:
+		_cached_ustate = get_node_or_null("/root/UniverseState")
+	var ustate: UniverseStateNode = _cached_ustate
 
 	# Canonical BBC Micro Energy Bank -> Shield recharge
 	if not is_destroyed:
-		var er_cfg: Dictionary = GameData.get_tactical_combat_config().get("energy_recharge", {})
+		if _cached_er_cfg.is_empty():
+			_cached_er_cfg = GameData.get_tactical_combat_config().get("energy_recharge", {})
+		var er_cfg: Dictionary = _cached_er_cfg
 		var base_e: float = float(er_cfg.get("base_energy_per_sec", 0.06))
 		var unit_mult: float = float(er_cfg.get("energy_unit_multiplier", 2.0))
 		var sh_rate: float = float(er_cfg.get("shield_recharge_per_sec", 0.04))
@@ -226,8 +234,12 @@ func _process(delta: float) -> void:
 	if player != null and is_instance_valid(player) and "is_ecm_active" in player:
 		is_ecm_pulsing = bool(player.get("is_ecm_active"))
 
-	# Real-time redraw for scanner and compass tracking
-	queue_redraw()
+	# Real-time redraw for scanner and compass tracking (throttled to 30 Hz on Web)
+	var redraw_interval: float = (1.0 / 30.0) if OS.has_feature("web") else 0.0
+	_redraw_accum += delta
+	if _redraw_accum >= redraw_interval or damage_flash_alpha > 0.0 or energy_bomb_flash_alpha > 0.0 or warp_flash_alpha > 0.0:
+		_redraw_accum = 0.0
+		queue_redraw()
 
 
 func _draw() -> void:

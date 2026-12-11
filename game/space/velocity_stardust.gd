@@ -15,7 +15,8 @@ extends Node3D
 @export var base_color: Color = Color(0.72, 0.78, 0.88, 0.35)
 
 var _multimesh_instance: MultiMeshInstance3D
-var _particles: Array[Vector3] = []
+var _shader_mat: ShaderMaterial = null
+var _travel_offset: Vector3 = Vector3.ZERO
 var _target_player: Node3D = null
 var _flight_controller: FlightController = null
 
@@ -29,6 +30,8 @@ func set_warp_boost(enabled: bool) -> void:
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	if OS.has_feature("web") and particle_count > 200:
+		particle_count = 200
 	_setup_particles()
 
 
@@ -45,7 +48,7 @@ func _setup_particles() -> void:
 
 	var mm: MultiMesh = MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
+	mm.use_custom_data = true
 	mm.instance_count = particle_count
 
 	# Build ultra-fine tapered cross-quad needle mesh
@@ -91,15 +94,17 @@ func _setup_particles() -> void:
 	var needle_mesh: ArrayMesh = st.commit()
 
 	# Custom stardust streak shader material
-	var mat := ShaderMaterial.new()
-	mat.shader = load("res://game/shaders/stardust_streak.gdshader")
-	mat.set_shader_parameter("stardust_base_color", base_color)
-	needle_mesh.surface_set_material(0, mat)
+	_shader_mat = ShaderMaterial.new()
+	_shader_mat.shader = load("res://game/shaders/stardust_streak.gdshader")
+	_shader_mat.set_shader_parameter("stardust_base_color", base_color)
+	_shader_mat.set_shader_parameter("bounds_half", bounds_half_size)
+	needle_mesh.surface_set_material(0, _shader_mat)
 
 	mm.mesh = needle_mesh
+	mm.custom_aabb = AABB(-bounds_half_size - Vector3.ONE * 25.0, bounds_half_size * 2.0 + Vector3.ONE * 50.0)
 	_multimesh_instance.multimesh = mm
 
-	# Initialize random positions within local bounding volume
+	# Initialize random positions within local bounding volume (stored once in INSTANCE_CUSTOM)
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = 1984
 	for i: int in range(particle_count):
@@ -112,14 +117,12 @@ func _setup_particles() -> void:
 		if p.length() < 3.0:
 			p += Vector3(0.0, 0.0, 4.0)
 
-		_particles.append(p)
-		var t: Transform3D = Transform3D(Basis.IDENTITY, p)
-		mm.set_instance_transform(i, t)
-		mm.set_instance_color(i, Color(base_color.r, base_color.g, base_color.b, 0.0))
+		mm.set_instance_transform(i, Transform3D.IDENTITY)
+		mm.set_instance_custom_data(i, Color(p.x, p.y, p.z, 1.0))
 
 
 func _process(delta: float) -> void:
-	if _flight_controller == null or _multimesh_instance == null:
+	if _flight_controller == null or _multimesh_instance == null or _shader_mat == null:
 		return
 
 	var speed: float = _flight_controller.speed
@@ -136,8 +139,6 @@ func _process(delta: float) -> void:
 		if speed_ratio > 0.005:
 			active_alpha = lerpf(0.08, 0.35, speed_ratio)
 
-	var mm: MultiMesh = _multimesh_instance.multimesh
-
 	# Center stardust volume on player/camera position
 	if _target_player != null and is_instance_valid(_target_player):
 		global_position = _target_player.global_position
@@ -147,35 +148,22 @@ func _process(delta: float) -> void:
 	var effective_speed: float = maxf(speed, 22.0) if is_warp_boosted else speed
 	var velocity_offset: Vector3 = -forward_dir * (effective_speed * _warp_mult * delta)
 
+	_travel_offset += velocity_offset
+	var span: Vector3 = bounds_half_size * 2.0
+	_travel_offset = Vector3(
+		fposmod(_travel_offset.x, span.x),
+		fposmod(_travel_offset.y, span.y),
+		fposmod(_travel_offset.z, span.z)
+	)
+
 	# Dynamic streak scale: 0.08 at crawl, up to 1.8 at full burn, up to 24.0 in warp
 	var streak_scale: float = lerpf(0.08, 1.8, speed_ratio)
 	if is_warp_boosted:
 		streak_scale = lerpf(1.8, 24.0, clampf((_warp_mult - 1.0) / 30.0, 0.0, 1.0))
 
-	# Orientation basis aligned with ship flight axes
 	var streak_basis: Basis = _flight_controller.transform.basis.scaled(Vector3(1.0, 1.0, streak_scale))
-
 	var current_col: Color = Color(0.35, 0.85, 1.0) if is_warp_boosted else base_color
 
-	for i: int in range(particle_count):
-		var p: Vector3 = _particles[i] + velocity_offset
-
-		# Wrap particles around the camera bounding volume
-		if p.x > bounds_half_size.x: p.x -= bounds_half_size.x * 2.0
-		elif p.x < -bounds_half_size.x: p.x += bounds_half_size.x * 2.0
-		if p.y > bounds_half_size.y: p.y -= bounds_half_size.y * 2.0
-		elif p.y < -bounds_half_size.y: p.y += bounds_half_size.y * 2.0
-		if p.z > bounds_half_size.z: p.z -= bounds_half_size.z * 2.0
-		elif p.z < -bounds_half_size.z: p.z += bounds_half_size.z * 2.0
-
-		_particles[i] = p
-
-		# Cockpit proximity fade: fade out particles within 2.5m of the camera
-		# to guarantee no particle appears as an oversized artifact across the screen
-		var dist_to_cam: float = p.length()
-		var prox_fade: float = clampf((dist_to_cam - 1.2) / 1.5, 0.0, 1.0)
-		var inst_alpha: float = active_alpha * prox_fade
-
-		var t: Transform3D = Transform3D(streak_basis, p)
-		mm.set_instance_transform(i, t)
-		mm.set_instance_color(i, Color(current_col.r, current_col.g, current_col.b, inst_alpha))
+	_shader_mat.set_shader_parameter("travel_offset", _travel_offset)
+	_shader_mat.set_shader_parameter("streak_basis", streak_basis)
+	_shader_mat.set_shader_parameter("particle_color", Color(current_col.r, current_col.g, current_col.b, active_alpha))

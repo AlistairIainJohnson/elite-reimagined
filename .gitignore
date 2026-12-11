@@ -11,6 +11,9 @@ build/
 .env.*
 raw_assets/
 background/
+assets/textures/
+assets/ships/*.png
+assets/ships/*.png.import
 
 # Python Offline Tooling
 tools/.venv/

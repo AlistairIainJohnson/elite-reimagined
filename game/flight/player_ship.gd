@@ -630,6 +630,23 @@ func set_view(view: FlightController.CockpitView) -> void:
 	view_changed.emit(view)
 
 
+var _cached_tactical_cfg: Dictionary = {}
+var _cached_ustate: UniverseStateNode = null
+var _scoop_tick_counter: int = 0
+
+
+func _get_tactical_cfg() -> Dictionary:
+	if _cached_tactical_cfg.is_empty():
+		_cached_tactical_cfg = GameData.get_tactical_combat_config()
+	return _cached_tactical_cfg
+
+
+func _get_ustate() -> UniverseStateNode:
+	if _cached_ustate == null:
+		_cached_ustate = get_node_or_null("/root/UniverseState")
+	return _cached_ustate
+
+
 func _physics_process(delta: float) -> void:
 	# Read user input axes (locked during automated station launch)
 	var pitch_in: float = 0.0
@@ -668,7 +685,7 @@ func _physics_process(delta: float) -> void:
 	camera_pivot.rotation.y = lerp_angle(camera_pivot.rotation.y, _target_camera_rotation_y, 14.0 * delta)
 
 	# Tactical Combat: Laser cooling, ECM power drain & pulses
-	var t_cfg: Dictionary = GameData.get_tactical_combat_config()
+	var t_cfg: Dictionary = _get_tactical_cfg()
 	var lt_cfg: Dictionary = t_cfg.get("laser_thermal", {})
 	var cool_rate: float = float(lt_cfg.get("cooling_rate_per_sec", 0.26))
 	laser_temp = maxf(0.0, laser_temp - cool_rate * delta)
@@ -699,8 +716,11 @@ func _physics_process(delta: float) -> void:
 				eb_clk.cloak_toggled.emit(false)
 			cockpit_hud.show_alert_banner("CLOAK OFFLINE: ENERGY DEPLETED", Color("#FF4040"), 2.0)
 
-	# Check fuel scooping of floating space cargo
-	_check_cargo_scooping()
+	# Check fuel scooping of floating space cargo (every 3rd physics tick)
+	_scoop_tick_counter += 1
+	if _scoop_tick_counter >= 3:
+		_scoop_tick_counter = 0
+		_check_cargo_scooping()
 
 	if cockpit_hud != null:
 		cockpit_hud.laser_temp = laser_temp
@@ -726,7 +746,8 @@ func _check_asteroid_collisions(prev_pos: Vector3, cur_pos: Vector3) -> void:
 		if seg_len_sq > 1e-6:
 			var t: float = clampf((ast.global_position - prev_pos).dot(seg) / seg_len_sq, 0.0, 1.0)
 			closest_pt = prev_pos + seg * t
-		if closest_pt.distance_to(ast.global_position) <= ast.get_collision_radius():
+		var rad: float = ast.get_collision_radius()
+		if closest_pt.distance_squared_to(ast.global_position) <= rad * rad:
 			_handle_asteroid_collision(ast, closest_pt)
 			break
 
@@ -814,8 +835,9 @@ func _check_ship_collisions(prev_pos: Vector3, cur_pos: Vector3) -> void:
 	if controls_locked or _ship_collision_cooldown > 0.0:
 		return
 
-	var sc_cfg: Dictionary = GameData.get_tactical_combat_config().get("ship_collision", {})
+	var sc_cfg: Dictionary = _get_tactical_cfg().get("ship_collision", {})
 	var ship_radius: float = float(sc_cfg.get("default_ship_radius_meters", 14.0))
+	var ship_radius_sq: float = ship_radius * ship_radius
 
 	var ships := get_tree().get_nodes_in_group("targetable_ships")
 	for node in ships:
@@ -828,7 +850,7 @@ func _check_ship_collisions(prev_pos: Vector3, cur_pos: Vector3) -> void:
 		if seg_len_sq > 1e-6:
 			var t: float = clampf((ai.global_position - prev_pos).dot(seg) / seg_len_sq, 0.0, 1.0)
 			closest_pt = prev_pos + seg * t
-		if closest_pt.distance_to(ai.global_position) <= ship_radius:
+		if closest_pt.distance_squared_to(ai.global_position) <= ship_radius_sq:
 			if ai.is_inert:
 				_handle_scoop_inert_thargon(ai)
 				break
@@ -899,15 +921,15 @@ func _check_cargo_scooping() -> void:
 	if cargo_list.is_empty():
 		return
 
-	var scoop_cfg: Dictionary = GameData.get_tactical_combat_config().get("fuel_scoop", {})
+	var scoop_cfg: Dictionary = _get_tactical_cfg().get("fuel_scoop", {})
 	var s_radius: float = float(scoop_cfg.get("scoop_radius_meters", 14.0))
+	var s_radius_sq: float = s_radius * s_radius
 	var max_spd: float = float(scoop_cfg.get("max_safe_scoop_speed_mps", 32.0))
 
 	for node in cargo_list:
 		if node != null and is_instance_valid(node) and (node is SpaceCargo):
 			var cargo := node as SpaceCargo
-			var dist: float = global_position.distance_to(cargo.global_position)
-			if dist <= s_radius:
+			if global_position.distance_squared_to(cargo.global_position) <= s_radius_sq:
 				_handle_scoop_cargo(cargo, max_spd, scoop_cfg)
 				break
 
