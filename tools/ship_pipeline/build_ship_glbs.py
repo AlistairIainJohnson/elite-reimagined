@@ -168,6 +168,38 @@ def project_symmetric_hull_uvs(hull_obj) -> None:
             uv_layer.data[loop_idx].uv = (u, v)
 
 
+def project_organic_rock_uvs(hull_obj) -> None:
+    """Projects continuous seam-free 3D oblique UVs for organic rocks (asteroid, boulder,
+    splinter, rock_hermit) so curved surfaces never show bulkhead-threshold or mirror seams."""
+    mesh = hull_obj.data
+    if not mesh.vertices:
+        return
+
+    uv_layer = mesh.uv_layers.active
+    if uv_layer is None:
+        uv_layer = mesh.uv_layers.new(name="UVMap")
+
+    xs = [v.co.x for v in mesh.vertices]
+    ys = [v.co.y for v in mesh.vertices]
+    zs = [v.co.z for v in mesh.vertices]
+    x_mid = 0.5 * (min(xs) + max(xs))
+    y_mid = 0.5 * (min(ys) + max(ys))
+    z_mid = 0.5 * (min(zs) + max(zs))
+    half_x = max(0.5 * (max(xs) - min(xs)), 1e-4)
+    half_y = max(0.5 * (max(ys) - min(ys)), 1e-4)
+    half_z = max(0.5 * (max(zs) - min(zs)), 1e-4)
+
+    for poly in mesh.polygons:
+        for loop_idx in poly.loop_indices:
+            co = mesh.vertices[mesh.loops[loop_idx].vertex_index].co
+            nx = (co.x - x_mid) / half_x
+            ny = (co.y - y_mid) / half_y
+            nz = (co.z - z_mid) / half_z
+            u = 0.5 + 0.32 * nx + 0.16 * ny
+            v = 0.5 + 0.32 * nz + 0.16 * ny
+            uv_layer.data[loop_idx].uv = (u, v)
+
+
 def project_station_face_uvs(hull_obj, tile_meters: float = 48.0) -> None:
     """Projects uniform-scale, spin-axis-aligned tangent UVs per station face
     so districts never stretch across faces and adjoining facets align cleanly."""
@@ -1914,6 +1946,8 @@ def build_ship_glb(json_path: Path):
     # Smart Project for logo plaque, and Symmetric Cylindrical Unwrap for all spacecraft/rocks.
     if ship_id in ["coriolis", "dodo"]:
         project_station_face_uvs(hull_obj, tile_meters=76.0)
+    elif ship_id in ["rock_hermit", "asteroid", "boulder", "splinter", "thargon"]:
+        project_organic_rock_uvs(hull_obj)
     elif ship_id == "logo":
         bpy.context.view_layer.objects.active = hull_obj
         bpy.ops.object.select_all(action='DESELECT')
@@ -1930,6 +1964,8 @@ def build_ship_glb(json_path: Path):
     if high_obj is not None:
         if ship_id in ["coriolis", "dodo"]:
             project_station_face_uvs(high_obj, tile_meters=76.0)
+        elif ship_id in ["rock_hermit", "asteroid", "boulder", "splinter", "thargon"]:
+            project_organic_rock_uvs(high_obj)
         elif ship_id != "logo":
             project_symmetric_hull_uvs(high_obj)
 

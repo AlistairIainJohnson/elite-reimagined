@@ -732,9 +732,9 @@ def generate_thargoid_textures(size: int = 1024):
         ang = a * (math.pi / 4.0)
         ex = cx + int(math.cos(ang) * 440)
         ey = cy + int(math.sin(ang) * 440)
-        draw.line([(cx, cy), (ex, ey)], fill=emerald_glow, width=3)
-        e_draw.line([(cx, cy), (ex, ey)], fill=emerald_glow, width=3)
-        h_draw.line([(cx, cy), (ex, ey)], fill=190, width=3)
+        draw.line([(cx, cy), (ex, ey)], fill=emerald_glow, width=5)
+        e_draw.line([(cx, cy), (ex, ey)], fill=emerald_glow, width=5)
+        h_draw.line([(cx, cy), (ex, ey)], fill=190, width=5)
 
     normal = height_to_normal_map(height, strength=8.0)
     albedo.save(TEXTURES_DIR / "thargoid_albedo.png")
