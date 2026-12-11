@@ -1903,7 +1903,7 @@ def build_ship_glb(json_path: Path):
     # Generate UV coordinates: Uniform face-tangent district projection for stations,
     # Smart Project for logo plaque, and Symmetric Cylindrical Unwrap for all spacecraft/rocks.
     if ship_id in ["coriolis", "dodo"]:
-        project_station_face_uvs(hull_obj, tile_meters=48.0)
+        project_station_face_uvs(hull_obj, tile_meters=76.0)
     elif ship_id == "logo":
         bpy.context.view_layer.objects.active = hull_obj
         bpy.ops.object.select_all(action='DESELECT')
@@ -1919,7 +1919,7 @@ def build_ship_glb(json_path: Path):
     high_obj = build_high_poly_hull(hull_obj, ship_id)
     if high_obj is not None:
         if ship_id in ["coriolis", "dodo"]:
-            project_station_face_uvs(high_obj, tile_meters=48.0)
+            project_station_face_uvs(high_obj, tile_meters=76.0)
         elif ship_id != "logo":
             project_symmetric_hull_uvs(high_obj)
 

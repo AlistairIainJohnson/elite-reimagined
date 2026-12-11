@@ -52,130 +52,220 @@ def draw_hazard_stripes(draw: ImageDraw.ImageDraw, bbox, stripe_w: int = 16, col
 
 
 def generate_station_textures(size: int = 1024):
-    """Generates procedural PBR textures for Coriolis and Dodecahedron Stations
-    with distinct Accommodation, Retail Concourse, Factory/Foundry, and Transit Dock districts."""
-    albedo = Image.new("RGBA", (size, size), (112, 120, 134, 255))
+    """Generates irregular, multi-era PBR textures for Coriolis and Dodecahedron Stations:
+    variable-sized merged blocks mixing structural hull armor, radiator farms,
+    accommodation wings, retail concourses, orbital foundries, and transit bays."""
+    albedo = Image.new("RGBA", (size, size), (88, 94, 106, 255))
     draw = ImageDraw.Draw(albedo)
 
     height = Image.new("L", (size, size), 120)
     h_draw = ImageDraw.Draw(height)
 
-    rough = Image.new("L", (size, size), 155)
+    rough = Image.new("L", (size, size), 160)
     r_draw = ImageDraw.Draw(rough)
 
     emission = Image.new("RGBA", (size, size), (0, 0, 0, 255))
     e_draw = ImageDraw.Draw(emission)
 
-    grid_cols = 8
-    grid_rows = 8
-    cell_w = size // grid_cols
-    cell_h = size // grid_rows
+    grid = 8
+    cell = size // grid
+    rng = np.random.default_rng(1984)
 
-    np.random.seed(1984)
+    # Build irregular merged rectangular blocks (1x1, 2x1, 1x2, 2x2, 3x1)
+    occupied = [[False] * grid for _ in range(grid)]
+    blocks = []
+    for r in range(grid):
+        for c in range(grid):
+            if occupied[r][c]:
+                continue
+            # Try irregular spans so blocks feel added over different construction eras
+            candidates = [(1, 1)]
+            if c + 1 < grid and not occupied[r][c + 1]:
+                candidates.extend([(2, 1), (2, 1)])
+            if r + 1 < grid and not occupied[r + 1][c]:
+                candidates.extend([(1, 2), (1, 2)])
+            if c + 1 < grid and r + 1 < grid and not any(occupied[r + dr][c + dc] for dr in range(2) for dc in range(2)):
+                candidates.extend([(2, 2), (2, 2)])
+            if c + 2 < grid and not any(occupied[r][c + dc] for dc in range(3)):
+                candidates.append((3, 1))
+            w_cells, h_cells = candidates[int(rng.integers(0, len(candidates)))]
+            for dr in range(h_cells):
+                for dc in range(w_cells):
+                    occupied[r + dr][c + dc] = True
+            blocks.append((c, r, w_cells, h_cells))
 
-    for r in range(grid_rows):
-        for c in range(grid_cols):
-            x0 = c * cell_w
-            y0 = r * cell_h
-            x1 = x0 + cell_w
-            y1 = y0 + cell_h
+    # District weights: ~40% unlit/structural hull & radiators, ~25% accommodation,
+    # ~15% factories/foundries, ~10% retail concourse, ~10% transit/cargo bay
+    district_pool = (
+        ["hull_armor"] * 5
+        + ["radiator_farm"] * 3
+        + ["accommodation"] * 5
+        + ["factory"] * 3
+        + ["retail"] * 2
+        + ["transit"] * 2
+    )
 
-            tone_var = np.random.randint(-16, 16)
-            panel_rgb = (
-                max(55, min(185, 118 + tone_var)),
-                max(60, min(190, 126 + tone_var)),
-                max(70, min(200, 138 + tone_var)),
-                255,
-            )
-            margin = 5
-            px0, py0, px1, py1 = x0 + margin, y0 + margin, x1 - margin, y1 - margin
-            draw.rectangle([px0, py0, px1, py1], fill=panel_rgb, outline=(42, 46, 54), width=2)
-            h_draw.rectangle([px0, py0, px1, py1], fill=140, outline=75, width=2)
-            r_draw.rectangle([px0, py0, px1, py1], fill=135)
+    for (c, r, wc, hc) in blocks:
+        x0, y0 = c * cell, r * cell
+        x1, y1 = x0 + wc * cell, y0 + hc * cell
+        bw, bh = x1 - x0, y1 - y0
 
-            dist_type = (r * 3 + c * 5) % 5
+        # Multi-era hull metal tone variation (older dark steel vs newer titanium refits)
+        era_shift = int(rng.integers(-26, 26))
+        hull_rgb = (
+            max(48, min(175, 96 + era_shift)),
+            max(52, min(182, 102 + era_shift)),
+            max(60, min(192, 114 + era_shift)),
+            255,
+        )
+        margin = int(rng.integers(3, 7))
+        px0, py0, px1, py1 = x0 + margin, y0 + margin, x1 - margin, y1 - margin
+        draw.rectangle([px0, py0, px1, py1], fill=hull_rgb, outline=(34, 38, 46), width=3)
+        h_draw.rectangle([px0, py0, px1, py1], fill=int(rng.integers(125, 165)), outline=60, width=3)
+        r_draw.rectangle([px0, py0, px1, py1], fill=int(rng.integers(120, 175)))
 
-            if dist_type == 0 or dist_type == 1:
-                # ACCOMMODATION: Terraced habitation blocks with warm apartment windows & hydroponic skylights
-                for sub_y in [py0 + 8, (py0 + py1) // 2 + 2]:
-                    sub_h = (py1 - py0) // 2 - 10
-                    draw.rectangle([px0 + 6, sub_y, px1 - 6, sub_y + sub_h], fill=(92, 100, 114), outline=(48, 52, 60))
-                    h_draw.rectangle([px0 + 6, sub_y, px1 - 6, sub_y + sub_h], fill=165, outline=95)
-                    for wr in range(3):
-                        for wc in range(11):
-                            if np.random.rand() > 0.25:
-                                wx = px0 + 10 + wc * 9
-                                wy = sub_y + 5 + wr * 11
-                                w_col = (255, 215, 125, 255) if np.random.rand() > 0.2 else (195, 240, 255, 255)
-                                draw.rectangle([wx, wy, wx + 5, wy + 5], fill=w_col)
-                                e_draw.rectangle([wx, wy, wx + 5, wy + 5], fill=w_col)
-                                r_draw.rectangle([wx, wy, wx + 5, wy + 5], fill=25)
-                # Green/cyan rooftop hydroponic strip along center promenade
-                mid_y = (py0 + py1) // 2
-                draw.rectangle([px0 + 8, mid_y - 2, px1 - 8, mid_y + 2], fill=(60, 175, 130, 255))
-                e_draw.rectangle([px0 + 8, mid_y - 2, px1 - 8, mid_y + 2], fill=(40, 140, 100, 255))
+        # Choose district type biased by block size
+        if wc >= 2 and hc >= 2:
+            kind = str(rng.choice(["hull_armor", "factory", "radiator_farm", "accommodation"], p=[0.35, 0.30, 0.20, 0.15]))
+        else:
+            kind = str(rng.choice(district_pool))
 
-            elif dist_type == 2:
-                # RETAIL & COMMERCIAL CONCOURSE: Bright cyan/magenta/gold storefronts & illuminated arcade
-                draw.rectangle([px0 + 6, py0 + 6, px1 - 6, py1 - 6], fill=(62, 68, 82), outline=(32, 36, 44))
-                h_draw.rectangle([px0 + 6, py0 + 6, px1 - 6, py1 - 6], fill=150)
-                neon_palette = [(64, 224, 255, 255), (255, 195, 64, 255), (255, 95, 185, 255)]
-                for row_i, sy in enumerate([py0 + 14, py0 + 44, py0 + 74]):
-                    # Illuminated shopfront strip + awning
-                    s_col = neon_palette[(r + c + row_i) % len(neon_palette)]
-                    draw.rectangle([px0 + 10, sy, px1 - 10, sy + 18], fill=(38, 42, 52), outline=(22, 24, 30))
-                    draw.rectangle([px0 + 12, sy + 2, px1 - 12, sy + 6], fill=s_col)
-                    e_draw.rectangle([px0 + 12, sy + 2, px1 - 12, sy + 6], fill=s_col)
-                    # Individual shop windows
-                    for sx in range(px0 + 14, px1 - 18, 14):
-                        draw.rectangle([sx, sy + 9, sx + 9, sy + 15], fill=(220, 240, 255, 255))
-                        e_draw.rectangle([sx, sy + 9, sx + 9, sy + 15], fill=(160, 210, 245, 255))
-                        r_draw.rectangle([sx, sy + 9, sx + 9, sy + 15], fill=20)
+        if kind == "hull_armor":
+            # Patched structural armor plates, rivet seams, and occasional maintenance hatch
+            sub_cols = max(1, int(rng.integers(1, 3)) * wc)
+            sub_rows = max(1, int(rng.integers(1, 3)) * hc)
+            sw = max(16, (px1 - px0 - 8) // sub_cols)
+            sh = max(16, (py1 - py0 - 8) // sub_rows)
+            for sr in range(sub_rows):
+                for sc in range(sub_cols):
+                    sx0 = px0 + 4 + sc * sw
+                    sy0 = py0 + 4 + sr * sh
+                    sx1 = min(px1 - 4, sx0 + sw - 3)
+                    sy1 = min(py1 - 4, sy0 + sh - 3)
+                    if sx1 <= sx0 + 6 or sy1 <= sy0 + 6:
+                        continue
+                    dt = int(rng.integers(-14, 14))
+                    pcol = (
+                        max(42, min(180, hull_rgb[0] + dt)),
+                        max(46, min(186, hull_rgb[1] + dt)),
+                        max(54, min(196, hull_rgb[2] + dt)),
+                        255,
+                    )
+                    draw.rectangle([sx0, sy0, sx1, sy1], fill=pcol, outline=(40, 44, 52))
+                    h_draw.rectangle([sx0, sy0, sx1, sy1], fill=int(rng.integers(130, 160)), outline=80)
+                    # Occasional tiny amber/red navigation marker
+                    if rng.random() < 0.12:
+                        lx, ly = sx0 + 5, sy0 + 5
+                        mcol = (255, 160, 60, 255) if rng.random() < 0.7 else (220, 70, 60, 255)
+                        draw.rectangle([lx, ly, lx + 4, ly + 4], fill=mcol)
+                        e_draw.rectangle([lx, ly, lx + 4, ly + 4], fill=mcol)
 
-            elif dist_type == 3:
-                # FACTORIES & ORBITAL FOUNDRIES: Furnace grates, hazard crane bays, smokestack vents
-                draw.rectangle([px0 + 6, py0 + 6, px1 - 6, py1 - 6], fill=(74, 76, 82), outline=(32, 34, 38), width=2)
-                h_draw.rectangle([px0 + 6, py0 + 6, px1 - 6, py1 - 6], fill=175, outline=85, width=2)
-                draw_hazard_stripes(draw, [px0 + 8, py0 + 8, px1 - 8, py0 + 18], stripe_w=7)
-                # Glowing furnace/smelter exhaust vents
-                for fx in [px0 + 14, px0 + 52]:
-                    for fy in [py0 + 26, py0 + 62]:
-                        draw.rectangle([fx, fy, fx + 28, fy + 24], fill=(42, 44, 48), outline=(24, 24, 28))
-                        h_draw.rectangle([fx, fy, fx + 28, fy + 24], fill=70)
-                        for slot in range(3):
-                            sy = fy + 4 + slot * 7
-                            draw.rectangle([fx + 4, sy, fx + 24, sy + 3], fill=(255, 130, 35, 255))
-                            e_draw.rectangle([fx + 4, sy, fx + 24, sy + 3], fill=(255, 115, 25, 255))
-                # Cylindrical storage silos
-                for sx in [px0 + 96, px0 + 106]:
-                    draw.ellipse([sx - 5, py0 + 30, sx + 5, py0 + 40], fill=(140, 145, 152), outline=(50, 52, 58))
-                    h_draw.ellipse([sx - 5, py0 + 30, sx + 5, py0 + 40], fill=215)
-
+        elif kind == "radiator_farm":
+            # Dark thermal radiator louvers & coolant manifolds
+            draw.rectangle([px0 + 6, py0 + 6, px1 - 6, py1 - 6], fill=(46, 52, 62), outline=(28, 32, 38))
+            h_draw.rectangle([px0 + 6, py0 + 6, px1 - 6, py1 - 6], fill=95)
+            horizontal = (bw >= bh)
+            if horizontal:
+                for ly in range(py0 + 12, py1 - 12, 9):
+                    draw.rectangle([px0 + 10, ly, px1 - 10, ly + 4], fill=(28, 34, 44))
+                    h_draw.rectangle([px0 + 10, ly, px1 - 10, ly + 4], fill=65)
             else:
-                # TRANSIT & CARGO HANGAR BAYS: Numbered freight pads & industrial radiators
-                draw.rectangle([px0 + 8, py0 + 8, px1 - 8, py1 - 8], fill=(82, 88, 98), outline=(38, 42, 48), width=2)
-                h_draw.rectangle([px0 + 8, py0 + 8, px1 - 8, py1 - 8], fill=150)
-                # Recessed freight bay door
-                draw.rectangle([px0 + 18, py0 + 18, px1 - 18, py0 + 56], fill=(35, 38, 46), outline=(180, 145, 50), width=2)
-                h_draw.rectangle([px0 + 18, py0 + 18, px1 - 18, py0 + 56], fill=55)
-                # Pad beacon lights
-                for bx in [px0 + 22, px1 - 24]:
-                    draw.ellipse([bx - 3, py0 + 68, bx + 3, py0 + 74], fill=(80, 235, 160, 255))
-                    e_draw.ellipse([bx - 3, py0 + 68, bx + 3, py0 + 74], fill=(80, 235, 160, 255))
-                # Radiator louvers at bottom
-                for sx in range(px0 + 16, px1 - 16, 8):
-                    draw.rectangle([sx, py0 + 82, sx + 4, py1 - 12], fill=(44, 48, 56))
-                    h_draw.rectangle([sx, py0 + 82, sx + 4, py1 - 12], fill=75)
+                for lx in range(px0 + 12, px1 - 12, 9):
+                    draw.rectangle([lx, py0 + 10, lx + 4, py1 - 10], fill=(28, 34, 44))
+                    h_draw.rectangle([lx, py0 + 10, lx + 4, py1 - 10], fill=65)
+            r_draw.rectangle([px0 + 8, py0 + 8, px1 - 8, py1 - 8], fill=80)
 
-    # Seamless structural girder trenches & illuminated transit conduits connecting districts
-    for c in range(grid_cols + 1):
-        x = c * cell_w
-        h_draw.line([(x, 0), (x, size)], fill=35, width=4)
-        draw.line([(x, 0), (x, size)], fill=(34, 38, 46, 255), width=4)
-    for r in range(grid_rows + 1):
-        y = r * cell_h
-        h_draw.line([(0, y), (size, y)], fill=35, width=4)
-        draw.line([(0, y), (size, y)], fill=(34, 38, 46, 255), width=4)
+        elif kind == "accommodation":
+            # Irregular terraced habitat wings with patchy lit/dark apartment clusters
+            num_wings = max(1, hc * 2 - int(rng.integers(0, 2)))
+            wing_h = max(24, (py1 - py0 - 12) // num_wings)
+            for wi in range(num_wings):
+                wy0 = py0 + 6 + wi * wing_h
+                wy1 = min(py1 - 6, wy0 + wing_h - 4)
+                if wy1 <= wy0 + 14:
+                    continue
+                draw.rectangle([px0 + 6, wy0, px1 - 6, wy1], fill=(74, 82, 96), outline=(42, 46, 54))
+                h_draw.rectangle([px0 + 6, wy0, px1 - 6, wy1], fill=165, outline=95)
+                lit_prob = float(rng.uniform(0.25, 0.65))
+                for wy in range(wy0 + 5, wy1 - 6, 10):
+                    for wx in range(px0 + 10, px1 - 12, 9):
+                        if rng.random() < lit_prob:
+                            w_col = (255, 212, 130, 255) if rng.random() < 0.78 else (185, 232, 255, 255)
+                            draw.rectangle([wx, wy, wx + 4, wy + 4], fill=w_col)
+                            e_draw.rectangle([wx, wy, wx + 4, wy + 4], fill=w_col)
+                            r_draw.rectangle([wx, wy, wx + 4, wy + 4], fill=25)
+            # Occasional hydroponic green strip
+            if rng.random() < 0.45:
+                my = (py0 + py1) // 2
+                draw.rectangle([px0 + 10, my - 2, px1 - 10, my + 2], fill=(55, 165, 120, 255))
+                e_draw.rectangle([px0 + 10, my - 2, px1 - 10, my + 2], fill=(35, 115, 80, 255))
+
+        elif kind == "factory":
+            # Orbital foundry / refinery with silos, pipes, and furnace exhaust grates
+            draw.rectangle([px0 + 6, py0 + 6, px1 - 6, py1 - 6], fill=(64, 66, 74), outline=(28, 30, 36), width=2)
+            h_draw.rectangle([px0 + 6, py0 + 6, px1 - 6, py1 - 6], fill=175, outline=85, width=2)
+            draw_hazard_stripes(draw, [px0 + 8, py0 + 8, px1 - 8, py0 + 16], stripe_w=8)
+            # Furnace grates (sparse, scaled to block)
+            step_x = max(46, (px1 - px0) // max(1, wc))
+            step_y = max(46, (py1 - py0) // max(1, hc))
+            for fy in range(py0 + 24, py1 - 28, step_y):
+                for fx in range(px0 + 14, px1 - 36, step_x):
+                    if rng.random() < 0.7:
+                        draw.rectangle([fx, fy, fx + 26, fy + 20], fill=(36, 38, 44), outline=(20, 22, 26))
+                        h_draw.rectangle([fx, fy, fx + 26, fy + 20], fill=65)
+                        for slot in range(3):
+                            sy = fy + 4 + slot * 5
+                            draw.rectangle([fx + 4, sy, fx + 22, sy + 2], fill=(255, 125, 35, 255))
+                            e_draw.rectangle([fx + 4, sy, fx + 22, sy + 2], fill=(235, 100, 20, 255))
+            # Storage tanks / silos
+            for _ in range(wc + hc):
+                sx = int(rng.integers(px0 + 18, max(px0 + 20, px1 - 18)))
+                sy = int(rng.integers(py0 + 24, max(py0 + 26, py1 - 18)))
+                sr = int(rng.integers(6, 12))
+                draw.ellipse([sx - sr, sy - sr, sx + sr, sy + sr], fill=(132, 138, 148), outline=(44, 46, 52))
+                h_draw.ellipse([sx - sr, sy - sr, sx + sr, sy + sr], fill=215)
+
+        elif kind == "retail":
+            # Commercial promenade with localized neon awnings
+            draw.rectangle([px0 + 6, py0 + 6, px1 - 6, py1 - 6], fill=(54, 60, 74), outline=(28, 32, 40))
+            h_draw.rectangle([px0 + 6, py0 + 6, px1 - 6, py1 - 6], fill=150)
+            neon_palette = [(64, 224, 255, 255), (255, 190, 64, 255), (255, 95, 185, 255)]
+            for sy in range(py0 + 14, py1 - 24, 30):
+                s_col = neon_palette[int(rng.integers(0, len(neon_palette)))]
+                draw.rectangle([px0 + 10, sy, px1 - 10, sy + 16], fill=(34, 38, 48), outline=(20, 22, 28))
+                draw.rectangle([px0 + 12, sy + 2, px1 - 12, sy + 5], fill=s_col)
+                e_draw.rectangle([px0 + 12, sy + 2, px1 - 12, sy + 5], fill=s_col)
+                for sx in range(px0 + 14, px1 - 18, 14):
+                    if rng.random() < 0.75:
+                        draw.rectangle([sx, sy + 8, sx + 8, sy + 13], fill=(215, 238, 255, 255))
+                        e_draw.rectangle([sx, sy + 8, sx + 8, sy + 13], fill=(140, 195, 235, 255))
+
+        else:  # transit
+            # Cargo hangar bay with recessed freight door & pad beacons
+            draw.rectangle([px0 + 8, py0 + 8, px1 - 8, py1 - 8], fill=(76, 82, 92), outline=(36, 40, 46), width=2)
+            h_draw.rectangle([px0 + 8, py0 + 8, px1 - 8, py1 - 8], fill=150)
+            door_x0, door_y0 = px0 + 18, py0 + 16
+            door_x1, door_y1 = max(door_x0 + 24, px1 - 18), max(door_y0 + 22, py1 - 28)
+            draw.rectangle([door_x0, door_y0, door_x1, door_y1], fill=(30, 34, 42), outline=(170, 138, 48), width=2)
+            h_draw.rectangle([door_x0, door_y0, door_x1, door_y1], fill=55)
+            for bx in [px0 + 20, px1 - 22]:
+                draw.ellipse([bx - 3, py1 - 18, bx + 3, py1 - 12], fill=(75, 225, 150, 255))
+                e_draw.ellipse([bx - 3, py1 - 18, bx + 3, py1 - 12], fill=(75, 225, 150, 255))
+
+    # Overlay exterior pipe / conduit runs bridging across eras
+    for _ in range(10):
+        if rng.random() < 0.5:
+            py = int(rng.integers(24, size - 24))
+            x_a = int(rng.integers(0, size // 2))
+            x_b = min(size, x_a + int(rng.integers(120, 420)))
+            draw.rectangle([x_a, py - 3, x_b, py + 3], fill=(138, 146, 158, 255), outline=(42, 46, 54))
+            h_draw.rectangle([x_a, py - 3, x_b, py + 3], fill=210)
+        else:
+            px = int(rng.integers(24, size - 24))
+            y_a = int(rng.integers(0, size // 2))
+            y_b = min(size, y_a + int(rng.integers(120, 420)))
+            draw.rectangle([px - 3, y_a, px + 3, y_b], fill=(138, 146, 158, 255), outline=(42, 46, 54))
+            h_draw.rectangle([px - 3, y_a, px + 3, y_b], fill=210)
 
     normal = height_to_normal_map(height, strength=8.0)
 
