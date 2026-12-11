@@ -116,15 +116,17 @@ def build_high_poly_hull(hull_obj, ship_id: str):
 
 
 def project_symmetric_hull_uvs(hull_obj) -> None:
-    """Projects continuous mirror-symmetric (u, v) coordinates around X=0 and along Y.
-    Bisects X=0 first so flat top/bottom quads spanning the centerline never collapse du=0."""
+    """Projects mirror-symmetric tri-planar (box-aligned) UVs around X=0.
+    Bisects X=0 first so centerline-spanning faces never lose left/right symmetry,
+    and chooses the dominant face-normal axis per polygon to eliminate polar/front/rear smearing."""
     import bmesh
+    from mathutils import Vector
 
     mesh = hull_obj.data
     if not mesh.vertices:
         return
 
-    # Split any faces crossing X=0 so both halves get clean, non-collapsed UVs
+    # Split any faces crossing X=0 so both halves get clean, symmetric UVs
     bm = bmesh.new()
     bm.from_mesh(mesh)
     geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
@@ -136,17 +138,32 @@ def project_symmetric_hull_uvs(hull_obj) -> None:
     if uv_layer is None:
         uv_layer = mesh.uv_layers.new(name="UVMap")
 
+    xs = [abs(v.co.x) for v in mesh.vertices]
     ys = [v.co.y for v in mesh.vertices]
     zs = [v.co.z for v in mesh.vertices]
+    half_x = max(max(xs), 1e-4)
     min_y, max_y = min(ys), max(ys)
     y_span = max(max_y - min_y, 1e-4)
-    z_mid = 0.5 * (min(zs) + max(zs))
+    min_z, max_z = min(zs), max(zs)
+    z_span = max(max_z - min_z, 1e-4)
 
     for poly in mesh.polygons:
+        n = poly.normal
+        ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
         for loop_idx in poly.loop_indices:
             co = mesh.vertices[mesh.loops[loop_idx].vertex_index].co
-            u = math.atan2(abs(co.x), co.z - z_mid) / math.pi
-            v = (co.y - min_y) / y_span
+            if az >= ax and az >= ay:
+                # Top / bottom faces: crisp symmetric X-Y projection
+                u = abs(co.x) / half_x
+                v = (co.y - min_y) / y_span
+            elif ax >= ay and ax >= az:
+                # Left / right side faces: Z-Y projection aligned with top/bottom along Y
+                u = (co.z - min_z) / z_span
+                v = (co.y - min_y) / y_span
+            else:
+                # Front / rear faces: symmetric X-Z projection (no dv=0 smearing)
+                u = abs(co.x) / half_x
+                v = (co.z - min_z) / z_span
             uv_layer.data[loop_idx].uv = (u, v)
 
 
@@ -1664,6 +1681,19 @@ def build_ship_glb(json_path: Path):
                         i_next = (i + 1) % len(c)
                         face_entries.append(([c[i], c[i_next], glow_indices[i_next], glow_indices[i]], 6))
 
+                # Mamba Underside Glowing Triangles (Face 0 is sloped bottom hull, normal points -Z)
+                elif ship_id == "mamba" and f_idx == 0:
+                    glow_indices = []
+                    for vi in c:
+                        v = verts[vi]
+                        glow_indices.append(len(verts))
+                        # Extrude proud of the sloped underside so glowing triangles never clip or z-fight
+                        verts.append((v[0], v[1], v[2] - 0.08))
+                    face_entries.append((glow_indices, 4)) # Mat_LandingLights (glowing white)
+                    for i in range(len(c)):
+                        i_next = (i + 1) % len(c)
+                        face_entries.append(([c[i], c[i_next], glow_indices[i_next], glow_indices[i]], 6))
+
                 # Rear-facing Engine Exhausts
                 elif (nz < -10 and ship_id != "asp_mk_2") or (ship_id in ["cobra_mk_3", "cobra_mk_3_p"] and f_idx == 9):
                     recess_indices = []
@@ -1744,8 +1774,21 @@ def build_ship_glb(json_path: Path):
 
         # 11. Moray Star Boat
         elif ship_id == "moray":
-            face_entries.append(([0, 10, 11], 3))
-            face_entries.append(([1, 13, 12], 3))
+            for tri in ([0, 10, 11], [1, 13, 12]):
+                p0, p1, p2 = Vector(verts[tri[0]]), Vector(verts[tri[1]]), Vector(verts[tri[2]])
+                fn = (p1 - p0).cross(p2 - p0)
+                if fn.length > 1e-5:
+                    fn.normalize()
+                    if fn.z < 0:
+                        fn = -fn
+                else:
+                    fn = Vector((0.0, 0.0, 1.0))
+                m_idx = []
+                for vi in tri:
+                    v = Vector(verts[vi]) + fn * 0.08
+                    m_idx.append(len(verts))
+                    verts.append((v.x, v.y, v.z))
+                face_entries.append((m_idx, 3))
             add_moray_details(verts, face_entries)
 
         # 12. Asp Mk II
@@ -1872,8 +1915,13 @@ def build_ship_glb(json_path: Path):
     else:
         project_symmetric_hull_uvs(hull_obj)
 
-    # Build High-Poly variant (HullHigh) sharing Hull's materials & UVs
-    build_high_poly_hull(hull_obj, ship_id)
+    # Build High-Poly variant (HullHigh) sharing Hull's materials, then project clean UVs onto it
+    high_obj = build_high_poly_hull(hull_obj, ship_id)
+    if high_obj is not None:
+        if ship_id in ["coriolis", "dodo"]:
+            project_station_face_uvs(high_obj, tile_meters=48.0)
+        elif ship_id != "logo":
+            project_symmetric_hull_uvs(high_obj)
 
     # Wireframe Line Mesh (GL_LINES)
     wire_edges = []

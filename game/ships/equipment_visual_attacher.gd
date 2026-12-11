@@ -155,7 +155,8 @@ static func _attach_laser_muzzle(parent_node: Node3D, attach_root: Node3D, cfg: 
 	var barrel_mat := _get_pbr_mat(det_color, 0.85, 0.25, is_wireframe)
 	var tip_mesh := _get_cyl_mesh(b_rad * 0.75, b_rad * 0.75, 0.08)
 	var tip_mat := _get_emit_mat(emit_color, 4.0)
-	for x_side in [-0.4, 0.4]:
+	var x_spread: float = 0.22 if absf(mount_pos.x) < 0.15 else 0.4
+	for x_side in [-x_spread, x_spread]:
 		var barrel := MeshInstance3D.new()
 		barrel.mesh = barrel_mesh
 		barrel.material_override = barrel_mat
@@ -213,31 +214,53 @@ static func _attach_missiles(parent_node: Node3D, attach_root: Node3D, cfg: Dict
 		is_wireframe = parent_node.wireframe_mode
 
 	var hull_mesh: Mesh = null
-	var hull_mi := parent_node.get_node_or_null("Hull") as MeshInstance3D
-	if hull_mi == null:
-		hull_mi = parent_node.find_child("Hull", true, false) as MeshInstance3D
+	var hull_mi: MeshInstance3D = null
+	var high_mi := parent_node.get_node_or_null("HullHigh") as MeshInstance3D
+	if high_mi == null:
+		high_mi = parent_node.find_child("HullHigh", true, false) as MeshInstance3D
+	if high_mi != null and high_mi.visible:
+		hull_mi = high_mi
+	else:
+		hull_mi = parent_node.get_node_or_null("Hull") as MeshInstance3D
+		if hull_mi == null:
+			hull_mi = parent_node.find_child("Hull", true, false) as MeshInstance3D
 	if hull_mi != null:
 		hull_mesh = hull_mi.mesh
 
-	# Derive pylon placement snugly under the hull using exact mesh belly raycasts
+	# Derive pylon placement snugly under the forward-mid hull (-Z is forward) using exact mesh AABB & belly raycasts
 	var half_w: float = 8.0
 	var belly_y: float = -1.2
-	var belly_z: float = 0.5
+	var belly_z: float = -1.0
 
 	if blueprint != null and blueprint.dimensions.x > 0.0:
 		half_w = blueprint.dimensions.x * 0.25 * 0.5
 		belly_y = -maxf(0.6, blueprint.dimensions.y * 0.25 * 0.28)
-		belly_z = blueprint.dimensions.z * 0.25 * 0.06
+		belly_z = -blueprint.dimensions.z * 0.25 * 0.12
+
+	if hull_mesh != null:
+		var aabb: AABB = hull_mesh.get_aabb()
+		if aabb.size.z > 0.5:
+			# Place missile pylons on the forward-mid underside (~34% back from the -Z nose)
+			belly_z = aabb.position.z + aabb.size.z * 0.34
+		if aabb.size.x > 0.5:
+			half_w = aabb.size.x * 0.5
 
 	var raw_offsets: Array[Vector2] = [
-		Vector2(-minf(half_w * 0.28, 3.2), belly_z),
-		Vector2(minf(half_w * 0.28, 3.2), belly_z),
-		Vector2(-minf(half_w * 0.48, 5.6), belly_z + 0.4),
-		Vector2(minf(half_w * 0.48, 5.6), belly_z + 0.4)
+		Vector2(-minf(half_w * 0.24, 3.0), belly_z),
+		Vector2(minf(half_w * 0.24, 3.0), belly_z),
+		Vector2(-minf(half_w * 0.42, 5.2), belly_z + 0.5),
+		Vector2(minf(half_w * 0.42, 5.2), belly_z + 0.5),
+		Vector2(0.0, belly_z - 0.6),
+		Vector2(-minf(half_w * 0.32, 4.0), belly_z + 1.8),
+		Vector2(minf(half_w * 0.32, 4.0), belly_z + 1.8)
 	]
 
+	var max_slots: int = maxi(missiles_carried, blueprint.missiles if blueprint != null else 4)
+	max_slots = clampi(max_slots, 0, raw_offsets.size())
+
 	var pylon_positions: Array[Vector3] = []
-	for off in raw_offsets:
+	for idx in range(max_slots):
+		var off: Vector2 = raw_offsets[idx]
 		var px: float = off.x
 		var pz: float = off.y
 		var py: float = belly_y

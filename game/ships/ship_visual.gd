@@ -134,7 +134,7 @@ func _internal_load_ship() -> bool:
 		else:
 			var default_equip := {
 				"front_laser": "military_laser" if blueprint.laser_power > 100 else "pulse_laser",
-				"missiles": mini(blueprint.missiles, 4),
+				"missiles": blueprint.missiles,
 				"large_cargo_bay": blueprint.canisters_max >= 30,
 				"ecm_system": blueprint.ship_class in ["police", "heavy_trader"],
 				"fuel_scoops": blueprint.ship_class in ["medium_trader", "heavy_trader"]
