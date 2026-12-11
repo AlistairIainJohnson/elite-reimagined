@@ -50,6 +50,10 @@ var btn_galactic_jump: Button = null
 var _portrait_widget: PortraitRenderer = null
 var _status_action_bar: HBoxContainer = null
 var _dock_notice_text: String = ""
+var _bulletin_panel: Control = null
+var _bulletin_vbox: VBoxContainer = null
+var _bulletin_feedback: Label = null
+var _bulletin_btn: Button = null
 
 func _ready() -> void:
 	state = get_node_or_null("/root/UniverseState") as UniverseStateNode
@@ -126,6 +130,8 @@ func _ready() -> void:
 		tab_container.current_tab = 5
 	elif env_tab == "save":
 		tab_container.current_tab = 6
+	elif env_tab == "bulletin":
+		tab_container.current_tab = 7
 
 	# Connect save slot buttons
 	for slot_id in ["1", "2", "3"]:
@@ -171,6 +177,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_5: tab_container.current_tab = 4
 			KEY_6: tab_container.current_tab = 5
 			KEY_7: tab_container.current_tab = 6
+			KEY_8: tab_container.current_tab = 7
 			KEY_H: _on_hangar_pressed()
 			KEY_ESCAPE:
 				if settings_menu != null and settings_menu.visible:
@@ -189,6 +196,7 @@ func refresh_all() -> void:
 	refresh_charts()
 	refresh_system_data_tab()
 	refresh_save_tab()
+	refresh_bulletin_tab()
 
 func refresh_header() -> void:
 	var cur := state.get_current_system()
@@ -281,6 +289,11 @@ func refresh_status_tab() -> void:
 		text += "%s\n" % str(state.active_contract.get("briefing_text", ""))
 		text += "Destination: %s | Reward: %.0f Cr\n" % [state.active_contract.get("target_system_name", ""), float(state.active_contract.get("reward_credits", 0.0))]
 
+	if not state.active_exploration_lead.is_empty():
+		text += "\n[b][color=#FFD030]ACTIVE EXPLORATION LEAD — %s[/color][/b]\n" % str(state.active_exploration_lead.get("title", "Survey"))
+		text += "%s\n" % str(state.active_exploration_lead.get("briefing_text", ""))
+		text += "Target System: %s | Survey Bonus: %.0f Cr (follow [EXP] compass beacon)\n" % [state.active_exploration_lead.get("target_system_name", ""), float(state.active_exploration_lead.get("reward_credits", 0.0))]
+
 	status_details.text = text
 	_refresh_status_action_bar()
 
@@ -316,7 +329,9 @@ func refresh_market_tab() -> void:
 			continue
 		var name_str: String = str(item.get("name", ""))
 		var unit_str: String = str(item.get("unit", "t"))
-		var price: float = float(item.get("price", 0.0))
+		var comm_full: Dictionary = GameData.get_commodity(comm_id)
+		var price: float = TradeManager.get_effective_price(comm_full, econ, market_rnd, state) if not comm_full.is_empty() else float(item.get("price", 0.0))
+		var rumor_mult: float = state.get_market_price_multiplier(comm_id)
 		var avail: int = TradeManager.get_available_quantity(comm_id, econ, market_rnd, state)
 		var held: int = int(state.cargo_inventory.get(comm_id, 0))
 		var icon_path: String = str(item.get("icon", ""))
@@ -345,7 +360,11 @@ func refresh_market_tab() -> void:
 		row.add_child(name_box)
 
 		_add_cell(row, unit_str, 50, false)
-		_add_cell(row, "%.1f" % price, 100, false, Color(1.0, 0.85, 0.2))
+		if rumor_mult > 1.01:
+			var pct: int = int(roundf((rumor_mult - 1.0) * 100.0))
+			_add_cell(row, "%.1f (+%d%%)" % [price, pct], 115, false, Color(1.0, 0.62, 0.12))
+		else:
+			_add_cell(row, "%.1f" % price, 115, false, Color(1.0, 0.85, 0.2))
 		_add_cell(row, str(avail), 70, false, Color(0.3, 1.0, 0.5) if avail > 0 else Color(0.5, 0.5, 0.5))
 		_add_cell(row, str(held), 80, false, Color(0.2, 0.9, 1.0) if held > 0 else Color(0.5, 0.5, 0.5))
 
@@ -715,6 +734,191 @@ func _setup_station_extras() -> void:
 		_portrait_widget.offset_right = -16.0
 		_portrait_widget.offset_bottom = 98.0
 		data_panel.add_child(_portrait_widget)
+
+	if tab_container != null and _bulletin_panel == null:
+		var b_root := VBoxContainer.new()
+		b_root.name = "BulletinBoard"
+		b_root.add_theme_constant_override("separation", 8)
+		_bulletin_feedback = Label.new()
+		_bulletin_feedback.name = "BulletinFeedback"
+		_bulletin_feedback.add_theme_color_override("font_color", Color("#00FF58"))
+		b_root.add_child(_bulletin_feedback)
+
+		var scroll := ScrollContainer.new()
+		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_bulletin_vbox = VBoxContainer.new()
+		_bulletin_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_bulletin_vbox.add_theme_constant_override("separation", 10)
+		scroll.add_child(_bulletin_vbox)
+		b_root.add_child(scroll)
+
+		tab_container.add_child(b_root)
+		_bulletin_panel = b_root
+
+		var nav_bar: Node = get_node_or_null("Nav")
+		if nav_bar != null:
+			_bulletin_btn = Button.new()
+			_bulletin_btn.name = "BulletinBtn"
+			_bulletin_btn.text = "[8] Bulletin"
+			_bulletin_btn.pressed.connect(func(): tab_container.current_tab = 7)
+			nav_bar.add_child(_bulletin_btn)
+			var save_btn: Node = nav_bar.get_node_or_null("SaveBtn")
+			if save_btn != null:
+				nav_bar.move_child(_bulletin_btn, save_btn.get_index() + 1)
+
+
+func _track_system_index(sys_idx: int, label_prefix: String) -> void:
+	var tgt: Dictionary = state.get_system_by_index(sys_idx)
+	if tgt.is_empty():
+		return
+	selected_target = tgt
+	state.target_system_index = sys_idx
+	refresh_charts()
+	if _bulletin_feedback != null:
+		_bulletin_feedback.text = "%s: Nav computer locked on %s." % [label_prefix, str(tgt.get("name", "UNKNOWN")).to_upper()]
+
+
+func refresh_bulletin_tab() -> void:
+	if _bulletin_vbox == null:
+		return
+	for ch in _bulletin_vbox.get_children():
+		ch.queue_free()
+
+	var cur: Dictionary = state.get_current_system()
+
+	# 1. GNN Dispatch
+	var gnn_hdr := Label.new()
+	gnn_hdr.text = "GALACTIC NEWS NETWORK (GNN)"
+	gnn_hdr.add_theme_color_override("font_color", Color("#40D8FF"))
+	_bulletin_vbox.add_child(gnn_hdr)
+
+	var gnn_lbl := Label.new()
+	gnn_lbl.text = _generate_gnn_bulletin(cur)
+	gnn_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_bulletin_vbox.add_child(gnn_lbl)
+	_bulletin_vbox.add_child(HSeparator.new())
+
+	# 2. Live Dockside Market Rumours (Shortages)
+	var rum_hdr := Label.new()
+	rum_hdr.text = "DOCKSIDE TRADE RUMOURS (LIVE MARKET SHORTAGES)"
+	rum_hdr.add_theme_color_override("font_color", Color("#FFD030"))
+	_bulletin_vbox.add_child(rum_hdr)
+
+	var rumors: Array[Dictionary] = MissionManager.generate_market_rumors_for_system(state)
+	if rumors.is_empty():
+		var none_r := Label.new()
+		none_r.text = "No verified shortage whispers in local range."
+		_bulletin_vbox.add_child(none_r)
+	else:
+		for r in rumors:
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 10)
+			var rl := Label.new()
+			rl.text = str(r.get("headline", ""))
+			rl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			rl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			row.add_child(rl)
+			var track_btn := Button.new()
+			track_btn.text = "Set Nav Target"
+			var r_idx: int = int(r.get("target_system_index", -1))
+			track_btn.pressed.connect(func(): _track_system_index(r_idx, "TRADE RUMOUR"))
+			row.add_child(track_btn)
+			_bulletin_vbox.add_child(row)
+	_bulletin_vbox.add_child(HSeparator.new())
+
+	# 3. Exploration & Salvage Leads
+	var exp_hdr := Label.new()
+	exp_hdr.text = "EXPLORATION & SALVAGE LEADS"
+	exp_hdr.add_theme_color_override("font_color", Color("#00FF58"))
+	_bulletin_vbox.add_child(exp_hdr)
+
+	if not state.active_exploration_lead.is_empty():
+		var a_row := HBoxContainer.new()
+		a_row.add_theme_constant_override("separation", 10)
+		var al := Label.new()
+		al.text = "ACTIVE: %s — %s (Survey Bonus: %.0f Cr)" % [
+			str(state.active_exploration_lead.get("title", "Lead")),
+			str(state.active_exploration_lead.get("briefing_text", "")),
+			float(state.active_exploration_lead.get("reward_credits", 0.0))
+		]
+		al.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		al.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		al.add_theme_color_override("font_color", Color("#00FF58"))
+		a_row.add_child(al)
+		var at_btn := Button.new()
+		at_btn.text = "Set Nav Target"
+		var a_idx: int = int(state.active_exploration_lead.get("target_system_index", -1))
+		at_btn.pressed.connect(func(): _track_system_index(a_idx, "EXPLORATION LEAD"))
+		a_row.add_child(at_btn)
+		_bulletin_vbox.add_child(a_row)
+	else:
+		var leads: Array[Dictionary] = MissionManager.generate_exploration_leads_for_system(state)
+		for ld in leads:
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 10)
+			var ll := Label.new()
+			ll.text = "%s: %s" % [str(ld.get("title", "Lead")), str(ld.get("briefing_text", ""))]
+			ll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			ll.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			row.add_child(ll)
+			var acc_btn := Button.new()
+			acc_btn.text = "Accept (+%.0f Cr)" % float(ld.get("reward_credits", 0.0))
+			acc_btn.pressed.connect(func():
+				if MissionManager.accept_exploration_lead(ld, state):
+					_track_system_index(int(ld.get("target_system_index", -1)), "ACCEPTED LEAD")
+					refresh_status_tab()
+					refresh_bulletin_tab()
+			)
+			row.add_child(acc_btn)
+			_bulletin_vbox.add_child(row)
+	_bulletin_vbox.add_child(HSeparator.new())
+
+	# 4. Local Courier & VIP Contracts
+	var con_hdr := Label.new()
+	con_hdr.text = "LOCAL COURIER & VIP CONTRACTS"
+	con_hdr.add_theme_color_override("font_color", Color("#40D8FF"))
+	_bulletin_vbox.add_child(con_hdr)
+
+	if not state.active_contract.is_empty():
+		var c_row := HBoxContainer.new()
+		c_row.add_theme_constant_override("separation", 10)
+		var cl := Label.new()
+		cl.text = "ACTIVE (%s): %s | Reward: %.0f Cr" % [
+			str(state.active_contract.get("faction", "GalCop")),
+			str(state.active_contract.get("briefing_text", "")),
+			float(state.active_contract.get("reward_credits", 0.0))
+		]
+		cl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		cl.add_theme_color_override("font_color", Color("#40D8FF"))
+		c_row.add_child(cl)
+		var ct_btn := Button.new()
+		ct_btn.text = "Set Nav Target"
+		var c_idx: int = int(state.active_contract.get("target_system_index", -1))
+		ct_btn.pressed.connect(func(): _track_system_index(c_idx, "ACTIVE CONTRACT"))
+		c_row.add_child(ct_btn)
+		_bulletin_vbox.add_child(c_row)
+	else:
+		var contracts: Array[Dictionary] = MissionManager.generate_contracts_for_system(state)
+		for c in contracts:
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 10)
+			var cl := Label.new()
+			cl.text = "%s (%s): %s" % [str(c.get("title", "Contract")), str(c.get("faction", "GalCop")), str(c.get("briefing_text", ""))]
+			cl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			cl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			row.add_child(cl)
+			var cb := Button.new()
+			cb.text = "Accept (+%.0f Cr)" % float(c.get("reward_credits", 0.0))
+			cb.pressed.connect(func():
+				if MissionManager.accept_contract(c, state):
+					_track_system_index(int(c.get("target_system_index", -1)), "ACCEPTED CONTRACT")
+					refresh_status_tab()
+					refresh_bulletin_tab()
+			)
+			row.add_child(cb)
+			_bulletin_vbox.add_child(row)
 
 
 func _refresh_status_action_bar() -> void:

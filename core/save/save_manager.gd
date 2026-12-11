@@ -38,6 +38,8 @@ static func save_game(slot_id: String, state: UniverseStateNode) -> bool:
 		"equipment": state.equipment.duplicate(true),
 		"trumble_count": state.trumble_count,
 		"active_contract": state.active_contract.duplicate(true),
+		"active_market_rumors": state.active_market_rumors.duplicate(true),
+		"active_exploration_lead": state.active_exploration_lead.duplicate(true),
 		"supernova_active_system": state.supernova_active_system,
 		"settings": {
 			"classic_1984_mode": state.classic_1984_mode,
@@ -91,6 +93,11 @@ static func load_game(slot_id: String, state: UniverseStateNode) -> bool:
 	state.equipment = data.get("equipment", {}).duplicate(true)
 	state.trumble_count = int(data.get("trumble_count", 0))
 	state.active_contract = data.get("active_contract", {}).duplicate(true)
+	state.active_market_rumors.clear()
+	for r in data.get("active_market_rumors", []):
+		if r is Dictionary:
+			state.active_market_rumors.append((r as Dictionary).duplicate(true))
+	state.active_exploration_lead = data.get("active_exploration_lead", {}).duplicate(true)
 	state.supernova_active_system = int(data.get("supernova_active_system", -1))
 
 	var settings: Dictionary = data.get("settings", {})

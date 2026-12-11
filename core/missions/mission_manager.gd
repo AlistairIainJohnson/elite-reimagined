@@ -203,3 +203,126 @@ static func advance_trumbles_on_jump(state: UniverseStateNode) -> void:
 	var eb: Node = state.get_node_or_null("/root/EventBus")
 	if eb and eb.has_signal("trumbles_changed"):
 		eb.trumbles_changed.emit(state.trumble_count)
+
+
+static func generate_market_rumors_for_system(state: UniverseStateNode) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if state == null:
+		return out
+	var gnn: Dictionary = GameData.get_gnn_bulletins()
+	var cfg: Dictionary = gnn.get("shortage_rumors", {})
+	var templates: Array = cfg.get("templates", [])
+	var pool: Array = cfg.get("commodity_pool", [])
+	if templates.is_empty() or pool.is_empty():
+		return out
+
+	var cur_sys: Dictionary = state.get_current_system()
+	if cur_sys.is_empty():
+		return out
+	var cur_coords: Vector2i = cur_sys.get("coordinates", Vector2i.ZERO)
+
+	var candidates: Array[Dictionary] = []
+	for sys in state.current_galaxy_systems:
+		var idx: int = int(sys.get("index", -1))
+		if idx == state.current_system_index:
+			continue
+		var d_ly: float = GalaxyGenerator.calculate_distance_ly(cur_coords, sys.get("coordinates", Vector2i.ZERO))
+		if d_ly >= 1.2 and d_ly <= state.max_fuel_light_years:
+			candidates.append({"sys": sys, "dist": d_ly})
+	if candidates.is_empty():
+		return out
+
+	var mult_min: float = float(cfg.get("price_multiplier_min", 1.35))
+	var mult_max: float = float(cfg.get("price_multiplier_max", 1.65))
+	for i in range(mini(2, candidates.size())):
+		var pick: Dictionary = candidates[(state.current_system_index * 5 + i * 11 + state.current_galaxy * 3) % candidates.size()]
+		var tgt_sys: Dictionary = pick["sys"]
+		var d_ly: float = float(pick["dist"])
+		var comm_id: String = str(pool[(state.current_system_index * 3 + i * 7) % pool.size()])
+		var comm_dict: Dictionary = GameData.get_commodity(comm_id)
+		var comm_name: String = str(comm_dict.get("name", comm_id.capitalize()))
+		var frac: float = float((state.current_system_index * 17 + i * 29) % 100) / 100.0
+		var mult: float = snappedf(lerpf(mult_min, mult_max, frac), 0.05)
+		var pct: int = int(roundf((mult - 1.0) * 100.0))
+		var tgt_name: String = str(tgt_sys.get("name", "UNKNOWN"))
+		var tmpl: String = str(templates[(state.current_system_index + i) % templates.size()])
+		var headline: String = tmpl.replace("{COMMODITY}", comm_name).replace("{SYSTEM}", tgt_name.to_upper()).replace("{DIST}", "%.1f" % d_ly).replace("{PCT}", str(pct))
+		var rumor := {
+			"target_system_index": int(tgt_sys.get("index", 0)),
+			"target_system_name": tgt_name,
+			"distance_ly": d_ly,
+			"commodity_id": comm_id,
+			"commodity_name": comm_name,
+			"price_multiplier": mult,
+			"premium_pct": pct,
+			"headline": headline
+		}
+		state.register_market_rumor(rumor)
+		out.append(rumor)
+	return out
+
+
+static func generate_exploration_leads_for_system(state: UniverseStateNode) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if state == null:
+		return out
+	var leads: Array = GameData.get_gnn_bulletins().get("exploration_leads", [])
+	if leads.is_empty():
+		return out
+	var cur_sys: Dictionary = state.get_current_system()
+	if cur_sys.is_empty():
+		return out
+	var cur_coords: Vector2i = cur_sys.get("coordinates", Vector2i.ZERO)
+
+	var candidates: Array[Dictionary] = []
+	for sys in state.current_galaxy_systems:
+		var idx: int = int(sys.get("index", -1))
+		if idx == state.current_system_index:
+			continue
+		var d_ly: float = GalaxyGenerator.calculate_distance_ly(cur_coords, sys.get("coordinates", Vector2i.ZERO))
+		if d_ly >= 1.2 and d_ly <= state.max_fuel_light_years:
+			candidates.append({"sys": sys, "dist": d_ly})
+	if candidates.is_empty():
+		return out
+
+	for i in range(mini(2, leads.size())):
+		var tmpl: Dictionary = leads[(state.current_system_index + i) % leads.size()]
+		var pick: Dictionary = candidates[(state.current_system_index * 11 + i * 17 + 3) % candidates.size()]
+		var tgt_sys: Dictionary = pick["sys"]
+		var d_ly: float = float(pick["dist"])
+		var reward: float = roundf(float(tmpl.get("reward_base_credits", 350.0)) + d_ly * float(tmpl.get("reward_per_ly", 80.0)))
+		var tgt_name: String = str(tgt_sys.get("name", "UNKNOWN"))
+		var brief: String = str(tmpl.get("briefing_template", "")).replace("{SYSTEM}", tgt_name.to_upper()).replace("{DIST}", "%.1f" % d_ly).replace("{REWARD}", "%.0f" % reward)
+		out.append({
+			"id": str(tmpl.get("id", "lead")) + "_" + str(tgt_sys.get("index", 0)),
+			"type": str(tmpl.get("type", "derelict")),
+			"title": str(tmpl.get("title", "Exploration Lead")),
+			"target_system_index": int(tgt_sys.get("index", 0)),
+			"target_system_name": tgt_name,
+			"distance_ly": d_ly,
+			"reward_credits": reward,
+			"salvage_commodities": tmpl.get("salvage_commodities", ["alloys"]).duplicate(),
+			"spawn_pirate_guard": bool(tmpl.get("spawn_pirate_guard", false)),
+			"briefing_text": brief
+		})
+	return out
+
+
+static func accept_exploration_lead(lead: Dictionary, state: UniverseStateNode) -> bool:
+	if state == null or not state.active_exploration_lead.is_empty():
+		return false
+	state.active_exploration_lead = lead.duplicate(true)
+	return true
+
+
+static func complete_exploration_lead(state: UniverseStateNode) -> Dictionary:
+	if state == null or state.active_exploration_lead.is_empty():
+		return {}
+	var done: Dictionary = state.active_exploration_lead.duplicate(true)
+	var reward: float = float(done.get("reward_credits", 0.0))
+	state.credits += reward
+	state.active_exploration_lead.clear()
+	var eb: Node = state.get_node_or_null("/root/EventBus")
+	if eb and eb.has_signal("credits_changed"):
+		eb.credits_changed.emit(state.credits)
+	return done

@@ -28,5 +28,47 @@
     "mission_1_constrictor": "GNN SPECIAL: Naval Command confirms the rogue Constrictor has been destroyed in the Diso sector by an independent Cobra Mk III.",
     "mission_2_thargoid_plans": "GALCOP WIRE: Thargoid raiders were beaten back in Witchspace; stolen Sector Defense Plans have been safely recovered.",
     "mission_3_supernova": "HEROIC RESCUE: Civilian evacuees from the collapsed star sector arrived safely in port thanks to a daring blockade-running commander."
-  }
+  },
+  "shortage_rumors": {
+    "price_multiplier_min": 1.35,
+    "price_multiplier_max": 1.65,
+    "commodity_pool": ["food", "textiles", "liquor_wines", "machinery", "computers", "alloys", "luxuries", "furs", "minerals"],
+    "templates": [
+      "DOCKSIDE GOSSIP: Severe {COMMODITY} shortage at {SYSTEM} ({DIST} LY) — station merchants paying +{PCT}% above market!",
+      "TRADER WHISPER: Convoy delayed en route to {SYSTEM} ({DIST} LY). {COMMODITY} prices have surged +{PCT}%.",
+      "CANTINA TIP: Brokers at {SYSTEM} ({DIST} LY) are desperate for {COMMODITY} — premiums up +{PCT}%!"
+    ]
+  },
+  "exploration_leads": [
+    {
+      "id": "derelict_salvage",
+      "type": "derelict",
+      "title": "Uncharted Derelict Wreck",
+      "briefing_template": "Long-range scans picked up a drifting freighter hull in {SYSTEM} ({DIST} LY). Survey the wreck for a {REWARD} Cr chart bonus and scoopable salvage.",
+      "reward_base_credits": 350.0,
+      "reward_per_ly": 80.0,
+      "salvage_commodities": ["computers", "luxuries", "alloys"],
+      "spawn_pirate_guard": false
+    },
+    {
+      "id": "mineral_pocket",
+      "type": "mineral_pocket",
+      "title": "Rare Mineral Asteroid Pocket",
+      "briefing_template": "Survey drones flagged a high-yield asteroid pocket in {SYSTEM} ({DIST} LY). Verify coordinates for {REWARD} Cr and scoop exposed precious metals.",
+      "reward_base_credits": 300.0,
+      "reward_per_ly": 75.0,
+      "salvage_commodities": ["gold", "platinum", "gem_stones"],
+      "spawn_pirate_guard": false
+    },
+    {
+      "id": "pirate_cache",
+      "type": "pirate_cache",
+      "title": "Outlaw Smuggler Cache",
+      "briefing_template": "Informants report a hidden smuggler cargo cache on the fringes of {SYSTEM} ({DIST} LY). Expect a lone pirate lookout — {REWARD} Cr finder's bounty plus salvage.",
+      "reward_base_credits": 500.0,
+      "reward_per_ly": 110.0,
+      "salvage_commodities": ["luxuries", "furs", "gold"],
+      "spawn_pirate_guard": true
+    }
+  ]
 }

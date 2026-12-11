@@ -26,6 +26,44 @@
     "completed_mission_news": {
       "type": "object",
       "additionalProperties": { "type": "string" }
+    },
+    "shortage_rumors": {
+      "type": "object",
+      "required": ["price_multiplier_min", "price_multiplier_max", "commodity_pool", "templates"],
+      "properties": {
+        "price_multiplier_min": { "type": "number", "minimum": 1.05 },
+        "price_multiplier_max": { "type": "number", "minimum": 1.1 },
+        "commodity_pool": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "templates": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "exploration_leads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "title", "briefing_template", "reward_base_credits", "reward_per_ly", "salvage_commodities", "spawn_pirate_guard"],
+        "properties": {
+          "id": { "type": "string" },
+          "type": { "type": "string" },
+          "title": { "type": "string" },
+          "briefing_template": { "type": "string" },
+          "reward_base_credits": { "type": "number", "minimum": 0 },
+          "reward_per_ly": { "type": "number", "minimum": 0 },
+          "salvage_commodities": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "spawn_pirate_guard": { "type": "boolean" }
+        },
+        "additionalProperties": false
+      }
     }
   },
   "additionalProperties": false

@@ -29,6 +29,8 @@ var kill_count: int = 0
 var equipment: Dictionary = {}
 var trumble_count: int = 0
 var active_contract: Dictionary = {}
+var active_market_rumors: Array[Dictionary] = []
+var active_exploration_lead: Dictionary = {}
 var supernova_active_system: int = -1
 
 # Settings Toggles
@@ -126,6 +128,8 @@ func reset_to_default_commander() -> void:
 	equipment = starting.get("equipment", {}).duplicate(true)
 	trumble_count = 0
 	active_contract.clear()
+	active_market_rumors.clear()
+	active_exploration_lead.clear()
 	supernova_active_system = -1
 	docked_at_hermit = false
 
@@ -142,6 +146,29 @@ func init_station_market(system_economy: int, market_rnd: int) -> void:
 		var comm_id: String = str(comm.get("id", ""))
 		if comm_id != "":
 			station_market_stock[comm_id] = MarketEngine.calculate_quantity(comm, system_economy, market_rnd)
+
+
+func register_market_rumor(rumor: Dictionary) -> void:
+	var tgt_idx: int = int(rumor.get("target_system_index", -1))
+	var comm_id: String = str(rumor.get("commodity_id", ""))
+	if tgt_idx < 0 or comm_id.is_empty():
+		return
+	for i in range(active_market_rumors.size()):
+		var r: Dictionary = active_market_rumors[i]
+		if int(r.get("target_system_index", -1)) == tgt_idx and str(r.get("commodity_id", "")) == comm_id:
+			active_market_rumors[i] = rumor.duplicate(true)
+			return
+	active_market_rumors.append(rumor.duplicate(true))
+	while active_market_rumors.size() > 6:
+		active_market_rumors.pop_front()
+
+
+func get_market_price_multiplier(commodity_id: String, sys_idx: int = -1) -> float:
+	var idx: int = current_system_index if sys_idx < 0 else sys_idx
+	for r in active_market_rumors:
+		if int(r.get("target_system_index", -1)) == idx and str(r.get("commodity_id", "")) == commodity_id:
+			return float(r.get("price_multiplier", 1.0))
+	return 1.0
 
 
 func decay_legal_status() -> void:

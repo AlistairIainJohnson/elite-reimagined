@@ -141,3 +141,34 @@ func test_supernova_contracts_trumbles_and_route_planner() -> void:
 	# 5. GNN bulletins loaded
 	var gnn: Dictionary = GameData.get_gnn_bulletins()
 	assert_true(gnn.has("general_templates"))
+
+
+func test_bulletin_board_market_rumors_and_exploration_leads() -> void:
+	var ustate := UniverseStateNode.new()
+	add_child_autofree(ustate)
+
+	# 1. Generate market shortage rumors & verify live price spike at target system
+	var rumors: Array[Dictionary] = MissionManager.generate_market_rumors_for_system(ustate)
+	assert_gt(rumors.size(), 0, "Should generate dockside shortage rumors")
+	var r0: Dictionary = rumors[0]
+	var comm_id: String = str(r0["commodity_id"])
+	var tgt_idx: int = int(r0["target_system_index"])
+	var mult: float = float(r0["price_multiplier"])
+	assert_gt(mult, 1.2, "Shortage rumor must apply a meaningful price multiplier")
+
+	var comm_dict: Dictionary = GameData.get_commodity(comm_id)
+	var base_price: float = MarketEngine.calculate_price(comm_dict, 2, 42)
+	ustate.current_system_index = tgt_idx
+	var eff_price: float = TradeManager.get_effective_price(comm_dict, 2, 42, ustate)
+	assert_gt(eff_price, base_price, "Effective price at rumor target system should exceed base market price")
+
+	# 2. Generate, accept, and complete an exploration lead
+	var leads: Array[Dictionary] = MissionManager.generate_exploration_leads_for_system(ustate)
+	assert_gt(leads.size(), 0, "Should generate exploration/salvage leads")
+	assert_true(MissionManager.accept_exploration_lead(leads[0], ustate))
+	assert_false(ustate.active_exploration_lead.is_empty())
+	var prev_cr: float = ustate.credits
+	var done_lead: Dictionary = MissionManager.complete_exploration_lead(ustate)
+	assert_false(done_lead.is_empty(), "Exploration lead should complete and pay bonus")
+	assert_gt(ustate.credits, prev_cr, "Credits should increase by survey bonus")
+	assert_true(ustate.active_exploration_lead.is_empty())

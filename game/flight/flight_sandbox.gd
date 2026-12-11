@@ -36,6 +36,8 @@ var hyperspace_tunnel: HyperspaceTunnel = null
 var is_in_witchspace: bool = false
 var _thargoid_ships: Array[AIShip] = []
 var active_mission_target: AIShip = null
+var _exploration_site_marker: Node3D = null
+var _exploration_site_completed: bool = false
 var _witchspace_sky_orig_ambient: Color = Color(0.18, 0.22, 0.28, 1.0)
 var _witchspace_sky_orig_energy: float = 0.2
 var _wireframe_banner_timer: float = 0.0
@@ -98,6 +100,7 @@ func _ready() -> void:
 	# Spawn Celestial Bodies (Sun, Planet) & Initialize Space Compass Targets
 	_spawn_celestial_bodies()
 	_check_and_spawn_mission_encounter()
+	_check_and_spawn_exploration_site()
 
 	if OS.get_environment("ELITE_FLIGHT_VIEW") == "planet" and player != null and planet != null:
 		var look_dir: Vector3 = (planet.global_position - player.global_position).normalized()
@@ -474,6 +477,63 @@ func _check_and_spawn_mission_encounter() -> AIShip:
 	if cockpit_hud != null and is_instance_valid(cockpit_hud):
 		cockpit_hud.show_alert_banner("MISSION TARGET DETECTED: %s" % target_ship_id.to_upper(), Color("#FF40FF"), 4.0)
 	return target_ship
+
+
+func _check_and_spawn_exploration_site() -> void:
+	if _exploration_site_marker != null and is_instance_valid(_exploration_site_marker):
+		_exploration_site_marker.queue_free()
+		_exploration_site_marker = null
+	_exploration_site_completed = false
+
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	if ustate == null or player == null or ustate.active_exploration_lead.is_empty():
+		return
+	var lead: Dictionary = ustate.active_exploration_lead
+	if int(lead.get("target_system_index", -1)) != ustate.current_system_index:
+		return
+
+	var site_pos: Vector3 = player.global_position + Vector3(320.0, 45.0, -580.0)
+	_exploration_site_marker = Node3D.new()
+	_exploration_site_marker.name = "ExplorationSite"
+	add_child(_exploration_site_marker)
+	_exploration_site_marker.global_position = site_pos
+
+	var salvage_list: Array = lead.get("salvage_commodities", ["alloys", "luxuries", "gold"])
+	for i in range(3):
+		var c_id: String = str(salvage_list[i % salvage_list.size()])
+		var cargo := SpaceCargo.new()
+		add_child(cargo)
+		var off := Vector3(cos(float(i) * 2.1) * 28.0, sin(float(i) * 1.7) * 14.0, sin(float(i) * 2.1) * 28.0)
+		cargo.setup(c_id, 1, "plate" if c_id == "alloys" else "canister", Vector3(randf_range(-1.5, 1.5), randf_range(-1.0, 1.0), randf_range(-1.5, 1.5)))
+		cargo.global_position = site_pos + off
+
+	if bool(lead.get("spawn_pirate_guard", false)):
+		var guard := AIShip.new()
+		guard.name = "Cache_Lookout"
+		guard.ship_id = "sidewinder"
+		guard.ship_role = "pirate"
+		guard.hull_strength = 60.0
+		guard.scanner_color = Color("#FF4040")
+		add_child(guard)
+		guard.global_position = site_pos + Vector3(60.0, 20.0, -40.0)
+		if traffic_manager != null:
+			traffic_manager.ai_ships.append(guard)
+
+	if cockpit_hud != null and is_instance_valid(cockpit_hud):
+		var found_exp: bool = false
+		for t in cockpit_hud.compass_targets:
+			if str(t.get("code", "")) == "EXP":
+				t["pos"] = site_pos
+				t["name"] = str(lead.get("title", "EXPLORATION SITE")).to_upper()
+				found_exp = true
+				break
+		if not found_exp:
+			cockpit_hud.compass_targets.append({
+				"code": "EXP",
+				"name": str(lead.get("title", "EXPLORATION SITE")).to_upper(),
+				"pos": site_pos
+			})
+		cockpit_hud.show_alert_banner("EXPLORATION SIGNAL DETECTED [EXP]: %s" % str(lead.get("title", "DISCOVERY")).to_upper(), Color("#00FF58"), 4.5)
 
 
 func _on_ship_destroyed(destroyed_ship_id: String, bounty_cr: float) -> void:
@@ -977,6 +1037,7 @@ func _process(delta: float) -> void:
 						cockpit_hud.compass_targets[1]["name"] = "PLANET %s" % str(dest_sys.get("name", hyperspace_target_name)).to_upper()
 					active_mission_target = null
 					_check_and_spawn_mission_encounter()
+					_check_and_spawn_exploration_site()
 					if nav_chart != null and nav_chart.is_open():
 						nav_chart.refresh()
 
@@ -1002,6 +1063,19 @@ func _process(delta: float) -> void:
 		elif docking_controller != null and cockpit_hud != null and not cockpit_hud.has_active_alert_banner():
 			cockpit_hud.docking_banner = docking_controller.status_banner
 			cockpit_hud.docking_banner_color = docking_controller.status_color
+
+	# Check Exploration Lead proximity completion
+	if _exploration_site_marker != null and is_instance_valid(_exploration_site_marker) and not _exploration_site_completed and player != null and is_instance_valid(player):
+		if player.global_position.distance_squared_to(_exploration_site_marker.global_position) <= 32400.0:
+			_exploration_site_completed = true
+			var ustate_exp: UniverseStateNode = get_node_or_null("/root/UniverseState")
+			var done_exp: Dictionary = MissionManager.complete_exploration_lead(ustate_exp)
+			if not done_exp.is_empty():
+				var md_exp: Node = get_node_or_null("/root/MusicDirector")
+				if md_exp and md_exp.has_method("play_sfx"):
+					md_exp.play_sfx("docking_chime")
+				if cockpit_hud != null and is_instance_valid(cockpit_hud):
+					cockpit_hud.show_alert_banner("DISCOVERY LOGGED: %s (+%.0f CR) — SCOOP SALVAGE!" % [str(done_exp.get("title", "SURVEY")).to_upper(), float(done_exp.get("reward_credits", 0.0))], Color("#00FF58"), 5.0)
 
 	if player == null or not is_instance_valid(player):
 		return

@@ -13,6 +13,17 @@ static func get_available_quantity(commodity_id: String, system_economy: int, ma
 	return MarketEngine.calculate_quantity(comm, system_economy, market_rnd)
 
 
+## Returns effective commodity price including any active dockside shortage rumor multiplier.
+static func get_effective_price(comm: Dictionary, system_economy: int, market_rnd: int, state: UniverseStateNode) -> float:
+	var base: float = MarketEngine.calculate_price(comm, system_economy, market_rnd)
+	if state == null:
+		return base
+	var mult: float = state.get_market_price_multiplier(str(comm.get("id", "")))
+	if absf(mult - 1.0) <= 0.001:
+		return base
+	return roundf(base * mult * 10.0) / 10.0
+
+
 ## Checks whether the commander can buy the specified amount of a commodity.
 static func can_buy(commodity_id: String, amount: int, system_economy: int, market_rnd: int, state: UniverseStateNode) -> Dictionary:
 	if amount <= 0:
@@ -26,7 +37,7 @@ static func can_buy(commodity_id: String, amount: int, system_economy: int, mark
 	if amount > available:
 		return {"ok": false, "reason": "Station has only %d %s available." % [available, comm.get("unit", "t")]}
 
-	var unit_price: float = MarketEngine.calculate_price(comm, system_economy, market_rnd)
+	var unit_price: float = get_effective_price(comm, system_economy, market_rnd, state)
 	var total_cost: float = unit_price * amount
 	if state.credits < total_cost:
 		return {"ok": false, "reason": "Insufficient credits (costs %.1f Cr, have %.1f Cr)." % [total_cost, state.credits]}
@@ -84,7 +95,7 @@ static func can_sell(commodity_id: String, amount: int, system_economy: int, mar
 	if comm.is_empty():
 		return {"ok": false, "reason": "Commodity '%s' does not exist."}
 
-	var unit_price: float = MarketEngine.calculate_price(comm, system_economy, market_rnd)
+	var unit_price: float = get_effective_price(comm, system_economy, market_rnd, state)
 	var revenue: float = unit_price * amount
 	return {"ok": true, "revenue": revenue, "unit_price": unit_price}
 
