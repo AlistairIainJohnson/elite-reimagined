@@ -36,9 +36,13 @@ static func save_game(slot_id: String, state: UniverseStateNode) -> bool:
 		"kill_count": state.kill_count,
 		"combat_rank": state.get_combat_rank(),
 		"equipment": state.equipment.duplicate(true),
+		"trumble_count": state.trumble_count,
+		"active_contract": state.active_contract.duplicate(true),
+		"supernova_active_system": state.supernova_active_system,
 		"settings": {
 			"classic_1984_mode": state.classic_1984_mode,
 			"classic_wireframe_mode": state.classic_wireframe_mode,
+			"render_mode": state.render_mode,
 			"expanded_equipment_enabled": state.expanded_equipment_enabled,
 			"easy_mode_enabled": state.easy_mode_enabled,
 			"easy_damage_reduction_enabled": state.easy_damage_reduction_enabled,
@@ -85,10 +89,16 @@ static func load_game(slot_id: String, state: UniverseStateNode) -> bool:
 	state.legal_status = int(data.get("legal_status", 0))
 	state.kill_count = int(data.get("kill_count", 0))
 	state.equipment = data.get("equipment", {}).duplicate(true)
+	state.trumble_count = int(data.get("trumble_count", 0))
+	state.active_contract = data.get("active_contract", {}).duplicate(true)
+	state.supernova_active_system = int(data.get("supernova_active_system", -1))
 
 	var settings: Dictionary = data.get("settings", {})
 	state.classic_1984_mode = bool(settings.get("classic_1984_mode", false))
-	state.classic_wireframe_mode = bool(settings.get("classic_wireframe_mode", false))
+	if settings.has("render_mode"):
+		state.render_mode = int(settings.get("render_mode", UniverseStateNode.RenderMode.PBR))
+	else:
+		state.classic_wireframe_mode = bool(settings.get("classic_wireframe_mode", false))
 	state.expanded_equipment_enabled = bool(settings.get("expanded_equipment_enabled", true))
 	state.easy_mode_enabled = bool(settings.get("easy_mode_enabled", false))
 	state.easy_damage_reduction_enabled = bool(settings.get("easy_damage_reduction_enabled", true))

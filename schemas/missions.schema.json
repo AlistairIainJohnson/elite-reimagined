@@ -30,7 +30,32 @@
           "reward_credits": { "type": "number", "minimum": 0 },
           "reward_item": { "type": "string" },
           "target_system_hint": { "type": "string" },
-          "completion_text": { "type": "string" }
+          "completion_text": { "type": "string" },
+          "requires_completed_mission": { "type": "string" },
+          "supernova_timer_sec": { "type": "number", "minimum": 10.0 },
+          "act_label": { "type": "string" },
+          "sender_name": { "type": "string" },
+          "sender_role": { "type": "string" },
+          "narrative_hook": { "type": "string" }
+        }
+      }
+    },
+    "procedural_contracts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "type", "briefing_template", "reward_base_credits", "reward_per_ly"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "type": { "type": "string", "enum": ["courier", "rescue", "supply"] },
+          "faction": { "type": "string" },
+          "contact_name": { "type": "string" },
+          "briefing_template": { "type": "string" },
+          "completion_template": { "type": "string" },
+          "reward_base_credits": { "type": "number", "minimum": 0 },
+          "reward_per_ly": { "type": "number", "minimum": 0 },
+          "cargo_tonnes": { "type": "integer", "minimum": 0 }
         }
       }
     }

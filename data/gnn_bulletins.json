@@ -1,0 +1,32 @@
+{
+  "general_templates": [
+    "GNN DISPATCH ({SYSTEM}): Galactic Cooperative trade volume remains steady across {GALAXY} sector lanes.",
+    "GALACTIC HERALD: Commanders are advised to maintain functional E.C.M. systems when transiting outer rim systems.",
+    "NAVAL INTELLIGENCE: Unidentified stealth vessels matching prototype Cougar profiles have been reported near trade lanes.",
+    "MINERS GUILD: Rock Hermit asteroid outposts continue to welcome independent traders—no questions asked."
+  ],
+  "economy_templates": {
+    "agricultural": [
+      "COMMODITY WIRE: Bumper harvests on {SYSTEM} have depressed Food and Textile prices; industrial imports are in high demand.",
+      "TRADE ADVISORY: Orbital freighters are queuing at {SYSTEM} for bulk agricultural exports."
+    ],
+    "industrial": [
+      "INDUSTRIAL REPORT: {SYSTEM} orbital foundries are offering competitive rates on Computers, Machinery, and Alloys.",
+      "MINING ALERT: {SYSTEM} refineries report strong demand for raw Minerals and Gem-Stones."
+    ]
+  },
+  "anarchy_templates": [
+    "SECURITY WARNING ({SYSTEM}): System Authority presence is minimal. Pirate wolfpacks and bounty hunters are active.",
+    "FRONTIER BULLETIN: Commanders entering {SYSTEM} are advised to travel armed and avoid lingering outside the station safe zone."
+  ],
+  "mission_hints": {
+    "mission_1_constrictor": "GALACTIC ALERT: A stolen naval prototype — the CONSTRICTOR — was last spotted near DISO. High bounty offered.",
+    "mission_2_thargoid_plans": "CLASSIFIED BRIEF: Thargoid forces are massing in Witchspace. Courier capsule recovery remains top priority.",
+    "mission_3_supernova": "SOLAR EMERGENCY: Coronal instability detected in neighboring sectors! Evacuation readiness is in effect."
+  },
+  "completed_mission_news": {
+    "mission_1_constrictor": "GNN SPECIAL: Naval Command confirms the rogue Constrictor has been destroyed in the Diso sector by an independent Cobra Mk III.",
+    "mission_2_thargoid_plans": "GALCOP WIRE: Thargoid raiders were beaten back in Witchspace; stolen Sector Defense Plans have been safely recovered.",
+    "mission_3_supernova": "HEROIC RESCUE: Civilian evacuees from the collapsed star sector arrived safely in port thanks to a daring blockade-running commander."
+  }
+}

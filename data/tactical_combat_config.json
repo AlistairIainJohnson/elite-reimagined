@@ -108,24 +108,30 @@
   "traffic_profiles": {
     "safe": {
       "police_count": 2,
-      "trader_ships": ["transporter", "shuttle", "boa"],
+      "trader_ships": ["transporter", "shuttle", "worm", "cobra_mk_3", "boa", "python"],
       "pirate_ships": ["sidewinder", "adder"],
       "pirate_count": 0,
-      "hunter_ships": ["krait"]
+      "hunter_ships": ["krait", "cobra_mk_1", "moray"]
     },
     "medium": {
       "police_count": 1,
-      "trader_ships": ["transporter", "python", "anaconda"],
-      "pirate_ships": ["sidewinder", "adder", "mamba", "gecko", "krait"],
+      "trader_ships": ["transporter", "shuttle", "worm", "cobra_mk_3", "python", "boa", "anaconda"],
+      "pirate_ships": ["sidewinder", "adder", "mamba", "gecko", "krait", "cobra_mk_3_p"],
       "pirate_count": 2,
-      "hunter_ships": ["krait", "fer_de_lance"]
+      "hunter_ships": ["krait", "fer_de_lance", "asp_mk_2", "moray", "cobra_mk_1"]
     },
     "dangerous": {
       "police_count": 1,
-      "trader_ships": ["transporter", "python"],
-      "pirate_ships": ["sidewinder", "adder", "mamba", "gecko", "cobra_mk_3_p", "python_p", "fer_de_lance"],
+      "trader_ships": ["transporter", "cobra_mk_3", "python", "anaconda", "boa"],
+      "pirate_ships": ["sidewinder", "adder", "mamba", "gecko", "krait", "cobra_mk_3_p", "python_p", "fer_de_lance", "asp_mk_2"],
       "pirate_count": 4,
-      "hunter_ships": ["fer_de_lance", "krait"]
+      "hunter_ships": ["fer_de_lance", "asp_mk_2", "krait", "moray"]
     }
+  },
+  "rare_encounters": {
+    "cougar_spawn_chance": 0.08,
+    "cloak_toggle_interval_sec": 6.0,
+    "deep_space_ambush_chance": 0.45,
+    "inert_thargon_commodity": "alien_items"
   }
 }

@@ -2,26 +2,90 @@
   "missions": [
     {
       "id": "mission_1_constrictor",
+      "act_label": "ACT I — SHADOWS ON THE RIM",
+      "sender_name": "Commander Vance",
+      "sender_role": "naval",
       "title": "Mission 1: The Constrictor Hunt",
       "min_kills": 256,
       "requires_galactic_jump": false,
-      "briefing_text": "ATTENTION COMMANDER: A prototype naval vessel, the CONSTRICTOR, has been stolen from the Naval Shipyards at Reesdice. She is heavily shielded and armed with an experimental military laser. Last reported heading toward the outer rim. Track her down and eliminate the fugitive pilot.",
+      "narrative_hook": "Your rising combat reputation has reached GalCop Naval Intelligence. A covert dossier has been unlocked on your station terminal.",
+      "briefing_text": "EYES ONLY — COMMANDER: Three nights ago, an experimental prototype, the CONSTRICTOR, vanished from the orbital drydocks at Reesdice. She carries reinforced naval shielding and an unauthorized Military Laser array. Dockside informants traced her hyperspace wake toward DISO, where syndicate fences are trying to strip her stealth telemetry. Intercept and destroy the fugitive before those plans leave this sector.",
       "target_ship_id": "constrictor",
       "reward_credits": 5000.0,
       "target_system_hint": "DISO",
-      "completion_text": "NAVAL COMMENDATION: The Constrictor has been destroyed. Naval Command awards you 5,000 Credits and full combat honors."
+      "completion_text": "NAVAL COMMENDATION: The Constrictor's wreckage has been confirmed in the Diso sector. Naval Command wires 5,000 Credits to your account—though our analysts warn a fragment of her jump-core telemetry may already have crossed into the next galaxy."
     },
     {
       "id": "mission_2_thargoid_plans",
+      "act_label": "ACT II — THE WITCHSPACE BREACH",
+      "sender_name": "Admiral Kira Thorne",
+      "sender_role": "naval",
       "title": "Mission 2: Thargoid Invasion & Naval Plans",
       "min_kills": 1280,
       "requires_galactic_jump": true,
-      "briefing_text": "URGENT DISPATCH: A diplomatic courier carrying classified Thargoid defense plans was intercepted and destroyed in Witchspace. The recovery capsule remains adrift in enemy territory. Travel to Witchspace, neutralize the Thargoid vanguard, and recover the capsule.",
+      "narrative_hook": "Having crossed into a new galaxy, an encrypted GalCop priority beacon locks onto your Cobra's transponder.",
+      "briefing_text": "PRIORITY OMEGA — COMMANDER: Our worst fears are confirmed. The stolen Constrictor telemetry allowed a Thargoid battle group to interdict our diplomatic courier mid-jump in Witchspace. The courier was lost, but its armored data capsule—containing our Sector Defense Plans—remains adrift in Witchspace. Force a Witchspace mis-jump, break the Thargoid vanguard, and recover the capsule.",
       "target_ship_id": "thargoid",
       "reward_credits": 10000.0,
       "reward_item": "energy_unit",
       "target_system_hint": "WITCHSPACE",
-      "completion_text": "MISSION ACCOMPLISHED: The Thargoid vanguard has been repelled and the confidential naval plans secured. You have been awarded 10,000 Credits and the Naval Energy Unit."
+      "completion_text": "MISSION ACCOMPLISHED: The Thargoid vanguard has been shattered and the Sector Defense Plans are back in Federation hands. You are awarded 10,000 Credits and a prototype Naval Energy Unit. Yet decoded Thargoid sensor logs reveal something alarming: deep-core instabilities in nearby stars..."
+    },
+    {
+      "id": "mission_3_supernova",
+      "act_label": "ACT III — DYING LIGHT",
+      "sender_name": "Chief Scientist Aris Vael",
+      "sender_role": "trader",
+      "title": "Mission 3: The Supernova Evacuation",
+      "min_kills": 1500,
+      "requires_galactic_jump": false,
+      "requires_completed_mission": "mission_2_thargoid_plans",
+      "narrative_hook": "Warning klaxons echo across the docking bay. Observatory telemetry confirms the local star is entering runaway collapse.",
+      "briefing_text": "ALL-CALL EMERGENCY: The coronal anomalies flagged in the Thargoid logs were no weapon—this system's star is going SUPERNOVA! Station hulls will not survive the shockwave. We are loading civilian evacuee manifests and orbital refugees onto every jump-capable vessel. Launch immediately, endure the rising solar heat, and reach any neighboring star system before it is too late!",
+      "target_ship_id": "",
+      "reward_credits": 50000.0,
+      "reward_item": "cloaking_device",
+      "target_system_hint": "NEIGHBOR",
+      "supernova_timer_sec": 180.0,
+      "completion_text": "HERO OF THE FEDERATION: You rode the coronal firestorm out of the collapsing system and brought the evacuees safely to port! A grateful Federation awards you 50,000 Credits and the last surviving experimental Cloaking Device from the Constrictor program."
+    }
+  ],
+  "procedural_contracts": [
+    {
+      "id": "contract_courier_dispatch",
+      "title": "Diplomatic Courier Dispatch",
+      "type": "courier",
+      "faction": "GalCop Diplomatic Corps",
+      "contact_name": "Magistrate Soren",
+      "briefing_template": "SEALED POUCH — {FACTION}: {CONTACT} needs encrypted treaty codes delivered to {TARGET_SYSTEM} ({DISTANCE_LY} LY away) before the next senate vote.",
+      "completion_template": "DISPATCH RECEIVED: The magistrate's office at {TARGET_SYSTEM} verifies your seal and transfers {REWARD} Cr.",
+      "reward_base_credits": 450.0,
+      "reward_per_ly": 120.0,
+      "cargo_tonnes": 0
+    },
+    {
+      "id": "contract_medical_relief",
+      "title": "Emergency Medical Relief",
+      "type": "supply",
+      "faction": "Rimward Med-Relief",
+      "contact_name": "Dr. Elena Vance",
+      "briefing_template": "OUTBREAK ALERT — {FACTION}: {CONTACT} requests urgent transport of cryo-antivirals to {TARGET_SYSTEM} ({DISTANCE_LY} LY away).",
+      "completion_template": "LIVES SAVED: Orbital med-bays at {TARGET_SYSTEM} offload the antivirals and credit your account {REWARD} Cr.",
+      "reward_base_credits": 650.0,
+      "reward_per_ly": 150.0,
+      "cargo_tonnes": 2
+    },
+    {
+      "id": "contract_vip_extraction",
+      "title": "VIP Transit Contract",
+      "type": "rescue",
+      "faction": "Dark Wheel Whisperer",
+      "contact_name": "Informant Kael",
+      "briefing_template": "QUIET PASSAGE — {FACTION}: {CONTACT} is paying for discreet transit of a defecting syndicate archivist to {TARGET_SYSTEM} ({DISTANCE_LY} LY away).",
+      "completion_template": "PASSENGER SAFE: Your passenger vanishes into {TARGET_SYSTEM}'s lower concourse, leaving {REWARD} Cr in untraceable credits.",
+      "reward_base_credits": 800.0,
+      "reward_per_ly": 180.0,
+      "cargo_tonnes": 1
     }
   ]
 }

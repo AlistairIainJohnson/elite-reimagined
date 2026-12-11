@@ -24,6 +24,8 @@ var cockpit_hud: CockpitHUD = null
 # Tactical Combat & Equipment State
 var is_ecm_active: bool = false
 var _ecm_pulse_timer: float = 0.0
+var is_cloaked: bool = false
+var is_ecm_jammer_on: bool = false
 var laser_temp: float = 0.0
 var laser_overheated: bool = false
 var _asteroid_collision_cooldown: float = 0.0
@@ -129,6 +131,44 @@ func _unhandled_input(event: InputEvent) -> void:
 		eject_escape_pod(true)
 	elif event.is_action_pressed("jettison_cargo") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_B):
 		jettison_cargo()
+	elif event.is_action_pressed("toggle_cloak") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_L):
+		toggle_cloak()
+	elif event.is_action_pressed("toggle_ecm_jammer") or (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_Z):
+		toggle_ecm_jammer()
+
+
+func toggle_cloak() -> void:
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	var has_cloak: bool = bool(ustate.equipment.get("cloaking_device", false)) if ustate != null else false
+	if not has_cloak:
+		if cockpit_hud != null:
+			cockpit_hud.show_alert_banner("NO CLOAKING DEVICE INSTALLED", Color("#FFD030"), 2.0)
+		return
+	is_cloaked = not is_cloaked
+	var eb: Node = get_node_or_null("/root/EventBus")
+	if eb and eb.has_signal("cloak_toggled"):
+		eb.cloak_toggled.emit(is_cloaked)
+	if cockpit_hud != null:
+		cockpit_hud.show_alert_banner("CLOAKING DEVICE ENGAGED" if is_cloaked else "CLOAKING DEVICE DISENGAGED", Color("#B088FF") if is_cloaked else Color("#828B99"), 2.0)
+
+
+func toggle_ecm_jammer() -> void:
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	var has_jammer: bool = bool(ustate.equipment.get("ecm_jammer", false)) if ustate != null else false
+	if not has_jammer:
+		if cockpit_hud != null:
+			cockpit_hud.show_alert_banner("NO E.C.M. JAMMER INSTALLED", Color("#FFD030"), 2.0)
+		return
+	is_ecm_jammer_on = not is_ecm_jammer_on
+	if cockpit_hud != null:
+		cockpit_hud.show_alert_banner("E.C.M. JAMMER ACTIVE" if is_ecm_jammer_on else "E.C.M. JAMMER STANDBY", Color("#40D8FF") if is_ecm_jammer_on else Color("#828B99"), 2.0)
+
+
+func is_ecm_jammer_active() -> bool:
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	if ustate != null and not bool(ustate.equipment.get("ecm_jammer", false)):
+		return false
+	return is_ecm_jammer_on
 
 
 func trigger_ecm() -> void:
@@ -650,6 +690,15 @@ func _physics_process(delta: float) -> void:
 			_ecm_pulse_timer = 0.0
 			_fire_ecm_pulse(float(ecm_cfg.get("range_meters", 1500.0)))
 
+	if is_cloaked and cockpit_hud != null:
+		cockpit_hud.energy_banks = maxf(0.0, cockpit_hud.energy_banks - 0.10 * delta)
+		if cockpit_hud.energy_banks <= 0.0:
+			is_cloaked = false
+			var eb_clk: Node = get_node_or_null("/root/EventBus")
+			if eb_clk and eb_clk.has_signal("cloak_toggled"):
+				eb_clk.cloak_toggled.emit(false)
+			cockpit_hud.show_alert_banner("CLOAK OFFLINE: ENERGY DEPLETED", Color("#FF4040"), 2.0)
+
 	# Check fuel scooping of floating space cargo
 	_check_cargo_scooping()
 
@@ -780,8 +829,42 @@ func _check_ship_collisions(prev_pos: Vector3, cur_pos: Vector3) -> void:
 			var t: float = clampf((ai.global_position - prev_pos).dot(seg) / seg_len_sq, 0.0, 1.0)
 			closest_pt = prev_pos + seg * t
 		if closest_pt.distance_to(ai.global_position) <= ship_radius:
+			if ai.is_inert:
+				_handle_scoop_inert_thargon(ai)
+				break
 			_handle_ship_collision(ai, closest_pt, sc_cfg, ship_radius)
 			break
+
+
+func _handle_scoop_inert_thargon(ai: AIShip) -> void:
+	var t_cfg: Dictionary = GameData.get_tactical_combat_config()
+	var scoop_cfg: Dictionary = t_cfg.get("fuel_scoop", {})
+	var rare_cfg: Dictionary = t_cfg.get("rare_encounters", {})
+	var max_safe_spd: float = float(scoop_cfg.get("max_safe_scoop_speed_mps", 32.0))
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	var has_scoop: bool = bool(ustate.equipment.get("fuel_scoops", false)) if ustate != null else false
+	var cur_spd: float = controller.speed if controller != null else 0.0
+	if not has_scoop or cur_spd > max_safe_spd:
+		take_damage(10.0)
+		ai.queue_free()
+		if cockpit_hud != null:
+			cockpit_hud.show_alert_banner("THARGON IMPACT: SCOOP FAILED", Color("#FFD030"), 2.0)
+		return
+	var comm_id: String = str(rare_cfg.get("inert_thargon_commodity", "alien_items"))
+	if ustate != null:
+		var hold_used: int = 0
+		for k in ustate.cargo_inventory.keys():
+			hold_used += int(ustate.cargo_inventory[k])
+		if hold_used + 1 <= ustate.cargo_capacity_tonnes:
+			ustate.cargo_inventory[comm_id] = int(ustate.cargo_inventory.get(comm_id, 0)) + 1
+		else:
+			ustate.credits += 50.0
+	var md: Node = get_node_or_null("/root/MusicDirector")
+	if md and md.has_method("play_sfx"):
+		md.play_sfx("docking_chime")
+	if cockpit_hud != null:
+		cockpit_hud.show_alert_banner("SCOOPED INERT THARGON: 1T %s" % comm_id.to_upper().replace("_", " "), Color("#00FF58"), 2.5)
+	ai.queue_free()
 
 
 func _handle_ship_collision(ai: AIShip, hit_pos: Vector3, sc_cfg: Dictionary, ship_radius: float) -> void:

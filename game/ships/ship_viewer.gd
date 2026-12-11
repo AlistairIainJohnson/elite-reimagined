@@ -123,15 +123,13 @@ func _on_next_pressed() -> void:
 func _on_mode_toggle_pressed() -> void:
 	if visual == null:
 		return
-	var new_mode: bool = not visual.wireframe_mode
-	visual.set_wireframe_mode(new_mode)
-	_update_mode_button_text()
 	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	var next_mode: int = (visual.render_mode + 1) % 3
 	if ustate != null:
-		ustate.classic_wireframe_mode = new_mode
-	var eb: Node = get_node_or_null("/root/EventBus")
-	if eb != null and eb.has_signal("wireframe_mode_toggled"):
-		eb.wireframe_mode_toggled.emit(new_mode)
+		next_mode = ustate.cycle_render_mode()
+	else:
+		visual.set_render_mode(next_mode)
+	_update_mode_button_text()
 
 
 func _on_station_pressed() -> void:
@@ -211,7 +209,13 @@ func _display_ship() -> void:
 
 func _update_mode_button_text() -> void:
 	if mode_button != null and visual != null:
-		mode_button.text = "MODE: CLASSIC 1984 WIREFRAME" if visual.wireframe_mode else "MODE: MODERN FACETED PBR"
+		match visual.render_mode:
+			UniverseStateNode.RenderMode.WIREFRAME:
+				mode_button.text = "MODE: CLASSIC 1984 WIREFRAME"
+			UniverseStateNode.RenderMode.HIDDEN_LINE:
+				mode_button.text = "MODE: HIDDEN-LINE WIREFRAME"
+			_:
+				mode_button.text = "MODE: MODERN FACETED PBR"
 
 
 func _toggle_underside_view() -> void:

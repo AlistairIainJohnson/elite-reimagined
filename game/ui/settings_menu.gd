@@ -19,9 +19,9 @@ var _btn_grant_cash: Button
 var _lbl_cash_status: Label
 var _lbl_current_cash: Label
 
-# Simulation checkboxes
+# Simulation controls
 var _check_classic_mode: CheckBox
-var _check_wireframe: CheckBox
+var _option_render_mode: OptionButton
 
 # Audio sliders
 var _slider_master: HSlider
@@ -228,17 +228,22 @@ func _create_gameplay_tab() -> Control:
 	)
 	vbox.add_child(_check_classic_mode)
 
-	_check_wireframe = CheckBox.new()
-	_check_wireframe.text = "CLASSIC WIREFRAME RENDERER (GL_LINES)"
-	_check_wireframe.toggled.connect(func(v: bool):
+	var render_hbox := HBoxContainer.new()
+	render_hbox.add_theme_constant_override("separation", 12)
+	var render_lbl := Label.new()
+	render_lbl.text = "RENDER MODE:"
+	render_hbox.add_child(render_lbl)
+	_option_render_mode = OptionButton.new()
+	_option_render_mode.add_item("MODERN FACETED PBR", 0)
+	_option_render_mode.add_item("CLASSIC 1984 WIREFRAME", 1)
+	_option_render_mode.add_item("HIDDEN-LINE WIREFRAME", 2)
+	_option_render_mode.item_selected.connect(func(idx: int):
 		var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
 		if ustate != null:
-			ustate.classic_wireframe_mode = v
-			var eb: Node = get_node_or_null("/root/EventBus")
-			if eb != null and eb.has_signal("wireframe_mode_toggled"):
-				eb.wireframe_mode_toggled.emit(v)
+			ustate.set_render_mode(idx)
 	)
-	vbox.add_child(_check_wireframe)
+	render_hbox.add_child(_option_render_mode)
+	vbox.add_child(render_hbox)
 
 	return panel
 
@@ -361,7 +366,7 @@ func _sync_values_from_state() -> void:
 		if _check_damage_reduction: _check_damage_reduction.button_pressed = ustate.easy_damage_reduction_enabled
 		if _check_station_speed: _check_station_speed.button_pressed = ustate.easy_station_speed_enabled
 		if _check_classic_mode: _check_classic_mode.button_pressed = ustate.classic_1984_mode
-		if _check_wireframe: _check_wireframe.button_pressed = ustate.classic_wireframe_mode
+		if _option_render_mode: _option_render_mode.select(ustate.render_mode)
 		_update_cash_label()
 
 	_refresh_all_action_buttons()

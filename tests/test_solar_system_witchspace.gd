@@ -394,7 +394,11 @@ func test_wireframe_mode_hides_starscape_skybox() -> void:
 	assert_eq(env_node.environment.background_color, Color.BLACK, "Retro wireframe background must be pure black")
 
 	sandbox._toggle_wireframe_mode()
-	assert_false(ustate.classic_wireframe_mode, "Second toggle must restore modern mode")
+	assert_eq(ustate.render_mode, UniverseStateNode.RenderMode.HIDDEN_LINE, "Second toggle must enter hidden-line wireframe mode")
+	assert_eq(env_node.environment.background_mode, Environment.BG_COLOR, "Starscape skybox must stay pure black in hidden-line mode")
+
+	sandbox._toggle_wireframe_mode()
+	assert_false(ustate.classic_wireframe_mode, "Third toggle must restore modern mode")
 	assert_eq(env_node.environment.background_mode, Environment.BG_SKY, "Starscape skybox must restore when exiting retro wireframe mode")
 
 	ustate.classic_wireframe_mode = saved_wf

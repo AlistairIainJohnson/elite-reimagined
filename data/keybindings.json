@@ -262,6 +262,22 @@
       "description": "Open ship upgrade and equipment outfitter",
       "default_key": "0",
       "alt_keys": []
+    },
+    {
+      "id": "toggle_cloak",
+      "category": "combat",
+      "label": "Toggle Cloaking Device",
+      "description": "Engage or disengage experimental Cloaking Device (drains energy)",
+      "default_key": "L",
+      "alt_keys": []
+    },
+    {
+      "id": "toggle_ecm_jammer",
+      "category": "combat",
+      "label": "Toggle E.C.M. Jammer",
+      "description": "Engage or disengage E.C.M. Jammer to block enemy missile defense",
+      "default_key": "Z",
+      "alt_keys": []
     }
   ]
 }

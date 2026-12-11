@@ -20,6 +20,7 @@ enum AutopilotState {
 
 signal docking_status_updated(status: Dictionary)
 signal docking_succeeded()
+signal hermit_docking_succeeded(hermit_node: Node3D)
 signal docking_failed(reason: String)
 signal autopilot_toggled(active: bool)
 
@@ -39,6 +40,7 @@ var max_angle_tolerance_arcade_deg: float = 25.0
 var max_roll_tolerance_classic_deg: float = 15.0
 var max_roll_tolerance_arcade_deg: float = 35.0
 var autopilot_config: Dictionary = {}
+var rock_hermit_config: Dictionary = {}
 
 # Live State
 var is_in_safe_zone: bool = false
@@ -92,6 +94,7 @@ func _load_config() -> void:
 	max_roll_tolerance_classic_deg = float(cfg.get("max_roll_tolerance_classic_deg", max_roll_tolerance_classic_deg))
 	max_roll_tolerance_arcade_deg = float(cfg.get("max_roll_tolerance_arcade_deg", max_roll_tolerance_arcade_deg))
 	autopilot_config = cfg.get("autopilot", {})
+	rock_hermit_config = cfg.get("rock_hermit", {})
 
 
 func setup(p_station: Node3D, p_player: PlayerShip) -> void:
@@ -372,6 +375,37 @@ func _check_docking_entry() -> void:
 	# 2. General Hull Impact with Station Structure (only when within physical 42m radius)
 	if dist_to_station <= 42.0 and corridor_distance < -2.0 and not autopilot_active:
 		_handle_collision("HULL COLLISION WITH STATION STRUCTURE")
+		return
+
+	# 3. Rock Hermit Outpost Docking Check (allows Fugitives, simpler proximity+speed envelope)
+	var rh_radius: float = float(rock_hermit_config.get("docking_radius_meters", 95.0))
+	var rh_max_speed: float = float(rock_hermit_config.get("max_docking_speed", 28.0))
+	var ustate_rh: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	if ustate_rh != null:
+		rh_max_speed *= ustate_rh.get_docking_speed_multiplier()
+	var p_speed: float = absf(player_node.controller.speed) if player_node.controller != null else 0.0
+	for rh in get_tree().get_nodes_in_group("rock_hermits"):
+		if rh != null and is_instance_valid(rh) and (rh is Node3D):
+			var d_rh: float = player_pos.distance_to((rh as Node3D).global_position)
+			if d_rh <= rh_radius:
+				if p_speed <= rh_max_speed:
+					_complete_hermit_docking(rh as Node3D)
+					return
+				elif player_node.cockpit_hud != null:
+					player_node.cockpit_hud.show_alert_banner("ROCK HERMIT: REDUCE SPEED (< %d m/s) TO DOCK" % int(rh_max_speed), Color("#FFD030"), 1.5)
+
+
+func _complete_hermit_docking(hermit_node: Node3D) -> void:
+	if _docking_complete:
+		return
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	if ustate != null:
+		ustate.docked_at_hermit = true
+	hermit_docking_succeeded.emit(hermit_node)
+	var eb: Node = get_node_or_null("/root/EventBus")
+	if eb and eb.has_signal("hermit_docked"):
+		eb.hermit_docked.emit()
+	_complete_docking()
 
 
 func _complete_docking() -> void:
@@ -390,7 +424,7 @@ func _complete_docking() -> void:
 		ustate.is_launching_from_station = true
 	var eb: Node = get_node_or_null("/root/EventBus")
 	if eb:
-		eb.player_docked.emit(0)
+		eb.player_docked.emit(ustate.current_system_index if ustate != null else 0)
 		eb.music_state_requested.emit("docked")
 
 	# Transition smoothly to Station UI

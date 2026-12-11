@@ -134,3 +134,39 @@ static func generate_galaxy(galaxy_index: int, universe_config: Dictionary, name
 		cur_seeds = EliteSeed.twist_system(cur_seeds)
 
 	return systems
+
+
+## Finds the shortest multi-hop hyperspace route (list of system indices) within max_range_ly per jump.
+static func find_hyperspace_route(systems: Array, from_idx: int, to_idx: int, max_range_ly: float = 7.0) -> Array[int]:
+	var route: Array[int] = []
+	if from_idx < 0 or from_idx >= systems.size() or to_idx < 0 or to_idx >= systems.size():
+		return route
+	if from_idx == to_idx:
+		return [from_idx]
+
+	var queue: Array[int] = [from_idx]
+	var parent: Dictionary = {from_idx: -1}
+	var found: bool = false
+
+	while not queue.is_empty():
+		var cur: int = queue.pop_front()
+		if cur == to_idx:
+			found = true
+			break
+		var cur_pos: Vector2i = systems[cur].get("coordinates", Vector2i.ZERO)
+		for nxt in range(systems.size()):
+			if parent.has(nxt):
+				continue
+			var nxt_pos: Vector2i = systems[nxt].get("coordinates", Vector2i.ZERO)
+			if calculate_distance_ly(cur_pos, nxt_pos) <= max_range_ly:
+				parent[nxt] = cur
+				queue.append(nxt)
+
+	if not found:
+		return route
+
+	var step: int = to_idx
+	while step != -1:
+		route.push_front(step)
+		step = int(parent.get(step, -1))
+	return route

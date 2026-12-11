@@ -40,6 +40,17 @@
         "waypoint_offset_z": { "type": "number", "minimum": 50.0 }
       },
       "additionalProperties": false
+    },
+    "rock_hermit": {
+      "type": "object",
+      "required": ["docking_radius_meters", "max_docking_speed", "allows_fugitives", "frontier_commodities"],
+      "properties": {
+        "docking_radius_meters": { "type": "number", "minimum": 10.0 },
+        "max_docking_speed": { "type": "number", "minimum": 1.0 },
+        "allows_fugitives": { "type": "boolean" },
+        "frontier_commodities": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false

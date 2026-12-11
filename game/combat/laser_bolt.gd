@@ -82,7 +82,9 @@ func _process(delta: float) -> void:
 					md_deflect.play_sfx("shield_impact")
 				queue_free()
 				return
-			if n3d.has_method("take_damage"):
+			if n3d is AIShip:
+				(n3d as AIShip).take_damage(damage, direction, shooter)
+			elif n3d.has_method("take_damage"):
 				n3d.take_damage(damage, direction)
 			var md: Node = get_node_or_null("/root/MusicDirector")
 			if md and md.has_method("play_sfx"):

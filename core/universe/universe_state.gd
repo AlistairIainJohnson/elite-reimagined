@@ -3,11 +3,18 @@ extends Node
 
 ## Autoload holding persistent universe state, active galaxy/system, and Commander Jameson profile.
 
+enum RenderMode {
+	PBR = 0,
+	WIREFRAME = 1,
+	HIDDEN_LINE = 2
+}
+
 var current_galaxy: int = 0
 var current_system_index: int = 7  # Starts at Lave (index 7)
 var target_system_index: int = 129 # Default target system (Diso in Galaxy 0)
 var current_galaxy_systems: Array = []
 var is_launching_from_station: bool = true
+var docked_at_hermit: bool = false
 
 # Commander State
 var commander_name: String = "Jameson"
@@ -20,16 +27,53 @@ var station_market_stock: Dictionary = {}  # commodity_id -> remaining units in 
 var legal_status: int = 0  # 0 = Clean, 1..49 = Offender, 50+ = Fugitive
 var kill_count: int = 0
 var equipment: Dictionary = {}
+var trumble_count: int = 0
+var active_contract: Dictionary = {}
+var supernova_active_system: int = -1
 
 # Settings Toggles
 var classic_1984_mode: bool = false
-var classic_wireframe_mode: bool = false
+var render_mode: int = RenderMode.PBR:
+	set(val):
+		render_mode = clampi(val, RenderMode.PBR, RenderMode.HIDDEN_LINE)
+		classic_wireframe_mode = (render_mode != RenderMode.PBR)
+var classic_wireframe_mode: bool = false:
+	set(val):
+		classic_wireframe_mode = val
+		var expected_non_pbr: bool = (render_mode != RenderMode.PBR)
+		if val != expected_non_pbr:
+			render_mode = RenderMode.WIREFRAME if val else RenderMode.PBR
 var expanded_equipment_enabled: bool = true
 
 # Easy Mode Toggles
 var easy_mode_enabled: bool = false
 var easy_damage_reduction_enabled: bool = true
 var easy_station_speed_enabled: bool = true
+
+
+func cycle_render_mode() -> int:
+	set_render_mode((render_mode + 1) % 3)
+	return render_mode
+
+
+func set_render_mode(new_mode: int) -> void:
+	render_mode = clampi(new_mode, RenderMode.PBR, RenderMode.HIDDEN_LINE)
+	var eb: Node = get_node_or_null("/root/EventBus")
+	if eb != null:
+		if eb.has_signal("render_mode_changed"):
+			eb.render_mode_changed.emit(render_mode)
+		if eb.has_signal("wireframe_mode_toggled"):
+			eb.wireframe_mode_toggled.emit(render_mode != RenderMode.PBR)
+
+
+func get_render_mode_label() -> String:
+	match render_mode:
+		RenderMode.WIREFRAME:
+			return "RETRO 1984 WIREFRAME"
+		RenderMode.HIDDEN_LINE:
+			return "HIDDEN-LINE WIREFRAME"
+		_:
+			return "MODERN FACETED PBR"
 
 
 func grant_easy_mode_cash() -> void:
@@ -80,6 +124,10 @@ func reset_to_default_commander() -> void:
 	legal_status = starting.get("legal_status", 0)
 	kill_count = starting.get("kills", 0)
 	equipment = starting.get("equipment", {}).duplicate(true)
+	trumble_count = 0
+	active_contract.clear()
+	supernova_active_system = -1
+	docked_at_hermit = false
 
 	# Initialize empty cargo
 	cargo_inventory.clear()

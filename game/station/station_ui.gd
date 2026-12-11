@@ -47,6 +47,9 @@ var state: UniverseStateNode
 var market_rnd: int = 42
 var selected_target: Dictionary = {}
 var btn_galactic_jump: Button = null
+var _portrait_widget: PortraitRenderer = null
+var _status_action_bar: HBoxContainer = null
+var _dock_notice_text: String = ""
 
 func _ready() -> void:
 	state = get_node_or_null("/root/UniverseState") as UniverseStateNode
@@ -55,8 +58,22 @@ func _ready() -> void:
 		add_child(state)
 
 	roll_market_random()
-	TradeManager.audit_contraband(state)
+	if not state.docked_at_hermit:
+		TradeManager.audit_contraband(state)
 	selected_target = state.get_current_system()
+
+	# Check Supernova evacuation completion & procedural contract completion upon docking
+	var active_m: Dictionary = MissionManager.get_active_mission(state)
+	if not active_m.is_empty() and str(active_m.get("id", "")) == "mission_3_supernova":
+		if state.supernova_active_system >= 0 and state.current_system_index != state.supernova_active_system:
+			var done_sn: Dictionary = MissionManager.complete_mission("mission_3_supernova", state)
+			if not done_sn.is_empty():
+				_dock_notice_text = str(done_sn.get("completion_text", "SUPERNOVA EVACUATION COMPLETE!"))
+	var done_contract: Dictionary = MissionManager.check_contract_completion(state)
+	if not done_contract.is_empty():
+		_dock_notice_text = str(done_contract.get("completion_text", "CONTRACT DELIVERED: %s (+%.0f Cr)" % [done_contract.get("title", "Contract"), float(done_contract.get("reward_credits", 0.0))]))
+
+	_setup_station_extras()
 
 	var eb: Node = get_node_or_null("/root/EventBus")
 	if eb:
@@ -176,7 +193,7 @@ func refresh_all() -> void:
 func refresh_header() -> void:
 	var cur := state.get_current_system()
 	label_header_commander.text = "Cmdr %s" % state.commander_name
-	label_header_system.text = "System: %s" % cur.get("name", "Unknown")
+	label_header_system.text = ("Rock Hermit (%s)" % cur.get("name", "Unknown")) if state.docked_at_hermit else ("System: %s" % cur.get("name", "Unknown"))
 	label_header_credits.text = "Cash: %.1f Cr" % state.credits
 	label_header_fuel.text = "Fuel: %.1f / %.1f LY" % [state.fuel_light_years, state.max_fuel_light_years]
 	var cur_tonnage := TradeManager.get_current_tonnage(state)
@@ -186,7 +203,12 @@ func refresh_header() -> void:
 
 func refresh_status_tab() -> void:
 	var cur := state.get_current_system()
-	var text := "[b]COMMANDER STATUS[/b]\n"
+	var text := ""
+	if not _dock_notice_text.is_empty():
+		text += "[b][color=#00FF58]%s[/color][/b]\n\n" % _dock_notice_text
+	if state.docked_at_hermit:
+		text += "[b][color=#FFB31A]DOCKED AT ROCK HERMIT OUTPOST (NO POLICE JURISDICTION)[/color][/b]\n\n"
+	text += "[b]COMMANDER STATUS[/b]\n"
 	text += "Commander Name: %s\n" % state.commander_name
 	text += "Current System: %s (Galaxy %d, Index %d)\n" % [cur.get("name", ""), state.current_galaxy, state.current_system_index]
 	text += "Economy: %s\n" % cur.get("economy", "")
@@ -213,7 +235,12 @@ func refresh_status_tab() -> void:
 	text += "Energy Bomb: %d carried\n" % int(state.equipment.get("energy_bomb", 0))
 	text += "Extra Energy Unit: %s\n" % ("Fitted" if state.equipment.get("energy_unit", false) else "None")
 	text += "Docking Computer: %s\n" % ("Fitted" if state.equipment.get("docking_computer", false) else "None")
-	text += "Galactic Hyperspace: %d fitted\n\n" % int(state.equipment.get("galactic_hyperdrive", 0))
+	text += "Galactic Hyperspace: %d fitted\n" % int(state.equipment.get("galactic_hyperdrive", 0))
+	text += "Cloaking Device: %s\n" % ("Fitted" if state.equipment.get("cloaking_device", false) else "None")
+	text += "E.C.M. Jammer: %s\n" % ("Fitted" if state.equipment.get("ecm_jammer", false) else "None")
+	if state.trumble_count > 0:
+		text += "[color=#FFB31A]Cabin Pests: %d Trumbles onboard (Skim sun to purge!)[/color]\n" % state.trumble_count
+	text += "\n"
 
 	text += "[b]CARGO HOLD INVENTORY[/b]\n"
 	var held_any: bool = false
@@ -229,20 +256,33 @@ func refresh_status_tab() -> void:
 	# Active & Available Missions
 	var active_m: Dictionary = MissionManager.get_active_mission(state)
 	if not active_m.is_empty():
-		text += "\n[b][color=#FFD030]ACTIVE NAVAL MISSION[/color][/b]\n"
-		text += "[color=#40D8FF]%s[/color]\n" % active_m.get("title", "")
+		var act_lbl: String = str(active_m.get("act_label", "ACTIVE NAVAL MISSION"))
+		var sender: String = str(active_m.get("sender_name", "Naval Command"))
+		text += "\n[b][color=#FFD030]%s[/color][/b]\n" % act_lbl
+		text += "[color=#40D8FF]%s[/color] (From: %s)\n" % [active_m.get("title", ""), sender]
 		text += "%s\n" % active_m.get("briefing_text", "")
 		text += "Target: %s | Reward: %.0f Cr\n" % [active_m.get("target_system_hint", ""), active_m.get("reward_credits", 0.0)]
 	else:
 		var avail_m: Dictionary = MissionManager.get_available_mission(state)
 		if not avail_m.is_empty():
-			text += "\n[b][color=#00FF58]INCOMING SPECIAL NAVAL DISPATCH[/color][/b]\n"
-			text += "[color=#40D8FF]%s[/color]\n" % avail_m.get("title", "")
+			var act_lbl: String = str(avail_m.get("act_label", "INCOMING SPECIAL NAVAL DISPATCH"))
+			var sender: String = str(avail_m.get("sender_name", "Naval Command"))
+			var hook: String = str(avail_m.get("narrative_hook", ""))
+			text += "\n[b][color=#00FF58]%s[/color][/b]\n" % act_lbl
+			if not hook.is_empty():
+				text += "[i]%s[/i]\n" % hook
+			text += "[color=#40D8FF]%s[/color] (From: %s)\n" % [avail_m.get("title", ""), sender]
 			text += "%s\n" % avail_m.get("briefing_text", "")
 			text += "Reward: %.0f Cr (Auto-accepted upon departure)\n" % avail_m.get("reward_credits", 0.0)
 			MissionManager.accept_mission(str(avail_m["id"]), state)
 
+	if not state.active_contract.is_empty():
+		text += "\n[b][color=#40D8FF]ACTIVE CONTRACT — %s[/color][/b]\n" % str(state.active_contract.get("faction", "GalCop"))
+		text += "%s\n" % str(state.active_contract.get("briefing_text", ""))
+		text += "Destination: %s | Reward: %.0f Cr\n" % [state.active_contract.get("target_system_name", ""), float(state.active_contract.get("reward_credits", 0.0))]
+
 	status_details.text = text
+	_refresh_status_action_bar()
 
 func refresh_market_tab() -> void:
 	if not market_table:
@@ -254,6 +294,7 @@ func refresh_market_tab() -> void:
 	var cur := state.get_current_system()
 	var econ: int = int(cur.get("economy_index", 0))
 	var market: Array[Dictionary] = MarketEngine.get_market_for_system(econ, market_rnd)
+	var hermit_comms: Array = GameData.get_docking_config().get("rock_hermit", {}).get("frontier_commodities", []) if state.docked_at_hermit else []
 
 	# Table Header Row
 	var header_row := HBoxContainer.new()
@@ -271,6 +312,8 @@ func refresh_market_tab() -> void:
 
 	for item in market:
 		var comm_id: String = str(item.get("id", ""))
+		if state.docked_at_hermit and not hermit_comms.is_empty() and comm_id not in hermit_comms:
+			continue
 		var name_str: String = str(item.get("name", ""))
 		var unit_str: String = str(item.get("unit", "t"))
 		var price: float = float(item.get("price", 0.0))
@@ -518,7 +561,10 @@ func _update_target_sidebars() -> void:
 	if short_target_info:
 		short_target_info.text = text
 	if long_target_info:
-		long_target_info.text = text
+		var long_txt: String = text
+		if long_chart != null and long_chart.planned_route.size() >= 2:
+			long_txt += "Route: %d jump(s)\n" % (long_chart.planned_route.size() - 1)
+		long_target_info.text = long_txt
 
 	if btn_short_jump:
 		btn_short_jump.disabled = not in_range
@@ -591,6 +637,13 @@ func refresh_system_data_tab() -> void:
 	if not soup_desc.is_empty():
 		text += "\n%s\n" % soup_desc
 
+	text += "\n[b][color=#40D8FF]GALACTIC NEWS NETWORK (GNN)[/color][/b]\n"
+	text += _generate_gnn_bulletin(sys) + "\n"
+
+	if _portrait_widget != null:
+		var p_role: String = "hermit" if state.docked_at_hermit else ("naval" if int(sys.get("government_index", 3)) >= 4 else "trader")
+		_portrait_widget.configure(int(sys.get("index", 7)) + state.current_galaxy * 31, p_role)
+
 	system_data_text.text = text
 
 func refresh_save_tab() -> void:
@@ -632,11 +685,98 @@ func on_load_slot_pressed(slot_id: String) -> void:
 		save_feedback.add_theme_color_override("font_color", Color(1.0, 0.3, 0.3))
 
 func _on_launch_pressed() -> void:
-	TradeManager.audit_contraband(state)
+	if not state.docked_at_hermit:
+		TradeManager.audit_contraband(state)
+	state.docked_at_hermit = false
 	var eb: Node = state.get_node_or_null("/root/EventBus")
 	if eb:
 		eb.player_launched.emit()
 	get_tree().change_scene_to_file("res://game/flight/flight_sandbox.tscn")
+
+
+func _setup_station_extras() -> void:
+	if status_panel != null and _status_action_bar == null:
+		_status_action_bar = HBoxContainer.new()
+		_status_action_bar.name = "StatusActionBar"
+		_status_action_bar.add_theme_constant_override("separation", 10)
+		_status_action_bar.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+		_status_action_bar.offset_top = -42.0
+		_status_action_bar.offset_left = 12.0
+		_status_action_bar.offset_right = -12.0
+		status_panel.add_child(_status_action_bar)
+
+	if data_panel != null and _portrait_widget == null:
+		_portrait_widget = PortraitRenderer.new()
+		_portrait_widget.name = "ContactPortrait"
+		_portrait_widget.custom_minimum_size = Vector2(76, 86)
+		_portrait_widget.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		_portrait_widget.offset_left = -96.0
+		_portrait_widget.offset_top = 12.0
+		_portrait_widget.offset_right = -16.0
+		_portrait_widget.offset_bottom = 98.0
+		data_panel.add_child(_portrait_widget)
+
+
+func _refresh_status_action_bar() -> void:
+	if _status_action_bar == null:
+		return
+	for ch in _status_action_bar.get_children():
+		ch.queue_free()
+
+	if state.active_contract.is_empty():
+		var contracts: Array[Dictionary] = MissionManager.generate_contracts_for_system(state)
+		for c in contracts:
+			var btn := Button.new()
+			btn.text = "Accept: %s -> %s (+%.0f Cr)" % [c.get("title", "Contract"), c.get("target_system_name", ""), float(c.get("reward_credits", 0.0))]
+			btn.pressed.connect(func():
+				MissionManager.accept_contract(c, state)
+				refresh_status_tab()
+			)
+			_status_action_bar.add_child(btn)
+
+	var t_cost: float = float(GameData.get_trumble_rules().get("offer_cost_credits", 30.0))
+	if state.trumble_count == 0 and state.credits >= t_cost:
+		var tr_btn := Button.new()
+		tr_btn.text = "Buy Cute Pet Trumble (%.0f Cr)" % t_cost
+		tr_btn.pressed.connect(func():
+			if state.credits >= t_cost:
+				state.credits -= t_cost
+				state.trumble_count = 1
+				var eb: Node = get_node_or_null("/root/EventBus")
+				if eb:
+					eb.credits_changed.emit(state.credits)
+					if eb.has_signal("trumbles_changed"):
+						eb.trumbles_changed.emit(state.trumble_count)
+				refresh_header()
+				refresh_status_tab()
+		)
+		_status_action_bar.add_child(tr_btn)
+
+
+func _generate_gnn_bulletin(sys: Dictionary) -> String:
+	var gnn: Dictionary = GameData.get_gnn_bulletins()
+	if gnn.is_empty():
+		return "No current galactic dispatches."
+	var sys_name: String = str(sys.get("name", "UNKNOWN")).to_upper()
+	var active_m: Dictionary = MissionManager.get_active_mission(state)
+	var hints: Dictionary = gnn.get("mission_hints", {})
+	if not active_m.is_empty() and hints.has(str(active_m.get("id", ""))):
+		return str(hints[str(active_m["id"])])
+	var completed: Array = state.equipment.get("completed_missions", [])
+	var comp_news: Dictionary = gnn.get("completed_mission_news", {})
+	if not completed.is_empty():
+		var latest_done: String = str(completed[completed.size() - 1])
+		if comp_news.has(latest_done):
+			return str(comp_news[latest_done])
+	var gov: int = int(sys.get("government_index", 3))
+	if gov <= 1:
+		var an_list: Array = gnn.get("anarchy_templates", [])
+		if not an_list.is_empty():
+			return str(an_list[int(sys.get("index", 0)) % an_list.size()]).replace("{SYSTEM}", sys_name)
+	var gen_list: Array = gnn.get("general_templates", [])
+	if not gen_list.is_empty():
+		return str(gen_list[(int(sys.get("index", 0)) + state.current_galaxy) % gen_list.size()]).replace("{SYSTEM}", sys_name).replace("{GALAXY}", "GALAXY %d" % state.current_galaxy)
+	return "All trade lanes nominal."
 
 func _on_hangar_pressed() -> void:
 	get_tree().change_scene_to_file("res://game/ships/ship_viewer.tscn")

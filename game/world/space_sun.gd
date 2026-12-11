@@ -15,11 +15,13 @@ const CORONA_SHADER_PATH := "res://game/shaders/sun_corona.gdshader"
 var active_spectral_class: String = "G_yellow"
 var star_seed: float = 7.0
 var wireframe_mode: bool = false
+var render_mode: int = UniverseStateNode.RenderMode.PBR
 var star_light_color: Color = Color("#FFF8E6")
 
 var _sun_mesh: MeshInstance3D
 var _corona_mesh: MeshInstance3D
 var _wireframe_mesh: MeshInstance3D
+var _hlr_occluder_mesh: MeshInstance3D
 var _surface_mat: ShaderMaterial
 var _corona_mat: ShaderMaterial
 
@@ -27,6 +29,8 @@ var _cfg: Dictionary = {}
 var _render_cfg: Dictionary = {}
 var _rot_speed: float = 0.015
 var _chime_cooldown: float = 0.0
+var supernova_mode: bool = false
+var _supernova_pulse_t: float = 0.0
 
 
 func _ready() -> void:
@@ -39,14 +43,17 @@ func _ready() -> void:
 
 	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
 	if ustate != null:
-		wireframe_mode = ustate.classic_wireframe_mode
+		render_mode = ustate.render_mode
+		wireframe_mode = (render_mode != UniverseStateNode.RenderMode.PBR)
 		configure_for_system(ustate.get_current_system())
 	else:
 		configure_for_system({})
 
 	var eb: Node = get_node_or_null("/root/EventBus")
-	if eb != null and eb.has_signal("wireframe_mode_toggled"):
-		if not eb.wireframe_mode_toggled.is_connected(_on_wireframe_mode_toggled):
+	if eb != null:
+		if eb.has_signal("render_mode_changed") and not eb.render_mode_changed.is_connected(_on_render_mode_changed):
+			eb.render_mode_changed.connect(_on_render_mode_changed)
+		elif eb.has_signal("wireframe_mode_toggled") and not eb.wireframe_mode_toggled.is_connected(_on_wireframe_mode_toggled):
 			eb.wireframe_mode_toggled.connect(_on_wireframe_mode_toggled)
 
 	_update_render_mode()
@@ -113,6 +120,43 @@ func _setup_visuals() -> void:
 	_wireframe_mesh.material_override = wf_mat
 	_wireframe_mesh.visible = false
 	add_child(_wireframe_mesh)
+
+	# 4. Hidden-Line Removal Black Sphere Occluder (exact same polyhedron tessellation, inset 1.5%)
+	_hlr_occluder_mesh = MeshInstance3D.new()
+	_hlr_occluder_mesh.name = "HlrOccluderMesh"
+	_hlr_occluder_mesh.mesh = _build_occluder_sphere(radius * 0.996, 16, 10)
+	var occ_mat := StandardMaterial3D.new()
+	occ_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	occ_mat.albedo_color = Color(0.0, 0.0, 0.0, 1.0)
+	occ_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_hlr_occluder_mesh.material_override = occ_mat
+	_hlr_occluder_mesh.visible = false
+	add_child(_hlr_occluder_mesh)
+
+
+func _build_occluder_sphere(r: float, lon_segs: int, lat_segs: int) -> ArrayMesh:
+	var verts := PackedVector3Array()
+	var indices := PackedInt32Array()
+	for lat_i in range(lat_segs + 1):
+		var theta: float = (float(lat_i) / float(lat_segs)) * PI
+		var y: float = cos(theta) * r
+		var ring_r: float = sin(theta) * r
+		for lon_i in range(lon_segs + 1):
+			var phi: float = (float(lon_i) / float(lon_segs)) * TAU
+			verts.append(Vector3(cos(phi) * ring_r, y, sin(phi) * ring_r))
+	var stride: int = lon_segs + 1
+	for lat_i in range(lat_segs):
+		for lon_i in range(lon_segs):
+			var a: int = lat_i * stride + lon_i
+			var b: int = a + stride
+			indices.append_array([a, a + 1, b, a + 1, b + 1, b])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
 
 
 func _build_wireframe_sphere(r: float, lon_segs: int, lat_segs: int) -> ArrayMesh:
@@ -194,18 +238,27 @@ func configure_for_system(sys_data: Dictionary) -> void:
 	_update_render_mode()
 
 
-func _on_wireframe_mode_toggled(enabled: bool) -> void:
-	wireframe_mode = enabled
+func _on_render_mode_changed(mode: int) -> void:
+	render_mode = clampi(mode, UniverseStateNode.RenderMode.PBR, UniverseStateNode.RenderMode.HIDDEN_LINE)
+	wireframe_mode = (render_mode != UniverseStateNode.RenderMode.PBR)
 	_update_render_mode()
 
 
+func _on_wireframe_mode_toggled(enabled: bool) -> void:
+	_on_render_mode_changed(UniverseStateNode.RenderMode.WIREFRAME if enabled else UniverseStateNode.RenderMode.PBR)
+
+
 func _update_render_mode() -> void:
+	var is_pbr: bool = (render_mode == UniverseStateNode.RenderMode.PBR)
+	var is_hlr: bool = (render_mode == UniverseStateNode.RenderMode.HIDDEN_LINE)
 	if _sun_mesh != null:
-		_sun_mesh.visible = not wireframe_mode
+		_sun_mesh.visible = is_pbr
 	if _corona_mesh != null:
-		_corona_mesh.visible = not wireframe_mode
+		_corona_mesh.visible = is_pbr
 	if _wireframe_mesh != null:
-		_wireframe_mesh.visible = wireframe_mode
+		_wireframe_mesh.visible = not is_pbr
+	if _hlr_occluder_mesh != null:
+		_hlr_occluder_mesh.visible = is_hlr
 
 
 func _process(delta: float) -> void:
@@ -213,6 +266,8 @@ func _process(delta: float) -> void:
 		_sun_mesh.rotate_y(_rot_speed * delta)
 	if _wireframe_mesh != null:
 		_wireframe_mesh.rotate_y(_rot_speed * delta)
+	if _hlr_occluder_mesh != null:
+		_hlr_occluder_mesh.rotate_y(_rot_speed * delta)
 
 	if player_target == null or not is_instance_valid(player_target):
 		return
@@ -236,11 +291,26 @@ func _process(delta: float) -> void:
 		var t: float = clampf(1.0 - (surf_dist - crit_dist) / (heat_start - crit_dist), 0.0, 1.0)
 		heat = lerpf(0.15, 1.0, t)
 
+	if supernova_mode:
+		_supernova_pulse_t += delta * 2.5
+		heat = maxf(heat, 0.55 + 0.15 * sin(_supernova_pulse_t))
+		if _surface_mat != null:
+			_surface_mat.set_shader_parameter("hdr_peak_energy", 3.5 + 1.2 * sin(_supernova_pulse_t))
+
 	if cockpit_hud != null and is_instance_valid(cockpit_hud):
 		cockpit_hud.cabin_temp = heat
 
 	# Fuel Scooping & Thermal Damage Logic
 	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	if ustate != null and ustate.trumble_count > 0:
+		var purge_th: float = float(GameData.get_trumble_rules().get("purge_cabin_temp_threshold", 0.85))
+		if heat >= purge_th:
+			ustate.trumble_count = 0
+			var eb_tr: Node = get_node_or_null("/root/EventBus")
+			if eb_tr and eb_tr.has_signal("trumbles_changed"):
+				eb_tr.trumbles_changed.emit(0)
+			if cockpit_hud != null:
+				cockpit_hud.show_alert_banner("CABIN THERMAL PURGE: TRUMBLES ERADICATED!", Color("#00FF58"), 3.0)
 	var has_scoops: bool = bool(ustate.equipment.get("fuel_scoops", false)) if ustate != null else false
 
 	if heat >= scoop_min and heat <= scoop_max:

@@ -16,5 +16,11 @@
     "alignment_kp": 2.5,
     "roll_kp": 4.0,
     "waypoint_offset_z": 450.0
+  },
+  "rock_hermit": {
+    "docking_radius_meters": 95.0,
+    "max_docking_speed": 28.0,
+    "allows_fugitives": true,
+    "frontier_commodities": ["minerals", "alloys", "gold", "platinum", "gem_stones", "narcotics", "firearms", "liquor_wines", "slaves"]
   }
 }

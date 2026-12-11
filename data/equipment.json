@@ -127,6 +127,26 @@
       "max_units": 4,
       "expanded_only": true,
       "description": "Heavy industrial laser designed to shatter asteroids into collectable fragments."
+    },
+    {
+      "id": "cloaking_device",
+      "name": "Cloaking Device",
+      "price_credits": 12000.0,
+      "price_type": "upgrade",
+      "tech_level": 12,
+      "max_units": 1,
+      "expanded_only": true,
+      "description": "Experimental stealth field rendering your ship invisible to enemy scanners and targeting while draining energy."
+    },
+    {
+      "id": "ecm_jammer",
+      "name": "E.C.M. Jammer",
+      "price_credits": 4500.0,
+      "price_type": "upgrade",
+      "tech_level": 10,
+      "max_units": 1,
+      "expanded_only": true,
+      "description": "Electronic counter-countermeasure that scrambles enemy E.C.M. systems, preventing them from detonating your missiles."
     }
   ]
 }

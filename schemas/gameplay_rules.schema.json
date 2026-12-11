@@ -50,6 +50,17 @@
         "bonus_cash_grant": { "type": "number", "minimum": 0.0 }
       },
       "additionalProperties": false
+    },
+    "trumbles": {
+      "type": "object",
+      "required": ["offer_cost_credits", "max_trumbles", "purge_cabin_temp_threshold", "food_consumed_per_jump"],
+      "properties": {
+        "offer_cost_credits": { "type": "number", "minimum": 0.0 },
+        "max_trumbles": { "type": "integer", "minimum": 1 },
+        "purge_cabin_temp_threshold": { "type": "number", "minimum": 0.1, "maximum": 1.0 },
+        "food_consumed_per_jump": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
     }
   }
 }

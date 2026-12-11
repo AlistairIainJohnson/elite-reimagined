@@ -19,12 +19,14 @@ var active_biome_id: String = "terrestrial_rich"
 var planet_seed: float = 7.0
 var has_rings: bool = false
 var wireframe_mode: bool = false
+var render_mode: int = UniverseStateNode.RenderMode.PBR
 
 var _planet_mesh: MeshInstance3D
 var _cloud_mesh: MeshInstance3D
 var _atmo_mesh: MeshInstance3D
 var _ring_mesh: MeshInstance3D
 var _wireframe_mesh: MeshInstance3D
+var _hlr_occluder_mesh: MeshInstance3D
 
 var _surface_mat: ShaderMaterial
 var _cloud_mat: ShaderMaterial
@@ -50,14 +52,17 @@ func _ready() -> void:
 
 	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
 	if ustate != null:
-		wireframe_mode = ustate.classic_wireframe_mode
+		render_mode = ustate.render_mode
+		wireframe_mode = (render_mode != UniverseStateNode.RenderMode.PBR)
 		configure_for_system(ustate.get_current_system())
 	else:
 		configure_for_system({})
 
 	var eb: Node = get_node_or_null("/root/EventBus")
-	if eb != null and eb.has_signal("wireframe_mode_toggled"):
-		if not eb.wireframe_mode_toggled.is_connected(_on_wireframe_mode_toggled):
+	if eb != null:
+		if eb.has_signal("render_mode_changed") and not eb.render_mode_changed.is_connected(_on_render_mode_changed):
+			eb.render_mode_changed.connect(_on_render_mode_changed)
+		elif eb.has_signal("wireframe_mode_toggled") and not eb.wireframe_mode_toggled.is_connected(_on_wireframe_mode_toggled):
 			eb.wireframe_mode_toggled.connect(_on_wireframe_mode_toggled)
 
 	_update_render_mode()
@@ -158,6 +163,43 @@ func _setup_visuals() -> void:
 	_wireframe_mesh.material_override = wf_mat
 	_wireframe_mesh.visible = false
 	add_child(_wireframe_mesh)
+
+	# 6. Hidden-Line Removal Black Sphere Occluder (exact same polyhedron tessellation, inset 1.5%)
+	_hlr_occluder_mesh = MeshInstance3D.new()
+	_hlr_occluder_mesh.name = "HlrOccluderMesh"
+	_hlr_occluder_mesh.mesh = _build_occluder_sphere(radius * 0.996, 18, 12)
+	var occ_mat := StandardMaterial3D.new()
+	occ_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	occ_mat.albedo_color = Color(0.0, 0.0, 0.0, 1.0)
+	occ_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_hlr_occluder_mesh.material_override = occ_mat
+	_hlr_occluder_mesh.visible = false
+	add_child(_hlr_occluder_mesh)
+
+
+func _build_occluder_sphere(r: float, lon_segs: int, lat_segs: int) -> ArrayMesh:
+	var verts := PackedVector3Array()
+	var indices := PackedInt32Array()
+	for lat_i in range(lat_segs + 1):
+		var theta: float = (float(lat_i) / float(lat_segs)) * PI
+		var y: float = cos(theta) * r
+		var ring_r: float = sin(theta) * r
+		for lon_i in range(lon_segs + 1):
+			var phi: float = (float(lon_i) / float(lon_segs)) * TAU
+			verts.append(Vector3(cos(phi) * ring_r, y, sin(phi) * ring_r))
+	var stride: int = lon_segs + 1
+	for lat_i in range(lat_segs):
+		for lon_i in range(lon_segs):
+			var a: int = lat_i * stride + lon_i
+			var b: int = a + stride
+			indices.append_array([a, a + 1, b, a + 1, b + 1, b])
+	var arrays := []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = verts
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
 
 
 func _build_ring_mesh(inner_r: float, outer_r: float, segments: int) -> ArrayMesh:
@@ -293,22 +335,31 @@ func configure_for_system(sys_data: Dictionary) -> void:
 	_update_render_mode()
 
 
-func _on_wireframe_mode_toggled(enabled: bool) -> void:
-	wireframe_mode = enabled
+func _on_render_mode_changed(mode: int) -> void:
+	render_mode = clampi(mode, UniverseStateNode.RenderMode.PBR, UniverseStateNode.RenderMode.HIDDEN_LINE)
+	wireframe_mode = (render_mode != UniverseStateNode.RenderMode.PBR)
 	_update_render_mode()
 
 
+func _on_wireframe_mode_toggled(enabled: bool) -> void:
+	_on_render_mode_changed(UniverseStateNode.RenderMode.WIREFRAME if enabled else UniverseStateNode.RenderMode.PBR)
+
+
 func _update_render_mode() -> void:
+	var is_pbr: bool = (render_mode == UniverseStateNode.RenderMode.PBR)
+	var is_hlr: bool = (render_mode == UniverseStateNode.RenderMode.HIDDEN_LINE)
 	if _planet_mesh != null:
-		_planet_mesh.visible = not wireframe_mode
+		_planet_mesh.visible = is_pbr
 	if _cloud_mesh != null:
-		_cloud_mesh.visible = not wireframe_mode
+		_cloud_mesh.visible = is_pbr
 	if _atmo_mesh != null:
-		_atmo_mesh.visible = not wireframe_mode
+		_atmo_mesh.visible = is_pbr
 	if _ring_mesh != null:
-		_ring_mesh.visible = has_rings and not wireframe_mode
+		_ring_mesh.visible = has_rings and is_pbr
 	if _wireframe_mesh != null:
-		_wireframe_mesh.visible = wireframe_mode
+		_wireframe_mesh.visible = not is_pbr
+	if _hlr_occluder_mesh != null:
+		_hlr_occluder_mesh.visible = is_hlr
 
 
 func _get_sun_direction() -> Vector3:
@@ -324,6 +375,8 @@ func _process(delta: float) -> void:
 		_planet_mesh.rotate_y(_surface_rot_speed * delta)
 	if _wireframe_mesh != null:
 		_wireframe_mesh.rotate_y(_surface_rot_speed * delta)
+	if _hlr_occluder_mesh != null:
+		_hlr_occluder_mesh.rotate_y(_surface_rot_speed * delta)
 	if _cloud_mesh != null:
 		_cloud_mesh.rotate_y(_cloud_rot_speed * delta)
 	_cloud_offset += (_cloud_rot_speed - _surface_rot_speed) * delta

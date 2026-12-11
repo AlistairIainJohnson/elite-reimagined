@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "GnnBulletinsConfig",
+  "type": "object",
+  "required": ["general_templates", "economy_templates", "anarchy_templates", "mission_hints"],
+  "properties": {
+    "general_templates": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "economy_templates": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "string" }
+      }
+    },
+    "anarchy_templates": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "mission_hints": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "completed_mission_news": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    }
+  },
+  "additionalProperties": false
+}

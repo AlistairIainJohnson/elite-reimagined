@@ -20,6 +20,8 @@ var _speed_violation_active: bool = false
 var _speed_compliance_timer: float = 0.0
 var _weapons_warning_count: int = 0
 var _banner_clear_timer: float = 0.0
+var _faction_scan_timer: float = 1.0
+var _docking_cycle_timer: float = 18.0
 
 
 func _ready() -> void:
@@ -281,20 +283,26 @@ func respawn_for_system(sys_data: Dictionary) -> void:
 
 	var trader_pool: Array = profile.get("trader_ships", ["transporter"])
 	if not trader_pool.is_empty():
-		var t_id: String = str(trader_pool[0])
+		var t_id: String = str(trader_pool[randi() % trader_pool.size()])
 		var hauler := AIShip.new()
 		hauler.name = "Trader_%s" % t_id.capitalize()
 		hauler.ship_id = t_id
+		var t_bp: ShipBlueprint = ShipCatalog.get_ship(t_id)
+		if t_bp != null:
+			hauler.hull_strength = float(t_bp.max_energy)
 		add_child(hauler)
 		hauler.setup_orbit(center, 780.0, 2.1, 0.04, "trader", Color("#FFD030"))
 		ai_ships.append(hauler)
 
 	var hunter_pool: Array = profile.get("hunter_ships", ["krait"])
 	if not hunter_pool.is_empty():
-		var h_id: String = str(hunter_pool[0])
+		var h_id: String = str(hunter_pool[randi() % hunter_pool.size()])
 		var hunter := AIShip.new()
 		hunter.name = "Hunter_%s" % h_id.capitalize()
 		hunter.ship_id = h_id
+		var h_bp: ShipBlueprint = ShipCatalog.get_ship(h_id)
+		if h_bp != null:
+			hunter.hull_strength = float(h_bp.max_energy)
 		add_child(hunter)
 		hunter.setup_orbit(center, 600.0, 4.3, -0.05, "hunter", Color("#FF9020"))
 		ai_ships.append(hunter)
@@ -303,7 +311,7 @@ func respawn_for_system(sys_data: Dictionary) -> void:
 	var pirate_pool: Array = profile.get("pirate_ships", ["sidewinder", "adder"])
 	if not pirate_pool.is_empty():
 		for p_i in range(pirate_count):
-			var p_id: String = str(pirate_pool[p_i % pirate_pool.size()])
+			var p_id: String = str(pirate_pool[randi() % pirate_pool.size()])
 			var pirate := AIShip.new()
 			pirate.name = "Pirate_%s_%d" % [p_id.capitalize(), p_i + 1]
 			pirate.ship_id = p_id
@@ -315,6 +323,50 @@ func respawn_for_system(sys_data: Dictionary) -> void:
 			if gov <= 1 and player != null and is_instance_valid(player):
 				pirate.engage_target(player)
 			ai_ships.append(pirate)
+
+	# Rare Cougar Stealth Encounter
+	var rare_cfg: Dictionary = GameData.get_tactical_combat_config().get("rare_encounters", {})
+	var cougar_chance: float = float(rare_cfg.get("cougar_spawn_chance", 0.08))
+	if randf() < cougar_chance:
+		var cougar := AIShip.new()
+		cougar.name = "Stealth_Cougar"
+		cougar.ship_id = "cougar"
+		var c_bp: ShipBlueprint = ShipCatalog.get_ship("cougar")
+		cougar.hull_strength = float(c_bp.max_energy) if c_bp != null else 160.0
+		add_child(cougar)
+		cougar.setup_orbit(center, 1150.0, randf_range(0.0, TAU), 0.05, "cougar", Color("#E040FF"))
+		ai_ships.append(cougar)
+
+
+func spawn_deep_space_ambush(center_pos: Vector3, target_player: Node3D, gov: int = 3) -> int:
+	var profile_key: String = "medium"
+	if gov >= 5:
+		profile_key = "safe"
+	elif gov <= 1:
+		profile_key = "dangerous"
+	var profiles: Dictionary = GameData.get_tactical_combat_config().get("traffic_profiles", {})
+	var profile: Dictionary = profiles.get(profile_key, {})
+	var pirate_pool: Array = profile.get("pirate_ships", ["sidewinder", "adder", "mamba", "gecko", "krait"])
+	if pirate_pool.is_empty():
+		return 0
+
+	var count: int = randi_range(1, 3) if gov > 1 else randi_range(2, 4)
+	for i in range(count):
+		var p_id: String = str(pirate_pool[randi() % pirate_pool.size()])
+		var pirate := AIShip.new()
+		pirate.name = "Ambush_%s_%d" % [p_id.capitalize(), i + 1]
+		pirate.ship_id = p_id
+		var bp: ShipBlueprint = ShipCatalog.get_ship(p_id)
+		pirate.hull_strength = float(bp.max_energy) if bp != null else 70.0
+		add_child(pirate)
+		var offset := Vector3(randf_range(-420.0, 420.0), randf_range(-160.0, 160.0), randf_range(-650.0, -350.0))
+		pirate.global_position = center_pos + offset
+		pirate.ship_role = "pirate"
+		pirate.scanner_color = Color("#FF4040")
+		if target_player != null and is_instance_valid(target_player):
+			pirate.engage_target(target_player)
+		ai_ships.append(pirate)
+	return count
 
 
 func _process(delta: float) -> void:
@@ -331,6 +383,16 @@ func _process(delta: float) -> void:
 
 	# Clean up any destroyed ships
 	ai_ships = ai_ships.filter(func(s): return s != null and is_instance_valid(s))
+
+	_faction_scan_timer -= delta
+	if _faction_scan_timer <= 0.0:
+		_faction_scan_timer = 1.2
+		_update_faction_combat()
+
+	_docking_cycle_timer -= delta
+	if _docking_cycle_timer <= 0.0:
+		_docking_cycle_timer = 22.0
+		_cycle_station_traffic()
 
 	var contacts: Array[Dictionary] = []
 
@@ -353,19 +415,21 @@ func _process(delta: float) -> void:
 				"type": "OUTPOST"
 			})
 
-	# AI Ship contacts
+	# AI Ship contacts (cloaked Cougars are hidden from scanner)
 	var has_hostiles: bool = false
 	for ship in ai_ships:
-		if ship != null and is_instance_valid(ship):
+		if ship != null and is_instance_valid(ship) and not ship.is_cloaked:
 			var s_name: String = ship.name.replace("_", " ").to_upper()
-			if ship.is_hostile:
+			if ship.is_inert:
+				s_name = "INERT THARGON"
+			elif ship.is_hostile:
 				s_name += " (HOSTILE)"
 				has_hostiles = true
 			contacts.append({
 				"pos": ship.global_position,
 				"color": ship.scanner_color,
 				"name": s_name,
-				"type": ship.ship_role.to_upper()
+				"type": "INERT" if ship.is_inert else ship.ship_role.to_upper()
 			})
 
 	# Asteroids on scanner (Slate grey)
@@ -403,3 +467,38 @@ func _process(delta: float) -> void:
 	cockpit_hud.is_in_safe_zone = (dist_to_st <= safe_r)
 
 	cockpit_hud.scanner_contacts = contacts
+
+
+func _update_faction_combat() -> void:
+	for ship in ai_ships:
+		if ship == null or not is_instance_valid(ship) or ship.is_hostile or ship.is_inert:
+			continue
+		if ship.ai_state != AIShip.AIState.ORBIT:
+			continue
+		if ship.ship_role in ["cop", "hunter"]:
+			for other in ai_ships:
+				if other != null and is_instance_valid(other) and not other.is_cloaked and other.ship_role == "pirate":
+					if ship.global_position.distance_to(other.global_position) <= 1400.0:
+						ship.engage_target(other)
+						break
+		elif ship.ship_role == "pirate":
+			for other in ai_ships:
+				if other != null and is_instance_valid(other) and other.ship_role == "trader":
+					if ship.global_position.distance_to(other.global_position) <= 1100.0:
+						ship.engage_target(other)
+						break
+
+
+func _cycle_station_traffic() -> void:
+	if station_node == null or not is_instance_valid(station_node):
+		return
+	for ship in ai_ships:
+		if ship != null and is_instance_valid(ship) and ship.ship_role == "trader" and not ship.is_hostile and ship.ai_state == AIShip.AIState.ORBIT:
+			ship.start_docking_at_station(station_node)
+			var replacement := AIShip.new()
+			replacement.name = "Trader_Shuttle"
+			replacement.ship_id = "shuttle"
+			add_child(replacement)
+			replacement.setup_launch_from_station(station_node, station_node.global_position, 760.0, "trader", Color("#FFD030"))
+			ai_ships.append(replacement)
+			break

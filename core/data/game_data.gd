@@ -22,6 +22,7 @@ static var _tactical_combat_config: Dictionary = {}
 static var _solar_system_config: Dictionary = {}
 static var _goat_soup_tokens: Dictionary = {}
 static var _keybindings: Dictionary = {}
+static var _gnn_bulletins: Dictionary = {}
 static var _initialized: bool = false
 
 static func ensure_loaded() -> void:
@@ -43,6 +44,7 @@ static func ensure_loaded() -> void:
 	_load_solar_system_config()
 	_load_goat_soup_tokens()
 	_load_keybindings()
+	_load_gnn_bulletins()
 
 static func _load_json_file(path: String) -> Variant:
 	if not FileAccess.file_exists(path):
@@ -231,6 +233,22 @@ static func get_keybindings() -> Dictionary:
 static func get_easy_mode_rules() -> Dictionary:
 	ensure_loaded()
 	return _gameplay_rules.get("easy_mode", {})
+
+
+static func get_trumble_rules() -> Dictionary:
+	ensure_loaded()
+	return _gameplay_rules.get("trumbles", {})
+
+
+static func _load_gnn_bulletins() -> void:
+	var data: Variant = _load_json_file("res://data/gnn_bulletins.json")
+	if data and data is Dictionary:
+		_gnn_bulletins = data
+
+
+static func get_gnn_bulletins() -> Dictionary:
+	ensure_loaded()
+	return _gnn_bulletins
 
 
 

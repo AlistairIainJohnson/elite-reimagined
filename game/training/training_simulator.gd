@@ -118,7 +118,4 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.physical_keycode == KEY_V or event.physical_keycode == KEY_O or (InputMap.has_action("toggle_wireframe") and event.is_action_pressed("toggle_wireframe")):
 			var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
 			if ustate != null:
-				ustate.classic_wireframe_mode = not ustate.classic_wireframe_mode
-				var eb: Node = get_node_or_null("/root/EventBus")
-				if eb != null and eb.has_signal("wireframe_mode_toggled"):
-					eb.wireframe_mode_toggled.emit(ustate.classic_wireframe_mode)
+				ustate.cycle_render_mode()

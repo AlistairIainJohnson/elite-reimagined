@@ -9,13 +9,23 @@ extends Node3D
 ## 3. Autonomous 3D flight trajectories (orbital station patrols, trade lane transits).
 ## 4. Combat interception, police safe-zone engagement, and weapon firing.
 
+enum AIState {
+	ORBIT,
+	COMBAT,
+	LAUNCHING,
+	APPROACHING_SLOT,
+	DOCKING,
+	INERT
+}
+
 @export var ship_id: String = "viper"
-@export var ship_role: String = "cop" # "cop", "trader", "hunter"
+@export var ship_role: String = "cop" # "cop", "trader", "hunter", "pirate", "cougar", "thargoid", "thargon"
 @export var cruise_speed: float = 32.0
 @export var scanner_color: Color = Color("#00FF58")
 @export var hull_strength: float = 80.0
 
 var visual: ShipVisual
+var ai_state: AIState = AIState.ORBIT
 var orbit_center: Vector3 = Vector3(0, 40, -950)
 var orbit_radius: float = 550.0
 var orbit_angle: float = 0.0
@@ -37,6 +47,19 @@ var has_ecm: bool = false
 var has_ejected_pod: bool = false
 var max_hull_strength: float = 80.0
 
+# Cloaking & Special Port Behaviors
+var has_cloaking_device: bool = false
+var is_cloaked: bool = false
+var _cloak_timer: float = 0.0
+var _decloak_lock_timer: float = 0.0
+
+# Inert Thargon & Station Launch/Docking
+var is_inert: bool = false
+var parent_mothership: Node3D = null
+var _station_ref: Node3D = null
+var _launch_timer: float = 0.0
+var _last_attacker_is_player: bool = true
+
 
 func _ready() -> void:
 	add_to_group("targetable_ships")
@@ -51,8 +74,41 @@ func _setup_visual() -> void:
 	visual.load_ship(ship_id)
 	var bp: ShipBlueprint = ShipCatalog.get_ship(ship_id)
 	if bp != null:
-		missiles_remaining = mini(bp.missiles, 2) if ship_role in ["pirate", "hunter", "cop", "constrictor", "thargoid"] else 0
-	has_ecm = ship_id in ["viper", "python", "python_p", "anaconda", "fer_de_lance", "constrictor", "thargoid"]
+		missiles_remaining = mini(bp.missiles, 2) if ship_role in ["pirate", "hunter", "cop", "constrictor", "thargoid", "cougar"] else 0
+	has_ecm = ship_id in ["viper", "python", "python_p", "anaconda", "fer_de_lance", "constrictor", "thargoid", "cougar"]
+	has_cloaking_device = (ship_id == "cougar")
+	if has_cloaking_device:
+		var rare_cfg: Dictionary = GameData.get_tactical_combat_config().get("rare_encounters", {})
+		_cloak_timer = float(rare_cfg.get("cloak_toggle_interval_sec", 6.0))
+		set_cloaked(true)
+
+
+func set_cloaked(cloaked: bool) -> void:
+	is_cloaked = cloaked
+	if visual != null and is_instance_valid(visual):
+		visual.visible = not is_cloaked
+
+
+func setup_launch_from_station(station: Node3D, center: Vector3, radius: float, role: String, col: Color) -> void:
+	_station_ref = station
+	orbit_center = center
+	orbit_radius = radius
+	orbit_angle = randf_range(0.0, TAU)
+	orbit_speed = 0.06 if role == "cop" else 0.04
+	ship_role = role
+	scanner_color = col
+	ai_state = AIState.LAUNCHING
+	_launch_timer = 4.0
+	if station != null and is_instance_valid(station):
+		global_position = station.global_position + station.global_transform.basis.z * 35.0
+		transform.basis = Basis.looking_at(station.global_transform.basis.z, Vector3.UP).orthonormalized()
+
+
+func start_docking_at_station(station: Node3D) -> void:
+	if station == null or not is_instance_valid(station) or is_hostile or is_inert:
+		return
+	_station_ref = station
+	ai_state = AIState.APPROACHING_SLOT
 
 
 func setup_orbit(center: Vector3, radius: float, start_angle: float, speed_rad: float, role: String, col: Color) -> void:
@@ -66,7 +122,10 @@ func setup_orbit(center: Vector3, radius: float, start_angle: float, speed_rad: 
 
 
 func engage_target(target: Node3D) -> void:
+	if is_inert:
+		return
 	is_hostile = true
+	ai_state = AIState.COMBAT
 	target_node = target
 	pursuit_duration = 0.0
 	is_breaking_off = false
@@ -75,6 +134,7 @@ func engage_target(target: Node3D) -> void:
 
 func disengage_target() -> void:
 	is_hostile = false
+	ai_state = AIState.ORBIT
 	target_node = null
 	is_breaking_off = false
 	pursuit_duration = 0.0
@@ -82,12 +142,79 @@ func disengage_target() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if is_hostile and target_node != null and is_instance_valid(target_node):
+	# Check orphaned Thargon mothership -> inert transition
+	if ship_id == "thargon" and not is_inert and parent_mothership != null:
+		if not is_instance_valid(parent_mothership):
+			become_inert()
+			return
+
+	if is_inert or ai_state == AIState.INERT:
+		global_position += -transform.basis.z * (4.0 * delta)
+		rotate_y(0.35 * delta)
+		return
+
+	# Periodic Cougar cloaking cycle
+	if has_cloaking_device:
+		if _decloak_lock_timer > 0.0:
+			_decloak_lock_timer -= delta
+		else:
+			_cloak_timer -= delta
+			if _cloak_timer <= 0.0:
+				var rare_cfg: Dictionary = GameData.get_tactical_combat_config().get("rare_encounters", {})
+				_cloak_timer = float(rare_cfg.get("cloak_toggle_interval_sec", 6.0))
+				set_cloaked(not is_cloaked)
+
+	if ai_state == AIState.LAUNCHING:
+		_process_station_launch(delta)
+	elif ai_state == AIState.APPROACHING_SLOT or ai_state == AIState.DOCKING:
+		_process_station_docking(delta)
+	elif is_hostile and target_node != null and is_instance_valid(target_node):
+		# Player cloaking breaks AI lock
+		if target_node is PlayerShip and bool(target_node.get("is_cloaked")):
+			disengage_target()
+			return
 		_process_combat_intercept(delta)
 	else:
 		_time_elapsed += delta
 		orbit_angle += orbit_speed * delta
 		_update_position(delta)
+
+
+func become_inert() -> void:
+	is_inert = true
+	is_hostile = false
+	ai_state = AIState.INERT
+	target_node = null
+	scanner_color = Color("#FFD030")
+	add_to_group("inert_thargons")
+
+
+func _process_station_launch(delta: float) -> void:
+	_launch_timer -= delta
+	global_position += -transform.basis.z * (cruise_speed * 0.9 * delta)
+	if _launch_timer <= 0.0:
+		ai_state = AIState.ORBIT
+
+
+func _process_station_docking(delta: float) -> void:
+	if _station_ref == null or not is_instance_valid(_station_ref):
+		ai_state = AIState.ORBIT
+		return
+	var slot_entry: Vector3 = _station_ref.global_position + _station_ref.global_transform.basis.z * 260.0
+	var dest: Vector3 = slot_entry if ai_state == AIState.APPROACHING_SLOT else _station_ref.global_position
+	var to_dest: Vector3 = dest - global_position
+	var dist: float = to_dest.length()
+	if dist < 24.0:
+		if ai_state == AIState.APPROACHING_SLOT:
+			ai_state = AIState.DOCKING
+			return
+		else:
+			queue_free()
+			return
+	var dir: Vector3 = to_dest.normalized()
+	var up_vec: Vector3 = Vector3.UP if absf(dir.dot(Vector3.UP)) < 0.96 else Vector3.RIGHT
+	transform.basis = Basis.looking_at(dir, up_vec).orthonormalized()
+	global_position += dir * (22.0 * delta)
 
 
 func _process_combat_intercept(delta: float) -> void:
@@ -169,8 +296,11 @@ func fire_ai_missile() -> GuidedMissile:
 
 
 func try_ecm_countermeasure(missile: GuidedMissile, force_trigger: bool = false) -> bool:
-	if not has_ecm or missile == null or not is_instance_valid(missile):
+	if not has_ecm or is_inert or missile == null or not is_instance_valid(missile):
 		return false
+	if missile.shooter != null and is_instance_valid(missile.shooter) and missile.shooter.has_method("is_ecm_jammer_active"):
+		if bool(missile.shooter.call("is_ecm_jammer_active")):
+			return false
 	var ai_cfg: Dictionary = GameData.get_tactical_combat_config().get("ai_tactics", {})
 	var chance: float = float(ai_cfg.get("ai_ecm_chance", 0.45))
 	if not force_trigger and randf() >= chance:
@@ -202,6 +332,9 @@ func eject_escape_pod() -> SpaceCargo:
 
 
 func _fire_laser_bolt() -> void:
+	if has_cloaking_device and is_cloaked:
+		set_cloaked(false)
+		_decloak_lock_timer = 1.8
 	var world_parent: Node = get_parent()
 	if world_parent == null:
 		world_parent = self
@@ -218,7 +351,11 @@ func _fire_laser_bolt() -> void:
 		md.play_sfx("laser_pulse")
 
 
-func take_damage(amount: float, _from_dir: Vector3 = Vector3.ZERO) -> void:
+func take_damage(amount: float, _from_dir: Vector3 = Vector3.ZERO, attacker: Node = null) -> void:
+	_last_attacker_is_player = (attacker == null or attacker is PlayerShip)
+	if has_cloaking_device and is_cloaked:
+		set_cloaked(false)
+		_decloak_lock_timer = 2.0
 	hull_strength -= amount
 	if hull_strength <= 0.0:
 		_explode()
@@ -241,9 +378,16 @@ func _explode() -> void:
 	var actual_bounty: float = float(bp.bounty) / 10.0 if bp != null else 0.0
 
 	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
-	if ustate != null:
+	if ustate != null and _last_attacker_is_player:
 		var kill_info: Dictionary = ustate.record_kill(ship_id, ship_role, actual_bounty)
 		actual_bounty = float(kill_info.get("bounty", actual_bounty))
+		if ship_id == "cougar" and not bool(ustate.equipment.get("cloaking_device", false)):
+			ustate.equipment["cloaking_device"] = true
+			var eb_salvage: Node = get_node_or_null("/root/EventBus")
+			if eb_salvage and eb_salvage.has_signal("equipment_bought"):
+				eb_salvage.equipment_bought.emit("cloaking_device")
+	elif not _last_attacker_is_player:
+		actual_bounty = 0.0
 
 	var eb: Node = get_node_or_null("/root/EventBus")
 	if eb and eb.has_signal("ship_destroyed"):

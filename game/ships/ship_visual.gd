@@ -15,12 +15,32 @@ signal ship_loaded(ship_id: String)
 		if is_inside_tree() and not ship_id.is_empty():
 			_internal_load_ship()
 
+var _syncing_mode: bool = false
+
 @export var wireframe_mode: bool = false:
 	set(val):
 		if wireframe_mode == val:
 			return
 		wireframe_mode = val
+		if not _syncing_mode:
+			_syncing_mode = true
+			render_mode = UniverseStateNode.RenderMode.WIREFRAME if val else UniverseStateNode.RenderMode.PBR
+			_syncing_mode = false
 		_update_render_mode()
+
+var render_mode: int = UniverseStateNode.RenderMode.PBR:
+	set(val):
+		var clamped: int = clampi(val, UniverseStateNode.RenderMode.PBR, UniverseStateNode.RenderMode.HIDDEN_LINE)
+		if render_mode == clamped:
+			return
+		render_mode = clamped
+		if not _syncing_mode:
+			_syncing_mode = true
+			wireframe_mode = (render_mode != UniverseStateNode.RenderMode.PBR)
+			_syncing_mode = false
+		_update_render_mode()
+
+static var _hlr_occluder_mat: StandardMaterial3D = null
 
 var blueprint: ShipBlueprint = null
 var model_root: Node3D = null
@@ -37,10 +57,12 @@ func _ready() -> void:
 	add_to_group("ship_visuals")
 	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
 	if ustate != null:
-		wireframe_mode = ustate.classic_wireframe_mode
+		render_mode = ustate.render_mode
 	var eb: Node = get_node_or_null("/root/EventBus")
-	if eb != null and eb.has_signal("wireframe_mode_toggled"):
-		if not eb.wireframe_mode_toggled.is_connected(set_wireframe_mode):
+	if eb != null:
+		if eb.has_signal("render_mode_changed") and not eb.render_mode_changed.is_connected(set_render_mode):
+			eb.render_mode_changed.connect(set_render_mode)
+		if eb.has_signal("wireframe_mode_toggled") and not eb.wireframe_mode_toggled.is_connected(set_wireframe_mode):
 			eb.wireframe_mode_toggled.connect(set_wireframe_mode)
 	if not ship_id.is_empty() and model_root == null:
 		_internal_load_ship()
@@ -134,21 +156,39 @@ func _discover_nodes(node: Node) -> void:
 			_discover_nodes(child)
 
 
+static func _get_hlr_occluder_material() -> StandardMaterial3D:
+	if _hlr_occluder_mat == null:
+		_hlr_occluder_mat = StandardMaterial3D.new()
+		_hlr_occluder_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_hlr_occluder_mat.albedo_color = Color(0.0, 0.0, 0.0, 1.0)
+		_hlr_occluder_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_hlr_occluder_mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS
+	return _hlr_occluder_mat
+
+
 func set_wireframe_mode(enabled: bool) -> void:
-	wireframe_mode = enabled
+	set_render_mode(UniverseStateNode.RenderMode.WIREFRAME if enabled else UniverseStateNode.RenderMode.PBR)
+
+
+func set_render_mode(mode: int) -> void:
+	render_mode = clampi(mode, UniverseStateNode.RenderMode.PBR, UniverseStateNode.RenderMode.HIDDEN_LINE)
 
 
 func _update_render_mode() -> void:
+	var is_pbr: bool = (render_mode == UniverseStateNode.RenderMode.PBR)
+	var is_hlr: bool = (render_mode == UniverseStateNode.RenderMode.HIDDEN_LINE)
 	if hull_node != null:
-		hull_node.visible = not wireframe_mode
+		hull_node.visible = is_pbr or is_hlr
+		hull_node.material_override = _get_hlr_occluder_material() if is_hlr else null
+		hull_node.scale = Vector3.ONE * 0.985 if is_hlr else Vector3.ONE
 	if wireframe_node != null:
-		wireframe_node.visible = wireframe_mode
+		wireframe_node.visible = not is_pbr
 	if engine_glow_node != null:
-		engine_glow_node.visible = not wireframe_mode
+		engine_glow_node.visible = is_pbr
 	if model_root != null:
 		var attachments := model_root.get_node_or_null(EquipmentVisualAttacher.ATTACHMENT_ROOT_NAME) as Node3D
 		if attachments != null:
-			attachments.visible = not wireframe_mode
+			attachments.visible = is_pbr
 
 
 func set_engine_glow(intensity: float) -> void:

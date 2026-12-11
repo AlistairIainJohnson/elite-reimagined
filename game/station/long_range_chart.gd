@@ -10,12 +10,25 @@ var current_system: Dictionary = {}
 var target_system: Dictionary = {}
 var all_systems: Array = []
 var search_filter: String = ""
+var planned_route: Array[int] = []
+var max_jump_range_ly: float = 7.0
 
 func setup(current: Dictionary, target: Dictionary, systems: Array) -> void:
 	current_system = current
 	target_system = target
 	all_systems = systems
+	_recompute_route()
 	queue_redraw()
+
+
+func _recompute_route() -> void:
+	planned_route.clear()
+	if current_system.is_empty() or target_system.is_empty() or all_systems.is_empty():
+		return
+	var from_idx: int = int(current_system.get("index", -1))
+	var to_idx: int = int(target_system.get("index", -1))
+	if from_idx >= 0 and to_idx >= 0 and from_idx != to_idx:
+		planned_route = GalaxyGenerator.find_hyperspace_route(all_systems, from_idx, to_idx, max_jump_range_ly)
 
 func set_search_filter(filter_text: String) -> void:
 	search_filter = filter_text.strip_edges().to_lower()
@@ -26,6 +39,7 @@ func _gui_input(event: InputEvent) -> void:
 		var nearest: Dictionary = find_nearest_system_to_screen(event.position)
 		if not nearest.is_empty():
 			target_system = nearest
+			_recompute_route()
 			system_selected.emit(nearest)
 			queue_redraw()
 
@@ -82,6 +96,19 @@ func _draw() -> void:
 
 	var cur_name: String = str(current_system.get("name", ""))
 	var tgt_name: String = str(target_system.get("name", ""))
+
+	# 1b. Draw Multi-Hop Route Planner Path
+	if planned_route.size() >= 2:
+		for r_i in range(planned_route.size() - 1):
+			var s_a: Dictionary = all_systems[planned_route[r_i]]
+			var s_b: Dictionary = all_systems[planned_route[r_i + 1]]
+			var ca: Vector2i = s_a.get("coordinates", Vector2i.ZERO)
+			var cb: Vector2i = s_b.get("coordinates", Vector2i.ZERO)
+			var pa := Vector2(rect.position.x + (float(ca.x) / 256.0) * rect.size.x, rect.position.y + ((float(ca.y) * 0.5) / 128.0) * rect.size.y)
+			var pb := Vector2(rect.position.x + (float(cb.x) / 256.0) * rect.size.x, rect.position.y + ((float(cb.y) * 0.5) / 128.0) * rect.size.y)
+			draw_line(pa, pb, Color(0.25, 0.85, 1.0, 0.75), 1.5)
+			if r_i > 0:
+				draw_circle(pa, 3.0, Color(0.25, 0.85, 1.0, 0.9))
 
 	# 2. Draw 256 Systems
 	for sys in all_systems:

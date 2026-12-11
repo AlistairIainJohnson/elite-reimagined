@@ -183,6 +183,17 @@
         },
         "additionalProperties": false
       }
+    },
+    "rare_encounters": {
+      "type": "object",
+      "required": ["cougar_spawn_chance", "cloak_toggle_interval_sec", "deep_space_ambush_chance", "inert_thargon_commodity"],
+      "properties": {
+        "cougar_spawn_chance": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "cloak_toggle_interval_sec": { "type": "number", "minimum": 1.0 },
+        "deep_space_ambush_chance": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "inert_thargon_commodity": { "type": "string" }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false

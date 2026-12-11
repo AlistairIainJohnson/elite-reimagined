@@ -469,6 +469,23 @@ graph TD
 - **Verification**:
   - Full `./scripts/verify.sh` passed 100%: 93/93 GUT tests (887 asserts, 0 failures).
 
+### 5.17 Expanded Port Parity & Hidden-Line Removal (Phase 8)
+- **3-Mode Render Cycling (`[V]` Key)**:
+  - Upgraded `UniverseState` (`RenderMode` enum: `PBR`, `WIREFRAME`, `HIDDEN_LINE`) and `EventBus.render_mode_changed` + `SaveManager` persistence.
+  - `ShipVisual` renders an opaque unshaded black occluder hull (`scale = 0.994`, WebGL2-safe without `instance uniform`) behind `wireframe_node` in `HIDDEN_LINE`, synced across `SpacePlanet`, `SpaceSun`, `GuidedMissile`, `TitleShell`, `ShipViewer`, `TrainingSimulator`, `FlightSandbox`, and `SettingsMenu`.
+- **Full NPC Traffic Pool, Faction Combat & Slot Lifecycle (`TrafficManager`, `AIShip`)**:
+  - Expanded `traffic_profiles` in `data/tactical_combat_config.json` across all ship classes (including `worm`, `cobra_mk_1`, `cobra_mk_3`, `asp_mk_2`, `moray`, `fer_de_lance`) plus rare stealth `cougar` encounters (decloaks on fire/hit, drops `cloaking_device` salvage) and deep-space `[J]` pirate ambushes.
+  - Implemented AI-vs-AI faction combat (Police/Hunters vs Pirates, Pirates vs Traders), NPC station slot launching/docking, and inert Thargon scooping (`alien_items`) when a Thargoid mothership is destroyed.
+- **Dockable Rock Hermits (`StationDockingController`, `StationUINode`, `CockpitHUD`)**:
+  - Added `HRM` compass target, Fugitive-friendly proximity/speed docking envelope (`data/station_docking_config.json`), and Rock Hermit Outpost market mode.
+- **Later-Port Equipment, Missions, Trumbles & QoL**:
+  - Added `cloaking_device` (`[L]`) and `ecm_jammer` (`[Z]`) in `data/equipment.json`, `data/keybindings.json`, `PlayerShip`, and `CockpitHUD`.
+  - Added `mission_3_supernova` (solar pulsing, heat escalation, safe-neighbor evacuation) and repeatable Courier/VIP contracts in `data/missions.json` and `MissionManager`.
+  - Added Trumbles (`data/gameplay_rules.json`), jump reproduction/food consumption, dashboard sprites, and sun-skimming thermal purge (`CT >= 0.85`).
+  - Added `GalaxyGenerator.find_hyperspace_route()` multi-hop route rendering in `LongRangeChart`, `data/gnn_bulletins.json` GNN dispatches, `PortraitRenderer`, and New Career Commander Name input in `TitleShell`.
+- **Verification**:
+  - Full `./scripts/verify.sh --visual` passed cleanly across all tiers: Tier 1 static checks, Tier 1b schema/GLB validation, Tier 2 GUT suite (**97/97 tests, 928 asserts, 0 failures**), and Tier 3 Metal Forward+ visual captures.
+
 
 
 

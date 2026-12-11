@@ -19,6 +19,7 @@ extends Node3D
 @onready var btn_credits: Button = $Canvas/MenuPanel/VBox/BtnCredits
 @onready var btn_quit: Button = $Canvas/MenuPanel/VBox/BtnQuit
 @onready var btn_close_credits: Button = $Canvas/CreditsModal/VBox/BtnCloseCredits
+var _cmdr_name_input: LineEdit = null
 
 
 func _ready() -> void:
@@ -72,6 +73,14 @@ func _process(delta: float) -> void:
 func _setup_button_signals() -> void:
 	if btn_new_game:
 		btn_new_game.pressed.connect(_on_new_game_pressed)
+		var parent_box := btn_new_game.get_parent()
+		if parent_box != null and _cmdr_name_input == null:
+			_cmdr_name_input = LineEdit.new()
+			_cmdr_name_input.name = "CommanderNameInput"
+			_cmdr_name_input.placeholder_text = "Commander Name (Default: Jameson)"
+			_cmdr_name_input.max_length = 20
+			parent_box.add_child(_cmdr_name_input)
+			parent_box.move_child(_cmdr_name_input, btn_new_game.get_index())
 	if btn_continue:
 		btn_continue.pressed.connect(_on_continue_pressed)
 	if btn_training:
@@ -130,6 +139,8 @@ func _on_new_game_pressed() -> void:
 	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
 	if ustate != null:
 		ustate.reset_to_default_commander()
+		if _cmdr_name_input != null and not _cmdr_name_input.text.strip_edges().is_empty():
+			ustate.commander_name = _cmdr_name_input.text.strip_edges()
 		ustate.is_launching_from_station = true
 	get_tree().change_scene_to_file("res://game/station/station_ui.tscn")
 
@@ -166,10 +177,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_V, KEY_O:
 				var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
 				if ustate != null:
-					ustate.classic_wireframe_mode = not ustate.classic_wireframe_mode
-					var eb: Node = get_node_or_null("/root/EventBus")
-					if eb != null and eb.has_signal("wireframe_mode_toggled"):
-						eb.wireframe_mode_toggled.emit(ustate.classic_wireframe_mode)
+					ustate.cycle_render_mode()
 			KEY_ESCAPE:
 				if settings_menu != null and settings_menu.visible:
 					settings_menu.hide_menu()

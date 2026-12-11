@@ -420,12 +420,17 @@ func _spawn_celestial_bodies() -> void:
 			{"name": "SYSTEM SUN", "pos": sun.global_position, "id": "sun", "tag": "SUN"},
 			{"name": "WITCHSPACE BUOY", "pos": nav_buoy.global_position if nav_buoy else Vector3(380, 110, -650), "id": "buoy", "tag": "BUY"}
 		]
+		var hermits := get_tree().get_nodes_in_group("rock_hermits")
+		if not hermits.is_empty() and hermits[0] is Node3D:
+			cockpit_hud.compass_targets.append({"name": "ROCK HERMIT", "pos": (hermits[0] as Node3D).global_position, "id": "hermit", "tag": "HRM"})
 
 
 func _sync_sun_lighting(sys_data: Dictionary) -> void:
 	if sun == null or not is_instance_valid(sun):
 		return
 	sun.configure_for_system(sys_data)
+	var ustate_sn: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	sun.supernova_mode = (ustate_sn != null and ustate_sn.supernova_active_system == ustate_sn.current_system_index)
 	var sun_light := get_node_or_null("SunLight") as DirectionalLight3D
 	if sun_light != null:
 		sun_light.light_color = sun.star_light_color
@@ -706,6 +711,16 @@ func trigger_in_system_jump() -> Dictionary:
 	var md_j: Node = get_node_or_null("/root/MusicDirector")
 	if md_j and md_j.has_method("play_sfx"):
 		md_j.play_sfx("docking_chime")
+
+	# Rare deep-space pirate ambush upon in-system jump
+	var rare_cfg: Dictionary = GameData.get_tactical_combat_config().get("rare_encounters", {})
+	var ambush_chance: float = float(rare_cfg.get("deep_space_ambush_chance", 0.45))
+	if traffic_manager != null and randf() < ambush_chance:
+		var ustate_j: UniverseStateNode = get_node_or_null("/root/UniverseState")
+		var gov: int = int(ustate_j.get_current_system().get("government_index", 3)) if ustate_j != null else 3
+		var spawned: int = traffic_manager.spawn_deep_space_ambush(player.global_position, player, gov)
+		if spawned > 0 and cockpit_hud != null:
+			cockpit_hud.show_alert_banner("MASS-LOCK ALERT: %d PIRATE VESSELS DETECTED!" % spawned, Color("#FF4040"), 3.0)
 	return {"ok": true, "blocker": ""}
 
 
@@ -755,21 +770,19 @@ func _toggle_wireframe_mode() -> void:
 	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
 	if ustate == null:
 		return
-	ustate.classic_wireframe_mode = not ustate.classic_wireframe_mode
-	var eb: Node = get_node_or_null("/root/EventBus")
-	if eb != null and eb.has_signal("wireframe_mode_toggled"):
-		eb.wireframe_mode_toggled.emit(ustate.classic_wireframe_mode)
+	var new_mode: int = ustate.cycle_render_mode()
 
 	var md: Node = get_node_or_null("/root/MusicDirector")
 	if md and md.has_method("play_sfx"):
 		md.play_sfx("docking_chime")
 
 	if cockpit_hud != null:
-		if ustate.classic_wireframe_mode:
-			cockpit_hud.docking_banner = "RENDER MODE: RETRO 1984 WIREFRAME"
+		cockpit_hud.docking_banner = "RENDER MODE: " + ustate.get_render_mode_label()
+		if new_mode == UniverseStateNode.RenderMode.WIREFRAME:
 			cockpit_hud.docking_banner_color = Color("#00FF66")
+		elif new_mode == UniverseStateNode.RenderMode.HIDDEN_LINE:
+			cockpit_hud.docking_banner_color = Color("#FFD030")
 		else:
-			cockpit_hud.docking_banner = "RENDER MODE: MODERN FACETED PBR"
 			cockpit_hud.docking_banner_color = Color("#40D8FF")
 		_wireframe_banner_timer = 2.5
 
@@ -941,7 +954,10 @@ func _process(delta: float) -> void:
 					ustate.fuel_light_years = maxf(0.0, ustate.fuel_light_years - hyperspace_dist)
 					ustate.current_system_index = ustate.target_system_index
 					ustate.decay_legal_status()
+					MissionManager.advance_trumbles_on_jump(ustate)
 					var dest_sys: Dictionary = ustate.get_current_system()
+					if sun != null:
+						sun.supernova_mode = (ustate.supernova_active_system == ustate.current_system_index)
 					var dest_st_lbl: String = _configure_station_for_system(dest_sys)
 					if docking_controller != null:
 						docking_controller.set_station_hostile(false)
@@ -1051,6 +1067,7 @@ func _trigger_witchspace_ambush() -> void:
 			drone.hull_strength = 35.0
 			drone.cruise_speed = 52.0
 			drone.scanner_color = Color("#FF8020")
+			drone.parent_mothership = mother
 			add_child(drone)
 			var d_angle: float = float(d) * (TAU / float(drones_per_mother))
 			drone.global_position = m_pos + Vector3(cos(d_angle) * 45.0, randf_range(-15.0, 15.0), sin(d_angle) * 45.0)

@@ -153,6 +153,14 @@ equip_ship={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"keycode":0,"physical_keycode":48,"unicode":48), Object(InputEventKey,"keycode":0,"physical_keycode":4194341,"unicode":0)]
 }
+toggle_cloak={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":76,"unicode":108)]
+}
+toggle_ecm_jammer={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"keycode":0,"physical_keycode":90,"unicode":122)]
+}
 
 [physics]
 

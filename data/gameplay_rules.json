@@ -22,7 +22,9 @@
       "energy_bomb": 0,
       "energy_unit": false,
       "docking_computer": false,
-      "galactic_hyperdrive": 0
+      "galactic_hyperdrive": 0,
+      "cloaking_device": false,
+      "ecm_jammer": false
     }
   },
   "flight_physics": {
@@ -68,5 +70,11 @@
     "station_speed_limit_multiplier": 2.0,
     "docking_speed_multiplier": 2.0,
     "bonus_cash_grant": 100000.0
+  },
+  "trumbles": {
+    "offer_cost_credits": 30.0,
+    "max_trumbles": 24,
+    "purge_cabin_temp_threshold": 0.85,
+    "food_consumed_per_jump": 1
   }
 }

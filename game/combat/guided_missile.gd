@@ -26,20 +26,27 @@ func _ready() -> void:
 	current_speed = initial_speed
 	_setup_visuals()
 	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
-	wireframe_mode = ustate.classic_wireframe_mode if ustate != null else false
+	var initial_mode: int = ustate.render_mode if ustate != null else UniverseStateNode.RenderMode.PBR
+	wireframe_mode = (initial_mode != UniverseStateNode.RenderMode.PBR)
 	var eb: Node = get_node_or_null("/root/EventBus")
-	if eb != null and eb.has_signal("wireframe_mode_toggled"):
-		if not eb.wireframe_mode_toggled.is_connected(_on_wireframe_mode_toggled):
+	if eb != null:
+		if eb.has_signal("render_mode_changed") and not eb.render_mode_changed.is_connected(_on_render_mode_changed):
+			eb.render_mode_changed.connect(_on_render_mode_changed)
+		elif eb.has_signal("wireframe_mode_toggled") and not eb.wireframe_mode_toggled.is_connected(_on_wireframe_mode_toggled):
 			eb.wireframe_mode_toggled.connect(_on_wireframe_mode_toggled)
-	_on_wireframe_mode_toggled(wireframe_mode)
+	_on_render_mode_changed(initial_mode)
+
+
+func _on_render_mode_changed(mode: int) -> void:
+	wireframe_mode = (mode != UniverseStateNode.RenderMode.PBR)
+	if _ship_visual != null and is_instance_valid(_ship_visual):
+		_ship_visual.set_render_mode(mode)
+	if _flame_mesh != null and is_instance_valid(_flame_mesh):
+		_flame_mesh.visible = (mode == UniverseStateNode.RenderMode.PBR)
 
 
 func _on_wireframe_mode_toggled(enabled: bool) -> void:
-	wireframe_mode = enabled
-	if _ship_visual != null and is_instance_valid(_ship_visual):
-		_ship_visual.set_wireframe_mode(enabled)
-	if _flame_mesh != null and is_instance_valid(_flame_mesh):
-		_flame_mesh.visible = not enabled
+	_on_render_mode_changed(UniverseStateNode.RenderMode.WIREFRAME if enabled else UniverseStateNode.RenderMode.PBR)
 
 
 func detonate_ecm() -> void:

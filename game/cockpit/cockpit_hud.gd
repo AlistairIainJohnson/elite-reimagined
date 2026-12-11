@@ -276,6 +276,9 @@ func _draw() -> void:
 	# 8. COCKPIT VIEW & FLIGHT READOUTS
 	_draw_cockpit_text(w, h, dash_y)
 
+	# 8b. TRUMBLES (Classic C64/Amiga pest infestation peeking along dashboard)
+	_draw_trumbles(w, dash_y)
+
 	# 9. DAMAGE FLASH & ENERGY BOMB SCREEN FLASH OVERLAYS
 	if damage_flash_alpha > 0.01:
 		draw_rect(Rect2(0, 0, w, h), Color(1.0, 0.08, 0.08, damage_flash_alpha * 0.45), true)
@@ -651,6 +654,17 @@ func _draw_indicator_bulbs_and_missiles(_w: float, _h: float, dash_y: float, lef
 			draw_rect(slot_rect, col_bezel, false, 1.0)
 			draw_string(font, Vector2(slot_x, m_y + 12.0), "-", HORIZONTAL_ALIGNMENT_CENTER, int(slot_w), 9, col_bezel)
 
+	# 4. Cloak (CLK) & ECM Jammer (JAM) status badges
+	if player != null and is_instance_valid(player):
+		var badge_x: float = m_start_x + 70.0
+		if bool(player.get("is_cloaked")):
+			draw_rect(Rect2(badge_x, m_y, 32.0, 16.0), Color("#B088FF"), true)
+			draw_string(font, Vector2(badge_x, m_y + 12.0), "CLK", HORIZONTAL_ALIGNMENT_CENTER, 32, 9, Color.BLACK)
+			badge_x += 36.0
+		if player.has_method("is_ecm_jammer_active") and bool(player.call("is_ecm_jammer_active")):
+			draw_rect(Rect2(badge_x, m_y, 32.0, 16.0), Color("#40D8FF"), true)
+			draw_string(font, Vector2(badge_x, m_y + 12.0), "JAM", HORIZONTAL_ALIGNMENT_CENTER, 32, 9, Color.BLACK)
+
 
 ## Helper to draw an individual labeled segmented status meter bar
 func _draw_meter_bar(label_str: String, fill_pct: float, pos: Vector2, w: float, h: float, fill_col: Color) -> void:
@@ -774,3 +788,24 @@ func _draw_scanner_contacts_legend(w: float, _h: float, dash_y: float) -> void:
 
 	draw_rect(Rect2(box_x + 115.0, leg_y + 40.0, 5.0, 5.0), Color(0.5, 0.55, 0.6), false, 1.0)
 	draw_string(font, Vector2(box_x + 125.0, leg_y + 45.0), ">1.5km UNKNOWN", HORIZONTAL_ALIGNMENT_LEFT, -1, l_font_sz, key_text_col)
+
+
+func _draw_trumbles(w: float, dash_y: float) -> void:
+	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+	if ustate == null or ustate.trumble_count <= 0:
+		return
+	var t_sec: float = float(Time.get_ticks_msec()) * 0.001
+	var count: int = mini(ustate.trumble_count, 16)
+	var palette := [Color("#D87A3C"), Color("#E6B86E"), Color("#B55A8E"), Color("#7EB09B"), Color("#C49464")]
+	for i in range(count):
+		var seed_x: float = fmod(float(i) * 0.6180339 + 0.13, 0.84) + 0.08
+		var bob: float = absf(sin(t_sec * (2.2 + float(i % 3) * 0.6) + float(i))) * 8.0
+		var sway: float = sin(t_sec * 1.4 + float(i) * 1.9) * 10.0
+		var pos := Vector2(w * seed_x + sway, dash_y - 6.0 - bob)
+		var r: float = 11.0 + float(i % 3) * 2.0
+		var body_col: Color = palette[i % palette.size()]
+		draw_circle(pos, r, body_col)
+		draw_circle(pos + Vector2(-4.0, -3.0), 2.2, Color.WHITE)
+		draw_circle(pos + Vector2(4.0, -3.0), 2.2, Color.WHITE)
+		draw_circle(pos + Vector2(-4.0, -3.0), 1.0, Color.BLACK)
+		draw_circle(pos + Vector2(4.0, -3.0), 1.0, Color.BLACK)
