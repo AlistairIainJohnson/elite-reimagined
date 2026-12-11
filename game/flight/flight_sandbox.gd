@@ -835,6 +835,7 @@ func _process(delta: float) -> void:
 		if dist_out >= 65.0:
 			launch_sequence_active = false
 			player.controls_locked = false
+			player.set_post_launch_weapons_safe(1.5)
 			player.controller.speed = 22.0
 			player.controller.target_speed = 22.0
 			var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")

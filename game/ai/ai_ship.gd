@@ -124,12 +124,14 @@ func setup_orbit(center: Vector3, radius: float, start_angle: float, speed_rad: 
 func engage_target(target: Node3D) -> void:
 	if is_inert:
 		return
-	is_hostile = true
+	var hostile_to_player: bool = (target is PlayerShip) or (ship_role in ["pirate", "thargoid", "thargon", "cougar"])
+	is_hostile = hostile_to_player
 	ai_state = AIState.COMBAT
 	target_node = target
 	pursuit_duration = 0.0
 	is_breaking_off = false
-	scanner_color = Color("#FF4040")
+	if hostile_to_player:
+		scanner_color = Color("#FF4040")
 
 
 func disengage_target() -> void:
@@ -138,7 +140,14 @@ func disengage_target() -> void:
 	target_node = null
 	is_breaking_off = false
 	pursuit_duration = 0.0
-	scanner_color = Color("#00FF58") if ship_role == "cop" else Color("#FFD030")
+	if ship_role == "cop":
+		scanner_color = Color("#00FF58")
+	elif ship_role == "hunter":
+		scanner_color = Color("#FF9020")
+	elif ship_role in ["pirate", "thargoid", "thargon"]:
+		scanner_color = Color("#FF4040")
+	else:
+		scanner_color = Color("#FFD030")
 
 
 func _physics_process(delta: float) -> void:

@@ -111,7 +111,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Laser Firing: Left Mouse Button or 'F' key (never Spacebar which is throttle up, and never 'A' key which is steer left)
 	var should_fire_laser: bool = false
 	if event.is_action_pressed("fire_laser"):
-		should_fire_laser = true
+		if not (event is InputEventMouseButton and _mouse_fire_safe_timer > 0.0):
+			should_fire_laser = true
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_F:
 			should_fire_laser = true
@@ -633,6 +634,16 @@ func set_view(view: FlightController.CockpitView) -> void:
 var _cached_tactical_cfg: Dictionary = {}
 var _cached_ustate: UniverseStateNode = null
 var _scoop_tick_counter: int = 0
+var _mouse_fire_safe_timer: float = 0.0
+
+
+func set_post_launch_weapons_safe(duration: float = 1.5) -> void:
+	_mouse_fire_safe_timer = maxf(_mouse_fire_safe_timer, duration)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_WM_WINDOW_FOCUS_IN:
+		_mouse_fire_safe_timer = maxf(_mouse_fire_safe_timer, 0.25)
 
 
 func _get_tactical_cfg() -> Dictionary:
@@ -648,6 +659,8 @@ func _get_ustate() -> UniverseStateNode:
 
 
 func _physics_process(delta: float) -> void:
+	if _mouse_fire_safe_timer > 0.0:
+		_mouse_fire_safe_timer = maxf(0.0, _mouse_fire_safe_timer - delta)
 	# Read user input axes (locked during automated station launch)
 	var pitch_in: float = 0.0
 	var roll_in: float = 0.0
