@@ -175,6 +175,26 @@ static func _attach_laser_muzzle(parent_node: Node3D, attach_root: Node3D, cfg: 
 		attach_root.add_child(tip)
 
 
+static func _find_hull_belly_y(hull_mesh: Mesh, px: float, pz: float) -> Dictionary:
+	if hull_mesh == null:
+		return {"hit": false, "y": -1.2}
+	var faces: PackedVector3Array = hull_mesh.get_faces()
+	var ray_orig := Vector3(px, -100.0, pz)
+	var ray_dir := Vector3.UP
+	var best_y: float = INF
+	var found: bool = false
+	var i: int = 0
+	while i + 2 < faces.size():
+		var hit: Variant = Geometry3D.ray_intersects_triangle(ray_orig, ray_dir, faces[i], faces[i + 1], faces[i + 2])
+		if hit is Vector3:
+			var hy: float = (hit as Vector3).y
+			if hy < best_y:
+				best_y = hy
+				found = true
+		i += 3
+	return {"hit": found, "y": best_y if found else -1.2}
+
+
 static func _attach_missiles(parent_node: Node3D, attach_root: Node3D, cfg: Dictionary, missiles_carried: int, blueprint: ShipBlueprint) -> void:
 	var glb_path: String = cfg.get("glb_path", "res://assets/ships/missile.glb")
 	var scale_arr: Array = cfg.get("scale", [0.18, 0.18, 0.18])
@@ -192,22 +212,45 @@ static func _attach_missiles(parent_node: Node3D, attach_root: Node3D, cfg: Dict
 	if parent_node is ShipVisual:
 		is_wireframe = parent_node.wireframe_mode
 
-	# Derive pylon placement snugly under the wings/hull of this specific ship model
+	var hull_mesh: Mesh = null
+	var hull_mi := parent_node.get_node_or_null("Hull") as MeshInstance3D
+	if hull_mi == null:
+		hull_mi = parent_node.find_child("Hull", true, false) as MeshInstance3D
+	if hull_mi != null:
+		hull_mesh = hull_mi.mesh
+
+	# Derive pylon placement snugly under the hull using exact mesh belly raycasts
 	var half_w: float = 8.0
 	var belly_y: float = -1.2
-	var belly_z: float = 0.0
+	var belly_z: float = 0.5
 
 	if blueprint != null and blueprint.dimensions.x > 0.0:
 		half_w = blueprint.dimensions.x * 0.25 * 0.5
-		belly_y = -maxf(0.8, blueprint.dimensions.y * 0.25 * 0.35)
-		belly_z = -blueprint.dimensions.z * 0.25 * 0.05
+		belly_y = -maxf(0.6, blueprint.dimensions.y * 0.25 * 0.28)
+		belly_z = blueprint.dimensions.z * 0.25 * 0.06
 
-	var pylon_positions: Array[Vector3] = [
-		Vector3(-half_w * 0.40, belly_y, belly_z),
-		Vector3(half_w * 0.40, belly_y, belly_z),
-		Vector3(-half_w * 0.65, belly_y + 0.1, belly_z - 0.4),
-		Vector3(half_w * 0.65, belly_y + 0.1, belly_z - 0.4)
+	var raw_offsets: Array[Vector2] = [
+		Vector2(-minf(half_w * 0.28, 3.2), belly_z),
+		Vector2(minf(half_w * 0.28, 3.2), belly_z),
+		Vector2(-minf(half_w * 0.48, 5.6), belly_z + 0.4),
+		Vector2(minf(half_w * 0.48, 5.6), belly_z + 0.4)
 	]
+
+	var pylon_positions: Array[Vector3] = []
+	for off in raw_offsets:
+		var px: float = off.x
+		var pz: float = off.y
+		var py: float = belly_y
+		if hull_mesh != null:
+			var res: Dictionary = _find_hull_belly_y(hull_mesh, px, pz)
+			var attempts: int = 0
+			while not bool(res["hit"]) and attempts < 4:
+				px *= 0.65
+				res = _find_hull_belly_y(hull_mesh, px, pz)
+				attempts += 1
+			if bool(res["hit"]):
+				py = float(res["y"]) - 0.10
+		pylon_positions.append(Vector3(px, py, pz))
 
 	var rail_mesh := _get_box_mesh(rail_dim)
 	var rail_mat := _get_pbr_mat(Color(0.20, 0.22, 0.26), 0.80, 0.35, is_wireframe)
@@ -226,9 +269,9 @@ static func _attach_missiles(parent_node: Node3D, attach_root: Node3D, cfg: Dict
 			var m_inst: Node3D = missile_scene.instantiate() as Node3D
 			m_inst.name = "MountedMissile_%d" % i
 			m_inst.scale = m_scale
-			m_inst.position = base_pos + Vector3(0.0, -0.15, 0.0)
-			# Point missile forward
-			m_inst.rotation_degrees = Vector3(0.0, 180.0, 0.0)
+			m_inst.position = base_pos + Vector3(0.0, -0.14, 0.0)
+			# Missile GLB nose already points forward (-Z)
+			m_inst.rotation_degrees = Vector3.ZERO
 
 			# Ensure proper visibility for PBR vs Wireframe modes
 			for child in m_inst.get_children():
@@ -236,6 +279,8 @@ static func _attach_missiles(parent_node: Node3D, attach_root: Node3D, cfg: Dict
 					var c_name := child.name.to_lower()
 					if c_name.contains("wireframe"):
 						child.visible = is_wireframe
+					elif c_name.contains("hullhigh") or c_name.contains("hull_high"):
+						child.visible = false
 					elif c_name.contains("hull"):
 						child.visible = not is_wireframe
 
