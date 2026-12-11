@@ -1585,14 +1585,17 @@ def build_ship_glb(json_path: Path):
                 nz = fn.get("normal_z", 0) # In BBC, nz < 0 is rear
                 ny = fn.get("normal_y", 0) # In BBC, ny > 0 is top
 
-                # Mamba rear decorative bottom hull triangles (Face 4): keep as contrasting hull panel, NOT engine
+                # Mamba twin outer rear thruster triangles (Face 4, outward normal is -Y in Blender)
                 if ship_id == "mamba" and f_idx == 4 and c in [[19, 22, 23], [20, 21, 24]]:
                     detail_indices = []
                     for vi in c:
                         v = verts[vi]
                         detail_indices.append(len(verts))
-                        verts.append((v[0], v[1], v[2] - 0.04))
+                        verts.append((v[0], v[1] - 0.14, v[2]))
                     face_entries.append((detail_indices, 6)) # Mat_Detail
+                    for i in range(len(c)):
+                        i_next = (i + 1) % len(c)
+                        face_entries.append(([c[i], c[i_next], detail_indices[i_next], detail_indices[i]], 6))
 
                 # Cockpit Canopies / Windows (Adder, Shuttle, Fer-de-Lance, Transporter, Cougar)
                 elif (ny > 8 and nz >= -10) or (ship_id == "adder" and f_idx == 0) or (ship_id == "transporter" and f_idx in [0, 6, 7]):
