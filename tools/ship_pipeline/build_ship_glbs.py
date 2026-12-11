@@ -148,6 +148,38 @@ def project_symmetric_hull_uvs(hull_obj) -> None:
             u = math.atan2(abs(co.x), co.z - z_mid) / math.pi
             v = (co.y - min_y) / y_span
             uv_layer.data[loop_idx].uv = (u, v)
+
+
+def project_station_face_uvs(hull_obj, tile_meters: float = 48.0) -> None:
+    """Projects uniform-scale, spin-axis-aligned tangent UVs per station face
+    so districts never stretch across faces and adjoining facets align cleanly."""
+    from mathutils import Vector
+
+    mesh = hull_obj.data
+    if not mesh.polygons:
+        return
+    uv_layer = mesh.uv_layers.active
+    if uv_layer is None:
+        uv_layer = mesh.uv_layers.new(name="UVMap")
+
+    spin_axis = Vector((0.0, 1.0, 0.0))
+    fallback_axis = Vector((0.0, 0.0, 1.0))
+
+    for poly in mesh.polygons:
+        n = poly.normal
+        if n.length_squared < 1e-6:
+            n = Vector((0.0, 0.0, 1.0))
+        else:
+            n = n.normalized()
+        ref = spin_axis if abs(n.dot(spin_axis)) < 0.90 else fallback_axis
+        tangent = ref.cross(n).normalized()
+        bitangent = n.cross(tangent).normalized()
+
+        for loop_idx in poly.loop_indices:
+            co = mesh.vertices[mesh.loops[loop_idx].vertex_index].co
+            u = co.dot(tangent) / tile_meters + 0.5
+            v = co.dot(bitangent) / tile_meters + 0.5
+            uv_layer.data[loop_idx].uv = (u, v)
 TEXTURES_DIR = ROOT_DIR / "assets" / "textures" / "ships"
 ASSETS_SHIPS_DIR.mkdir(parents=True, exist_ok=True)
 TEXTURES_DIR.mkdir(parents=True, exist_ok=True)
@@ -1825,9 +1857,11 @@ def build_ship_glb(json_path: Path):
     hull_obj = bpy.data.objects.new("Hull", hull_mesh)
     bpy.context.collection.objects.link(hull_obj)
 
-    # Generate UV coordinates: Smart Project for cubic/dodecahedral stations & logo,
-    # Continuous Symmetric Cylindrical Unwrap for all spacecraft, rocks, and cargo.
-    if ship_id in ["coriolis", "dodo", "logo"]:
+    # Generate UV coordinates: Uniform face-tangent district projection for stations,
+    # Smart Project for logo plaque, and Symmetric Cylindrical Unwrap for all spacecraft/rocks.
+    if ship_id in ["coriolis", "dodo"]:
+        project_station_face_uvs(hull_obj, tile_meters=48.0)
+    elif ship_id == "logo":
         bpy.context.view_layer.objects.active = hull_obj
         bpy.ops.object.select_all(action='DESELECT')
         hull_obj.select_set(True)

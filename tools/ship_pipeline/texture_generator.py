@@ -52,24 +52,20 @@ def draw_hazard_stripes(draw: ImageDraw.ImageDraw, bbox, stripe_w: int = 16, col
 
 
 def generate_station_textures(size: int = 1024):
-    """Generates procedural PBR textures for Coriolis and Dodecahedron Stations."""
-    # 1. Albedo / Base Color
-    albedo = Image.new("RGBA", (size, size), (130, 138, 150, 255))
+    """Generates procedural PBR textures for Coriolis and Dodecahedron Stations
+    with distinct Accommodation, Retail Concourse, Factory/Foundry, and Transit Dock districts."""
+    albedo = Image.new("RGBA", (size, size), (112, 120, 134, 255))
     draw = ImageDraw.Draw(albedo)
 
-    # Height map for normal generation
-    height = Image.new("L", (size, size), 128)
+    height = Image.new("L", (size, size), 120)
     h_draw = ImageDraw.Draw(height)
 
-    # Roughness map
-    rough = Image.new("L", (size, size), 150) # Base structural roughness ~0.60
+    rough = Image.new("L", (size, size), 155)
     r_draw = ImageDraw.Draw(rough)
 
-    # Emission map for thousands of glowing habitat windows
     emission = Image.new("RGBA", (size, size), (0, 0, 0, 255))
     e_draw = ImageDraw.Draw(emission)
 
-    # Modular Districts Grid
     grid_cols = 8
     grid_rows = 8
     cell_w = size // grid_cols
@@ -84,81 +80,105 @@ def generate_station_textures(size: int = 1024):
             x1 = x0 + cell_w
             y1 = y0 + cell_h
 
-            # Sub-district panel variation
-            tone_var = np.random.randint(-22, 22)
+            tone_var = np.random.randint(-16, 16)
             panel_rgb = (
-                max(60, min(190, 130 + tone_var)),
-                max(65, min(195, 138 + tone_var)),
-                max(75, min(205, 150 + tone_var)),
-                255
+                max(55, min(185, 118 + tone_var)),
+                max(60, min(190, 126 + tone_var)),
+                max(70, min(200, 138 + tone_var)),
+                255,
             )
-            # Inset district border
-            margin = 6
+            margin = 5
             px0, py0, px1, py1 = x0 + margin, y0 + margin, x1 - margin, y1 - margin
-            draw.rectangle([px0, py0, px1, py1], fill=panel_rgb, outline=(50, 54, 60), width=3)
-            h_draw.rectangle([px0, py0, px1, py1], fill=145, outline=80, width=3)
-            r_draw.rectangle([px0, py0, px1, py1], fill=130)
+            draw.rectangle([px0, py0, px1, py1], fill=panel_rgb, outline=(42, 46, 54), width=2)
+            h_draw.rectangle([px0, py0, px1, py1], fill=140, outline=75, width=2)
+            r_draw.rectangle([px0, py0, px1, py1], fill=135)
 
-            # Random structural features per district
-            dist_type = (r * grid_cols + c) % 5
+            dist_type = (r * 3 + c * 5) % 5
 
             if dist_type == 0 or dist_type == 1:
-                # Dense residential / commercial district with glowing habitat windows
-                win_cols = 10
-                win_rows = 8
-                w_w = (px1 - px0 - 20) // win_cols
-                w_h = (py1 - py0 - 20) // win_rows
-                for wr in range(win_rows):
-                    for wc in range(win_cols):
-                        if np.random.rand() > 0.35: # 65% windows lit
-                            wx = px0 + 10 + wc * w_w
-                            wy = py0 + 10 + wr * w_h
-                            is_cyan = (np.random.rand() > 0.75)
-                            w_color = (120, 220, 255, 255) if is_cyan else (255, 220, 130, 255)
-                            draw.rectangle([wx, wy, wx + 4, wy + 3], fill=w_color)
-                            e_draw.rectangle([wx, wy, wx + 4, wy + 3], fill=w_color)
-                            h_draw.rectangle([wx, wy, wx + 4, wy + 3], fill=190)
-                            r_draw.rectangle([wx, wy, wx + 4, wy + 3], fill=25) # Smooth glass
+                # ACCOMMODATION: Terraced habitation blocks with warm apartment windows & hydroponic skylights
+                for sub_y in [py0 + 8, (py0 + py1) // 2 + 2]:
+                    sub_h = (py1 - py0) // 2 - 10
+                    draw.rectangle([px0 + 6, sub_y, px1 - 6, sub_y + sub_h], fill=(92, 100, 114), outline=(48, 52, 60))
+                    h_draw.rectangle([px0 + 6, sub_y, px1 - 6, sub_y + sub_h], fill=165, outline=95)
+                    for wr in range(3):
+                        for wc in range(11):
+                            if np.random.rand() > 0.25:
+                                wx = px0 + 10 + wc * 9
+                                wy = sub_y + 5 + wr * 11
+                                w_col = (255, 215, 125, 255) if np.random.rand() > 0.2 else (195, 240, 255, 255)
+                                draw.rectangle([wx, wy, wx + 5, wy + 5], fill=w_col)
+                                e_draw.rectangle([wx, wy, wx + 5, wy + 5], fill=w_col)
+                                r_draw.rectangle([wx, wy, wx + 5, wy + 5], fill=25)
+                # Green/cyan rooftop hydroponic strip along center promenade
+                mid_y = (py0 + py1) // 2
+                draw.rectangle([px0 + 8, mid_y - 2, px1 - 8, mid_y + 2], fill=(60, 175, 130, 255))
+                e_draw.rectangle([px0 + 8, mid_y - 2, px1 - 8, mid_y + 2], fill=(40, 140, 100, 255))
 
             elif dist_type == 2:
-                # Industrial radiator heatsink grids
-                num_slats = 12
-                slat_gap = (px1 - px0 - 16) // num_slats
-                for s in range(num_slats):
-                    sx = px0 + 8 + s * slat_gap
-                    draw.rectangle([sx, py0 + 10, sx + 3, py1 - 10], fill=(40, 44, 50), outline=(25, 28, 32))
-                    h_draw.rectangle([sx, py0 + 10, sx + 3, py1 - 10], fill=60)
-                    r_draw.rectangle([sx, py0 + 10, sx + 3, py1 - 10], fill=190)
+                # RETAIL & COMMERCIAL CONCOURSE: Bright cyan/magenta/gold storefronts & illuminated arcade
+                draw.rectangle([px0 + 6, py0 + 6, px1 - 6, py1 - 6], fill=(62, 68, 82), outline=(32, 36, 44))
+                h_draw.rectangle([px0 + 6, py0 + 6, px1 - 6, py1 - 6], fill=150)
+                neon_palette = [(64, 224, 255, 255), (255, 195, 64, 255), (255, 95, 185, 255)]
+                for row_i, sy in enumerate([py0 + 14, py0 + 44, py0 + 74]):
+                    # Illuminated shopfront strip + awning
+                    s_col = neon_palette[(r + c + row_i) % len(neon_palette)]
+                    draw.rectangle([px0 + 10, sy, px1 - 10, sy + 18], fill=(38, 42, 52), outline=(22, 24, 30))
+                    draw.rectangle([px0 + 12, sy + 2, px1 - 12, sy + 6], fill=s_col)
+                    e_draw.rectangle([px0 + 12, sy + 2, px1 - 12, sy + 6], fill=s_col)
+                    # Individual shop windows
+                    for sx in range(px0 + 14, px1 - 18, 14):
+                        draw.rectangle([sx, sy + 9, sx + 9, sy + 15], fill=(220, 240, 255, 255))
+                        e_draw.rectangle([sx, sy + 9, sx + 9, sy + 15], fill=(160, 210, 245, 255))
+                        r_draw.rectangle([sx, sy + 9, sx + 9, sy + 15], fill=20)
 
             elif dist_type == 3:
-                # Heavy defense / engineering district with hazard perimeter
-                draw.rectangle([px0 + 8, py0 + 8, px1 - 8, py1 - 8], fill=(70, 75, 84), outline=(30, 32, 36), width=2)
-                h_draw.rectangle([px0 + 8, py0 + 8, px1 - 8, py1 - 8], fill=170, outline=90, width=2)
-                draw_hazard_stripes(draw, [px0 + 12, py0 + 12, px1 - 12, py0 + 26], stripe_w=8)
-                # Red beacon light at center
-                cx, cy = (px0 + px1) // 2, (py0 + py1) // 2
-                draw.ellipse([cx - 5, cy - 5, cx + 5, cy + 5], fill=(255, 60, 40, 255))
-                e_draw.ellipse([cx - 5, cy - 5, cx + 5, cy + 5], fill=(255, 60, 40, 255))
-                h_draw.ellipse([cx - 5, cy - 5, cx + 5, cy + 5], fill=220)
+                # FACTORIES & ORBITAL FOUNDRIES: Furnace grates, hazard crane bays, smokestack vents
+                draw.rectangle([px0 + 6, py0 + 6, px1 - 6, py1 - 6], fill=(74, 76, 82), outline=(32, 34, 38), width=2)
+                h_draw.rectangle([px0 + 6, py0 + 6, px1 - 6, py1 - 6], fill=175, outline=85, width=2)
+                draw_hazard_stripes(draw, [px0 + 8, py0 + 8, px1 - 8, py0 + 18], stripe_w=7)
+                # Glowing furnace/smelter exhaust vents
+                for fx in [px0 + 14, px0 + 52]:
+                    for fy in [py0 + 26, py0 + 62]:
+                        draw.rectangle([fx, fy, fx + 28, fy + 24], fill=(42, 44, 48), outline=(24, 24, 28))
+                        h_draw.rectangle([fx, fy, fx + 28, fy + 24], fill=70)
+                        for slot in range(3):
+                            sy = fy + 4 + slot * 7
+                            draw.rectangle([fx + 4, sy, fx + 24, sy + 3], fill=(255, 130, 35, 255))
+                            e_draw.rectangle([fx + 4, sy, fx + 24, sy + 3], fill=(255, 115, 25, 255))
+                # Cylindrical storage silos
+                for sx in [px0 + 96, px0 + 106]:
+                    draw.ellipse([sx - 5, py0 + 30, sx + 5, py0 + 40], fill=(140, 145, 152), outline=(50, 52, 58))
+                    h_draw.ellipse([sx - 5, py0 + 30, sx + 5, py0 + 40], fill=215)
 
             else:
-                # Storage / docking bays
-                draw.rectangle([px0 + 12, py0 + 12, px1 - 12, py1 - 12], fill=(95, 102, 114), outline=(45, 48, 54), width=2)
-                h_draw.rectangle([px0 + 12, py0 + 12, px1 - 12, py1 - 12], fill=155)
+                # TRANSIT & CARGO HANGAR BAYS: Numbered freight pads & industrial radiators
+                draw.rectangle([px0 + 8, py0 + 8, px1 - 8, py1 - 8], fill=(82, 88, 98), outline=(38, 42, 48), width=2)
+                h_draw.rectangle([px0 + 8, py0 + 8, px1 - 8, py1 - 8], fill=150)
+                # Recessed freight bay door
+                draw.rectangle([px0 + 18, py0 + 18, px1 - 18, py0 + 56], fill=(35, 38, 46), outline=(180, 145, 50), width=2)
+                h_draw.rectangle([px0 + 18, py0 + 18, px1 - 18, py0 + 56], fill=55)
+                # Pad beacon lights
+                for bx in [px0 + 22, px1 - 24]:
+                    draw.ellipse([bx - 3, py0 + 68, bx + 3, py0 + 74], fill=(80, 235, 160, 255))
+                    e_draw.ellipse([bx - 3, py0 + 68, bx + 3, py0 + 74], fill=(80, 235, 160, 255))
+                # Radiator louvers at bottom
+                for sx in range(px0 + 16, px1 - 16, 8):
+                    draw.rectangle([sx, py0 + 82, sx + 4, py1 - 12], fill=(44, 48, 56))
+                    h_draw.rectangle([sx, py0 + 82, sx + 4, py1 - 12], fill=75)
 
-    # Trench lines between districts
+    # Seamless structural girder trenches & illuminated transit conduits connecting districts
     for c in range(grid_cols + 1):
         x = c * cell_w
-        h_draw.line([(x, 0), (x, size)], fill=30, width=4)
-        draw.line([(x, 0), (x, size)], fill=(35, 38, 44, 255), width=3)
+        h_draw.line([(x, 0), (x, size)], fill=35, width=4)
+        draw.line([(x, 0), (x, size)], fill=(34, 38, 46, 255), width=4)
     for r in range(grid_rows + 1):
         y = r * cell_h
-        h_draw.line([(0, y), (size, y)], fill=30, width=4)
-        draw.line([(0, y), (size, y)], fill=(35, 38, 44, 255), width=3)
+        h_draw.line([(0, y), (size, y)], fill=35, width=4)
+        draw.line([(0, y), (size, y)], fill=(34, 38, 46, 255), width=4)
 
     normal = height_to_normal_map(height, strength=8.0)
 
-    # Save maps
     albedo.save(TEXTURES_DIR / "station_albedo.png")
     normal.save(TEXTURES_DIR / "station_normal.png")
     rough.save(TEXTURES_DIR / "station_roughness.png")
