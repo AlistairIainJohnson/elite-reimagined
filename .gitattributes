@@ -1,0 +1,3 @@
+# Exclude 1984 BBC Micro 6502 assembly reference sources from GitHub Linguist language stats
+tools/*.asm linguist-vendored
+tools/**/*.asm linguist-vendored
