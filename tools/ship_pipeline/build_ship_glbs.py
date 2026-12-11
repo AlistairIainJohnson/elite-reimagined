@@ -146,24 +146,25 @@ def project_symmetric_hull_uvs(hull_obj) -> None:
     y_span = max(max_y - min_y, 1e-4)
     min_z, max_z = min(zs), max(zs)
     z_span = max(max_z - min_z, 1e-4)
+    z_mid = 0.5 * (min_z + max_z)
+    half_z = max(0.5 * z_span, 1e-4)
 
     for poly in mesh.polygons:
         n = poly.normal
-        ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
+        is_bulkhead = abs(n.y) >= 0.85
         for loop_idx in poly.loop_indices:
             co = mesh.vertices[mesh.loops[loop_idx].vertex_index].co
-            if az >= ax and az >= ay:
-                # Top / bottom faces: crisp symmetric X-Y projection
-                u = abs(co.x) / half_x
-                v = (co.y - min_y) / y_span
-            elif ax >= ay and ax >= az:
-                # Left / right side faces: Z-Y projection aligned with top/bottom along Y
-                u = (co.z - min_z) / z_span
-                v = (co.y - min_y) / y_span
-            else:
-                # Front / rear faces: symmetric X-Z projection (no dv=0 smearing)
-                u = abs(co.x) / half_x
+            dx = abs(co.x) / half_x
+            if is_bulkhead:
+                # Pure front / rear bulkheads: symmetric X-Z projection
+                u = dx
                 v = (co.z - min_z) / z_span
+            else:
+                # Continuous linear symmetric projection across top, sides, and bottom:
+                # keeps lines straight and symmetric without axis-switching kinks on slanted/subdivided hulls
+                dz = (co.z - z_mid) / half_z
+                u = 0.25 * dx + 0.375 * (1.0 - dz)
+                v = (co.y - min_y) / y_span
             uv_layer.data[loop_idx].uv = (u, v)
 
 
