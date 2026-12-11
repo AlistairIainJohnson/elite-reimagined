@@ -161,9 +161,9 @@ def project_symmetric_hull_uvs(hull_obj) -> None:
                 v = (co.z - min_z) / z_span
             else:
                 # Continuous linear symmetric projection across top, sides, and bottom:
-                # keeps lines straight and symmetric without axis-switching kinks on slanted/subdivided hulls
+                # keeps lines straight and symmetric without axis-switching kinks or horizontal UV compression
                 dz = (co.z - z_mid) / half_z
-                u = 0.25 * dx + 0.375 * (1.0 - dz)
+                u = 0.65 * dx + 0.35 * (1.0 - dz)
                 v = (co.y - min_y) / y_span
             uv_layer.data[loop_idx].uv = (u, v)
 
