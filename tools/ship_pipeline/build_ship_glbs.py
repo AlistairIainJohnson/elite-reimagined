@@ -117,10 +117,21 @@ def build_high_poly_hull(hull_obj, ship_id: str):
 
 def project_symmetric_hull_uvs(hull_obj) -> None:
     """Projects continuous mirror-symmetric (u, v) coordinates around X=0 and along Y.
-    Guarantees left/right hull symmetry and seamless panel/stripe continuity across adjoining facets."""
+    Bisects X=0 first so flat top/bottom quads spanning the centerline never collapse du=0."""
+    import bmesh
+
     mesh = hull_obj.data
     if not mesh.vertices:
         return
+
+    # Split any faces crossing X=0 so both halves get clean, non-collapsed UVs
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+    bmesh.ops.bisect_plane(bm, geom=geom, dist=0.0005, plane_co=(0.0, 0.0, 0.0), plane_no=(1.0, 0.0, 0.0))
+    bm.to_mesh(mesh)
+    bm.free()
+
     uv_layer = mesh.uv_layers.active
     if uv_layer is None:
         uv_layer = mesh.uv_layers.new(name="UVMap")
