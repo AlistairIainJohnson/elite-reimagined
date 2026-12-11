@@ -22,6 +22,7 @@ var _lbl_current_cash: Label
 # Simulation controls
 var _check_classic_mode: CheckBox
 var _option_render_mode: OptionButton
+var _option_model_detail: OptionButton
 
 # Audio sliders
 var _slider_master: HSlider
@@ -245,6 +246,22 @@ func _create_gameplay_tab() -> Control:
 	render_hbox.add_child(_option_render_mode)
 	vbox.add_child(render_hbox)
 
+	var detail_hbox := HBoxContainer.new()
+	detail_hbox.add_theme_constant_override("separation", 12)
+	var detail_lbl := Label.new()
+	detail_lbl.text = "3D MODEL DETAIL:"
+	detail_hbox.add_child(detail_lbl)
+	_option_model_detail = OptionButton.new()
+	_option_model_detail.add_item("STANDARD (CLASSIC FACETED)", 0)
+	_option_model_detail.add_item("HIGH-POLY (DETAILED & BEVELED)", 1)
+	_option_model_detail.item_selected.connect(func(idx: int):
+		var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
+		if ustate != null:
+			ustate.set_model_detail(idx)
+	)
+	detail_hbox.add_child(_option_model_detail)
+	vbox.add_child(detail_hbox)
+
 	return panel
 
 
@@ -367,6 +384,7 @@ func _sync_values_from_state() -> void:
 		if _check_station_speed: _check_station_speed.button_pressed = ustate.easy_station_speed_enabled
 		if _check_classic_mode: _check_classic_mode.button_pressed = ustate.classic_1984_mode
 		if _option_render_mode: _option_render_mode.select(ustate.render_mode)
+		if _option_model_detail: _option_model_detail.select(ustate.model_detail)
 		_update_cash_label()
 
 	_refresh_all_action_buttons()

@@ -1,0 +1,91 @@
+{
+  "version": "1.0.0",
+  "profiles": {
+    "rock_organic": {
+      "mode": "rock_organic",
+      "subdiv_levels": 2,
+      "bevel_width": 0.0,
+      "bevel_segments": 0,
+      "displace_strength": 0.45,
+      "displace_scale": 0.90,
+      "smooth_shading": true,
+      "smooth_angle_deg": 180.0
+    },
+    "alien_curved": {
+      "mode": "alien_curved",
+      "subdiv_levels": 2,
+      "bevel_width": 0.04,
+      "bevel_segments": 2,
+      "displace_strength": 0.0,
+      "displace_scale": 0.0,
+      "smooth_shading": true,
+      "smooth_angle_deg": 60.0
+    },
+    "station_detailed": {
+      "mode": "station_detailed",
+      "subdiv_levels": 0,
+      "bevel_width": 0.22,
+      "bevel_segments": 2,
+      "displace_strength": 0.0,
+      "displace_scale": 0.0,
+      "smooth_shading": true,
+      "smooth_angle_deg": 38.0
+    },
+    "civilian_curved": {
+      "mode": "civilian_curved",
+      "subdiv_levels": 1,
+      "bevel_width": 0.07,
+      "bevel_segments": 3,
+      "displace_strength": 0.0,
+      "displace_scale": 0.0,
+      "smooth_shading": true,
+      "smooth_angle_deg": 48.0
+    },
+    "fighter_hard_surface": {
+      "mode": "fighter_hard_surface",
+      "subdiv_levels": 0,
+      "bevel_width": 0.055,
+      "bevel_segments": 2,
+      "displace_strength": 0.0,
+      "displace_scale": 0.0,
+      "smooth_shading": true,
+      "smooth_angle_deg": 38.0
+    }
+  },
+  "ship_profiles": {
+    "asteroid": "rock_organic",
+    "boulder": "rock_organic",
+    "splinter": "rock_organic",
+    "rock_hermit": "rock_organic",
+    "thargoid": "alien_curved",
+    "thargon": "alien_curved",
+    "coriolis": "station_detailed",
+    "dodo": "station_detailed",
+    "shuttle": "civilian_curved",
+    "transporter": "civilian_curved",
+    "moray": "civilian_curved",
+    "worm": "civilian_curved",
+    "canister": "civilian_curved",
+    "escape_pod": "civilian_curved",
+    "missile": "civilian_curved",
+    "plate": "fighter_hard_surface",
+    "logo": "fighter_hard_surface",
+    "cobra_mk_3": "fighter_hard_surface",
+    "cobra_mk_3_p": "fighter_hard_surface",
+    "cobra_mk_1": "fighter_hard_surface",
+    "viper": "fighter_hard_surface",
+    "python": "fighter_hard_surface",
+    "python_p": "fighter_hard_surface",
+    "boa": "fighter_hard_surface",
+    "anaconda": "fighter_hard_surface",
+    "asp_mk_2": "fighter_hard_surface",
+    "fer_de_lance": "fighter_hard_surface",
+    "constrictor": "fighter_hard_surface",
+    "cougar": "fighter_hard_surface",
+    "krait": "fighter_hard_surface",
+    "sidewinder": "fighter_hard_surface",
+    "adder": "fighter_hard_surface",
+    "mamba": "fighter_hard_surface",
+    "gecko": "fighter_hard_surface"
+  }
+}

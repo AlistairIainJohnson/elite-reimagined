@@ -26,7 +26,93 @@ from pathlib import Path
 # Paths
 ROOT_DIR = Path(__file__).resolve().parent.parent.parent
 DATA_SHIPS_DIR = ROOT_DIR / "data" / "ships"
+MODEL_DETAIL_PROFILES_PATH = ROOT_DIR / "data" / "model_detail_profiles.json"
 ASSETS_SHIPS_DIR = ROOT_DIR / "assets" / "ships"
+
+
+def load_model_detail_profiles() -> dict:
+    if MODEL_DETAIL_PROFILES_PATH.exists():
+        with open(MODEL_DETAIL_PROFILES_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {"profiles": {}, "ship_profiles": {}}
+
+
+def build_high_poly_hull(hull_obj, ship_id: str):
+    """Generates a smoothed/beveled/displaced HullHigh mesh sharing Hull's materials."""
+    import bmesh
+
+    cfg = load_model_detail_profiles()
+    prof_name = cfg.get("ship_profiles", {}).get(ship_id, "fighter_hard_surface")
+    prof = cfg.get("profiles", {}).get(prof_name, {})
+    if not prof:
+        return None
+
+    high_mesh = hull_obj.data.copy()
+    high_mesh.name = "HullHighMesh"
+    high_obj = bpy.data.objects.new("HullHigh", high_mesh)
+    bpy.context.collection.objects.link(high_obj)
+
+    # Weld coincident vertices and unify face normals so Bevel/Subsurf/Displace are watertight
+    bm = bmesh.new()
+    bm.from_mesh(high_mesh)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.0005)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(high_mesh)
+    bm.free()
+
+    bpy.context.view_layer.objects.active = high_obj
+    bpy.ops.object.select_all(action='DESELECT')
+    high_obj.select_set(True)
+
+    mode = prof.get("mode", "fighter_hard_surface")
+    bevel_w = float(prof.get("bevel_width", 0.0))
+    bevel_segs = int(prof.get("bevel_segments", 0))
+    subdiv_lv = int(prof.get("subdiv_levels", 0))
+    disp_str = float(prof.get("displace_strength", 0.0))
+    disp_scale = float(prof.get("displace_scale", 1.0))
+
+    # 1. Angle-limited Bevel for hard-surface edges, stations, civilian curves, and alien rims
+    if bevel_w > 0.0 and bevel_segs > 0:
+        bev = high_obj.modifiers.new(name="DetailBevel", type='BEVEL')
+        bev.width = bevel_w
+        bev.segments = bevel_segs
+        bev.limit_method = 'ANGLE'
+        bev.angle_limit = math.radians(24.0)
+        bev.use_clamp_overlap = True
+        bpy.ops.object.modifier_apply(modifier=bev.name)
+
+    # 2. Subdivision Surface for rocks, alien saucers, and rounded civilian craft
+    if subdiv_lv > 0:
+        sub = high_obj.modifiers.new(name="DetailSubsurf", type='SUBSURF')
+        sub.levels = subdiv_lv
+        sub.render_levels = subdiv_lv
+        sub.subdivision_type = 'CATMULL_CLARK'
+        bpy.ops.object.modifier_apply(modifier=sub.name)
+
+    # 3. Procedural 3D Displacement for natural craggy rocks & asteroids
+    if mode == "rock_organic" and disp_str > 0.0:
+        tex = bpy.data.textures.new(name=f"RockDisp_{ship_id}", type='CLOUDS')
+        tex.noise_scale = disp_scale
+        tex.noise_depth = 2
+        disp = high_obj.modifiers.new(name="RockDisplace", type='DISPLACE')
+        disp.texture = tex
+        disp.texture_coords = 'LOCAL'
+        # Keep rock_hermit displacement gentler so the docking slot remains clear
+        disp.strength = disp_str * (0.45 if ship_id == "rock_hermit" else 1.0)
+        disp.mid_level = 0.5
+        bpy.ops.object.modifier_apply(modifier=disp.name)
+
+    # 4. Smooth Shading + Angle-based Edge Split for crisp creases & smooth curves
+    if bool(prof.get("smooth_shading", True)):
+        for poly in high_obj.data.polygons:
+            poly.use_smooth = True
+        smooth_deg = float(prof.get("smooth_angle_deg", 42.0))
+        es = high_obj.modifiers.new(name="DetailEdgeSplit", type='EDGE_SPLIT')
+        es.use_edge_angle = True
+        es.split_angle = math.radians(smooth_deg)
+        bpy.ops.object.modifier_apply(modifier=es.name)
+
+    return high_obj
 TEXTURES_DIR = ROOT_DIR / "assets" / "textures" / "ships"
 ASSETS_SHIPS_DIR.mkdir(parents=True, exist_ok=True)
 TEXTURES_DIR.mkdir(parents=True, exist_ok=True)
@@ -1709,6 +1795,9 @@ def build_ship_glb(json_path: Path):
     bpy.ops.mesh.select_all(action='SELECT')
     bpy.ops.uv.smart_project(angle_limit=66.0, island_margin=0.02)
     bpy.ops.object.mode_set(mode='OBJECT')
+
+    # Build High-Poly variant (HullHigh) sharing Hull's materials & UVs
+    build_high_poly_hull(hull_obj, ship_id)
 
     # Wireframe Line Mesh (GL_LINES)
     wire_edges = []

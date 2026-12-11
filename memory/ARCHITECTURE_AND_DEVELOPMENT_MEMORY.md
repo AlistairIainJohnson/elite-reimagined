@@ -507,6 +507,19 @@ graph TD
 - **Verification**:
   - `./scripts/verify.sh --visual` passed cleanly (97/97 GUT tests, 928 asserts, 7 visual captures + `perf_flight.png`).
 
+### 5.19 High-Poly 3D Model Detail Mode (Phase 10)
+- **Externalized Per-Class Detail Profiles**:
+  - Added `data/model_detail_profiles.json` + `schemas/model_detail_profiles.schema.json` defining 5 Blender geometry profiles (`rock_organic`, `alien_curved`, `station_detailed`, `civilian_curved`, `fighter_hard_surface`) across all 34 models.
+- **Dual-Submesh `.glb` Pipeline (`Hull` + `HullHigh`)**:
+  - Updated `tools/ship_pipeline/build_ship_glbs.py` (`build_high_poly_hull()`) to generate a smoothed/beveled/displaced `HullHigh` submesh inside every `.glb`, sharing `Hull`'s embedded PBR textures/materials (only `8.1 MB` total for all 34 models).
+  - Unifies normals (`bmesh.ops.recalc_face_normals`) before applying `BEVEL`, `SUBSURF`, `DISPLACE` (for organic rocks), and `EDGE_SPLIT` smooth shading.
+- **Runtime Switching, Settings UI & Persistence**:
+  - Added `UniverseStateNode.ModelDetail` (`STANDARD`, `HIGH_POLY`; defaults to `HIGH_POLY` on Desktop, `STANDARD` on Web), `EventBus.model_detail_changed`, and `SaveManager` persistence.
+  - `ShipVisual` discovers `HullHigh` and swaps live between `Hull` (Standard / `HIDDEN_LINE` occluder) and `HullHigh` (High-Poly PBR).
+  - Added **3D MODEL DETAIL** selector (`STANDARD (CLASSIC FACETED)` / `HIGH-POLY (DETAILED & BEVELED)`) to `SettingsMenu`.
+- **Verification**:
+  - `./scripts/verify.sh --visual` passed cleanly (**100/100 GUT tests, 999 assertions**, all schemas and visual captures).
+
 
 
 

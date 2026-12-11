@@ -142,3 +142,15 @@ func test_settings_menu_instantiation_and_tabs() -> void:
 	assert_false(menu.visible, "Menu should be hidden after hide_menu")
 
 	menu.queue_free()
+
+
+func test_model_detail_setting_and_persistence() -> void:
+	ustate.set_model_detail(UniverseStateNode.ModelDetail.HIGH_POLY)
+	assert_eq(ustate.model_detail, UniverseStateNode.ModelDetail.HIGH_POLY)
+	assert_true(SaveManager.save_game("slot_1", ustate))
+
+	ustate.set_model_detail(UniverseStateNode.ModelDetail.STANDARD)
+	assert_eq(ustate.model_detail, UniverseStateNode.ModelDetail.STANDARD)
+
+	assert_true(SaveManager.load_game("slot_1", ustate))
+	assert_eq(ustate.model_detail, UniverseStateNode.ModelDetail.HIGH_POLY, "SaveManager should persist model_detail")

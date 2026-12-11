@@ -1,0 +1,32 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ModelDetailProfiles",
+  "type": "object",
+  "required": ["version", "profiles", "ship_profiles"],
+  "properties": {
+    "version": { "type": "string" },
+    "profiles": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["mode", "subdiv_levels", "bevel_width", "bevel_segments", "displace_strength", "displace_scale", "smooth_shading", "smooth_angle_deg"],
+        "properties": {
+          "mode": { "type": "string", "enum": ["rock_organic", "alien_curved", "station_detailed", "civilian_curved", "fighter_hard_surface"] },
+          "subdiv_levels": { "type": "integer", "minimum": 0, "maximum": 3 },
+          "bevel_width": { "type": "number", "minimum": 0.0 },
+          "bevel_segments": { "type": "integer", "minimum": 0, "maximum": 4 },
+          "displace_strength": { "type": "number", "minimum": 0.0 },
+          "displace_scale": { "type": "number", "minimum": 0.0 },
+          "smooth_shading": { "type": "boolean" },
+          "smooth_angle_deg": { "type": "number", "minimum": 0.0, "maximum": 180.0 }
+        },
+        "additionalProperties": false
+      }
+    },
+    "ship_profiles": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    }
+  },
+  "additionalProperties": false
+}

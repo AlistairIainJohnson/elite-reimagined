@@ -11,6 +11,7 @@ signal galactic_jumped(new_galaxy: int)
 signal witchspace_entered()
 signal wireframe_mode_toggled(enabled: bool)
 signal render_mode_changed(mode: int)
+signal model_detail_changed(detail_level: int)
 
 # Docking & Station Events
 signal player_docked(system_index: int)

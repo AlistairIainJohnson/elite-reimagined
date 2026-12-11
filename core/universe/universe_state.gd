@@ -9,6 +9,11 @@ enum RenderMode {
 	HIDDEN_LINE = 2
 }
 
+enum ModelDetail {
+	STANDARD = 0,
+	HIGH_POLY = 1
+}
+
 var current_galaxy: int = 0
 var current_system_index: int = 7  # Starts at Lave (index 7)
 var target_system_index: int = 129 # Default target system (Diso in Galaxy 0)
@@ -46,11 +51,19 @@ var classic_wireframe_mode: bool = false:
 		if val != expected_non_pbr:
 			render_mode = RenderMode.WIREFRAME if val else RenderMode.PBR
 var expanded_equipment_enabled: bool = true
+var model_detail: int = ModelDetail.STANDARD if OS.has_feature("web") else ModelDetail.HIGH_POLY
 
 # Easy Mode Toggles
 var easy_mode_enabled: bool = false
 var easy_damage_reduction_enabled: bool = true
 var easy_station_speed_enabled: bool = true
+
+
+func set_model_detail(level: int) -> void:
+	model_detail = clampi(level, ModelDetail.STANDARD, ModelDetail.HIGH_POLY)
+	var eb: Node = get_node_or_null("/root/EventBus")
+	if eb != null and eb.has_signal("model_detail_changed"):
+		eb.model_detail_changed.emit(model_detail)
 
 
 func cycle_render_mode() -> int:
@@ -109,6 +122,11 @@ func get_docking_speed_multiplier() -> float:
 
 
 func _ready() -> void:
+	var env_detail := OS.get_environment("ELITE_MODEL_DETAIL")
+	if env_detail == "standard":
+		model_detail = ModelDetail.STANDARD
+	elif env_detail == "high":
+		model_detail = ModelDetail.HIGH_POLY
 	reset_to_default_commander()
 	refresh_galaxy_data()
 

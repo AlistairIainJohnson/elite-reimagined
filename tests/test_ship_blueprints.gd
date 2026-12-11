@@ -89,9 +89,10 @@ func test_ship_visual_wireframe_toggle() -> void:
 	add_child_autofree(visual)
 	visual.load_ship("cobra_mk_3")
 	
-	# PBR default mode
+	# PBR standard mode
+	visual.set_model_detail(UniverseStateNode.ModelDetail.STANDARD)
 	visual.set_wireframe_mode(false)
-	assert_true(visual.hull_node.visible, "Hull node should be visible in PBR mode")
+	assert_true(visual.hull_node.visible, "Hull node should be visible in PBR Standard mode")
 	assert_false(visual.wireframe_node.visible, "Wireframe node should be hidden in PBR mode")
 	if visual.engine_glow_node != null:
 		assert_true(visual.engine_glow_node.visible, "Engine glow should be visible in PBR mode")
@@ -119,7 +120,8 @@ func test_ship_visual_event_bus_wireframe_toggle() -> void:
 		eb.wireframe_mode_toggled.emit(false)
 		assert_false(visual.wireframe_mode, "ShipVisual wireframe_mode should update to false on EventBus signal")
 		assert_false(visual.wireframe_node.visible, "Wireframe node should be hidden")
-		assert_true(visual.hull_node.visible, "Hull node should be visible")
+		var any_hull_visible: bool = visual.hull_node.visible or (visual.hull_high_node != null and visual.hull_high_node.visible)
+		assert_true(any_hull_visible, "A hull node should be visible in PBR mode")
 
 
 func test_station_docking_slot_socket() -> void:
@@ -128,3 +130,26 @@ func test_station_docking_slot_socket() -> void:
 	var loaded := visual.load_ship("coriolis")
 	assert_true(loaded, "Coriolis station visual must load")
 	assert_not_null(visual.docking_slot_node, "DockingSlot socket must be present on Coriolis")
+
+
+func test_ship_visual_high_poly_detail_toggle() -> void:
+	for sid in ["cobra_mk_3", "coriolis", "asteroid", "thargoid", "thargon"]:
+		var visual := ShipVisual.new()
+		add_child_autofree(visual)
+		assert_true(visual.load_ship(sid), "%s should load" % sid)
+		assert_not_null(visual.hull_node, "%s must have Hull" % sid)
+		assert_not_null(visual.hull_high_node, "%s must have HullHigh" % sid)
+
+		visual.set_render_mode(UniverseStateNode.RenderMode.PBR)
+		visual.set_model_detail(UniverseStateNode.ModelDetail.STANDARD)
+		assert_true(visual.hull_node.visible)
+		assert_false(visual.hull_high_node.visible)
+
+		visual.set_model_detail(UniverseStateNode.ModelDetail.HIGH_POLY)
+		assert_false(visual.hull_node.visible)
+		assert_true(visual.hull_high_node.visible)
+
+		# HIDDEN_LINE must always use standard Hull occluder and hide HullHigh
+		visual.set_render_mode(UniverseStateNode.RenderMode.HIDDEN_LINE)
+		assert_true(visual.hull_node.visible)
+		assert_false(visual.hull_high_node.visible)

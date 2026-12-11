@@ -45,6 +45,7 @@ static func save_game(slot_id: String, state: UniverseStateNode) -> bool:
 			"classic_1984_mode": state.classic_1984_mode,
 			"classic_wireframe_mode": state.classic_wireframe_mode,
 			"render_mode": state.render_mode,
+			"model_detail": state.model_detail,
 			"expanded_equipment_enabled": state.expanded_equipment_enabled,
 			"easy_mode_enabled": state.easy_mode_enabled,
 			"easy_damage_reduction_enabled": state.easy_damage_reduction_enabled,
@@ -106,6 +107,8 @@ static func load_game(slot_id: String, state: UniverseStateNode) -> bool:
 		state.render_mode = int(settings.get("render_mode", UniverseStateNode.RenderMode.PBR))
 	else:
 		state.classic_wireframe_mode = bool(settings.get("classic_wireframe_mode", false))
+	if settings.has("model_detail"):
+		state.set_model_detail(int(settings.get("model_detail", UniverseStateNode.ModelDetail.STANDARD)))
 	state.expanded_equipment_enabled = bool(settings.get("expanded_equipment_enabled", true))
 	state.easy_mode_enabled = bool(settings.get("easy_mode_enabled", false))
 	state.easy_damage_reduction_enabled = bool(settings.get("easy_damage_reduction_enabled", true))

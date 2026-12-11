@@ -40,12 +40,21 @@ var render_mode: int = UniverseStateNode.RenderMode.PBR:
 			_syncing_mode = false
 		_update_render_mode()
 
+var model_detail: int = UniverseStateNode.ModelDetail.STANDARD:
+	set(val):
+		var clamped: int = clampi(val, UniverseStateNode.ModelDetail.STANDARD, UniverseStateNode.ModelDetail.HIGH_POLY)
+		if model_detail == clamped:
+			return
+		model_detail = clamped
+		_update_render_mode()
+
 static var _hlr_occluder_mat: StandardMaterial3D = null
 static var _scene_cache: Dictionary = {}
 
 var blueprint: ShipBlueprint = null
 var model_root: Node3D = null
 var hull_node: MeshInstance3D = null
+var hull_high_node: MeshInstance3D = null
 var wireframe_node: MeshInstance3D = null
 var laser_muzzle_node: Node3D = null
 var engine_glow_node: Node3D = null
@@ -59,12 +68,15 @@ func _ready() -> void:
 	var ustate: UniverseStateNode = get_node_or_null("/root/UniverseState")
 	if ustate != null:
 		render_mode = ustate.render_mode
+		model_detail = ustate.model_detail
 	var eb: Node = get_node_or_null("/root/EventBus")
 	if eb != null:
 		if eb.has_signal("render_mode_changed") and not eb.render_mode_changed.is_connected(set_render_mode):
 			eb.render_mode_changed.connect(set_render_mode)
 		if eb.has_signal("wireframe_mode_toggled") and not eb.wireframe_mode_toggled.is_connected(set_wireframe_mode):
 			eb.wireframe_mode_toggled.connect(set_wireframe_mode)
+		if eb.has_signal("model_detail_changed") and not eb.model_detail_changed.is_connected(set_model_detail):
+			eb.model_detail_changed.connect(set_model_detail)
 	if not ship_id.is_empty() and model_root == null:
 		_internal_load_ship()
 
@@ -89,6 +101,7 @@ func _internal_load_ship() -> bool:
 		model_root.queue_free()
 		model_root = null
 		hull_node = null
+		hull_high_node = null
 		wireframe_node = null
 		laser_muzzle_node = null
 		engine_glow_node = null
@@ -143,7 +156,9 @@ func apply_equipment(equipment_dict: Dictionary) -> void:
 func _discover_nodes(node: Node) -> void:
 	for child in node.get_children():
 		var cname := child.name.to_lower()
-		if "hull" in cname and child is MeshInstance3D:
+		if ("hullhigh" in cname or "hull_high" in cname) and child is MeshInstance3D:
+			hull_high_node = child as MeshInstance3D
+		elif "hull" in cname and child is MeshInstance3D:
 			hull_node = child as MeshInstance3D
 		elif "wire" in cname and child is MeshInstance3D:
 			wireframe_node = child as MeshInstance3D
@@ -177,13 +192,20 @@ func set_render_mode(mode: int) -> void:
 	render_mode = clampi(mode, UniverseStateNode.RenderMode.PBR, UniverseStateNode.RenderMode.HIDDEN_LINE)
 
 
+func set_model_detail(level: int) -> void:
+	model_detail = clampi(level, UniverseStateNode.ModelDetail.STANDARD, UniverseStateNode.ModelDetail.HIGH_POLY)
+
+
 func _update_render_mode() -> void:
 	var is_pbr: bool = (render_mode == UniverseStateNode.RenderMode.PBR)
 	var is_hlr: bool = (render_mode == UniverseStateNode.RenderMode.HIDDEN_LINE)
+	var use_high: bool = (is_pbr and model_detail == UniverseStateNode.ModelDetail.HIGH_POLY and hull_high_node != null)
 	if hull_node != null:
-		hull_node.visible = is_pbr or is_hlr
+		hull_node.visible = (is_pbr and not use_high) or is_hlr
 		hull_node.material_override = _get_hlr_occluder_material() if is_hlr else null
 		hull_node.scale = Vector3.ONE * 0.985 if is_hlr else Vector3.ONE
+	if hull_high_node != null:
+		hull_high_node.visible = use_high
 	if wireframe_node != null:
 		wireframe_node.visible = not is_pbr
 	if engine_glow_node != null:
