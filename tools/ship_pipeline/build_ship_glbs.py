@@ -1901,6 +1901,15 @@ def build_ship_glb(json_path: Path):
     hull_obj = bpy.data.objects.new("Hull", hull_mesh)
     bpy.context.collection.objects.link(hull_obj)
 
+    # Ensure base Hull face normals point consistently outward (prevents backface-culled see-through faces)
+    if ship_id not in ["logo", "plate"]:
+        bm_norm = bmesh.new()
+        bm_norm.from_mesh(hull_mesh)
+        bmesh.ops.remove_doubles(bm_norm, verts=bm_norm.verts, dist=0.0005)
+        bmesh.ops.recalc_face_normals(bm_norm, faces=bm_norm.faces)
+        bm_norm.to_mesh(hull_mesh)
+        bm_norm.free()
+
     # Generate UV coordinates: Uniform face-tangent district projection for stations,
     # Smart Project for logo plaque, and Symmetric Cylindrical Unwrap for all spacecraft/rocks.
     if ship_id in ["coriolis", "dodo"]:
