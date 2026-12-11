@@ -24,6 +24,17 @@
 - **WebGL 2 Shader Uniform Limits**:
   - **NEVER** use `instance uniform` for ship models, occluders, or starfields (hardware uniform buffer cap in WebGL 2).
   - Use standard uniforms and `ShaderMaterial`.
+- **Web Renderer & Audio Buffer**:
+  - Always set `renderer/rendering_method.web="gl_compatibility"`, `anti_aliasing/quality/msaa_3d.web=0`, and `audio/driver/output_latency.web=150` (or higher) in `project.godot` to prevent WebGL2 fallback stalls and audio buffer underruns on the single-threaded Web main thread.
+  - On Web (`OS.has_feature("web")`), disable `environment.glow_enabled` (avoids 6 full-screen bloom passes per frame) and enable `fast_mode` on heavy procedural fragment shaders (`starscape`, `planet_surface`, `planet_clouds`, `sun_surface`).
+- **Web Music Encoding & Single-Stream Decoding**:
+  - Store music loops as `.ogg` (Ogg Vorbis, `AudioStreamOggVorbis`), never large `.wav` files imported with IMA-ADPCM (`compress/mode=2`).
+  - On Web (`OS.has_feature("web")`), `MusicDirector` must stream a single pre-mixed movement `.ogg` (`*_mix.ogg`) rather than decoding 4–8 simultaneous stem streams on the browser main thread.
+
+## Hidden-Line Removal (HLR) Invariants
+- Black depth-occluding materials used for `RenderMode.HIDDEN_LINE` **MUST** set `cull_mode = BaseMaterial3D.CULL_DISABLED` so inward or mixed-winding hull faces never cull and expose background objects.
+- Procedural sphere occluders (`SpaceSun`, `SpacePlanet`) **MUST** use the exact same `(lon_segs, lat_segs)` polyhedron tessellation as their wireframe mesh (slightly inset, e.g. `0.996 * radius`) and rotate in sync so wireframe chords never dip inside the occluder.
+- When syncing a legacy boolean (`classic_wireframe_mode`) with a multi-state enum (`render_mode`), always guard setters against re-entrant overwrites.
 
 ## Figure-Ground Starscape & Luminance Invariants
 - Deep space void: near-black (`#03050B`–`#070B14`, emission `0.0`).
@@ -48,3 +59,6 @@ Or run individual tiers:
 3. Schema & Python validation: `uv run --directory tools python -m unittest discover -s . -p "test_*.py" -v`
 4. Headless GUT test suite: `godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests -gexit`
 5. Non-headless visual QA on macOS Metal: `godot --path . --resolution 1280x720 -s tools/capture_frame.gd -- <scene> _verify/<name>.png`
+
+## GitHub Pages CI Invariant
+- In `.github/workflows/deploy.yml`, keep `actions/upload-pages-artifact` and `actions/deploy-pages` in separate `build` and `deploy` (`needs: build`) jobs so artifact metadata is always available before deployment.
